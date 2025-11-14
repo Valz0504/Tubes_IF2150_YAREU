@@ -82,6 +82,7 @@ class BarangDonasiEntity(SQLModel, table=True):
 # C-02
 class TransaksiEntity(SQLModel, table=True):
     idTransaksi: Optional[int] = Field(default=None, primary_key=True)
+    # Jual Beli
     idBarang: Optional[int] = Field(
         default=None,
         foreign_key="barangentity.idBarang"
@@ -90,9 +91,17 @@ class TransaksiEntity(SQLModel, table=True):
         default=None,
         foreign_key="pembelientity.idPembeli"
     )
+    # Donasi
+    idDonatur: Optional[int] = Field(default=None, foreign_key="donaturentity.idDonatur")
+    idPenerima: Optional[int] = Field(default=None, foreign_key="penerimadonasientity.idPenerima")
+
+    jumlah: Optional[int] = None
     kuantitas: Optional[int] = None
+    
     metodePembayaran: Optional[str] = None
     status: str = "pending"
+    jenisTransaksi: str # "donasi_uang", "donasi_barang", "jual_beli", "tukar_tambah"
+    tanggal: Optional[str] = None
 
 
 # C-08
