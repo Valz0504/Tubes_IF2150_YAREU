@@ -1,6 +1,8 @@
 from sqlmodel import SQLModel, Field
 from typing import Optional
 
+
+# C-00 (Untuk keperluan autentikasi)
 class PenggunaEntity(SQLModel, table=True):
     idPengguna: Optional[int] = Field(default=None, primary_key=True)
     nama: str
@@ -8,13 +10,16 @@ class PenggunaEntity(SQLModel, table=True):
     password: str
     nomorTelepon: Optional[str] = None
 
+
+# C-01
 class DonaturEntity(SQLModel, table=True):
     idDonatur: Optional[int] = Field(default=None, primary_key=True)
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
-    alamat: Optional[str] = None
 
+
+# C-05
 class PenerimaDonasiEntity(SQLModel, table=True):
     idPenerima: Optional[int] = Field(default=None, primary_key=True)
     nama: str
@@ -22,6 +27,8 @@ class PenerimaDonasiEntity(SQLModel, table=True):
     nomorTelepon: Optional[str] = None
     alamat: Optional[str] = None
 
+
+# C-06
 class PenjualEntity(SQLModel, table=True):
     idPenjual: Optional[int] = Field(default=None, primary_key=True)
     nama: str
@@ -29,6 +36,8 @@ class PenjualEntity(SQLModel, table=True):
     nomorTelepon: Optional[str] = None
     alamat: Optional[str] = None
 
+
+# C-07
 class PembeliEntity(SQLModel, table=True):
     idPembeli: Optional[int] = Field(default=None, primary_key=True)
     nama: str
@@ -36,6 +45,8 @@ class PembeliEntity(SQLModel, table=True):
     nomorTelepon: Optional[str] = None
     alamat: Optional[str] = None
 
+
+# C-03
 class BarangEntity(SQLModel, table=True):
     idBarang: Optional[int] = Field(default=None, primary_key=True)
     namaBarang: str
@@ -49,6 +60,8 @@ class BarangEntity(SQLModel, table=True):
     )
     harga: Optional[int] = None
 
+
+# C-04
 class BarangDonasiEntity(SQLModel, table=True):
     idBarangDonasi: Optional[int] = Field(default=None, primary_key=True)
     namaBarang: str
@@ -65,6 +78,8 @@ class BarangDonasiEntity(SQLModel, table=True):
     status: str = "pending"
     caraPengiriman: Optional[str] = None
 
+
+# C-02
 class TransaksiEntity(SQLModel, table=True):
     idTransaksi: Optional[int] = Field(default=None, primary_key=True)
     idBarang: Optional[int] = Field(
@@ -75,6 +90,22 @@ class TransaksiEntity(SQLModel, table=True):
         default=None,
         foreign_key="pembelientity.idPembeli"
     )
-    qty: Optional[int] = None
+    kuantitas: Optional[int] = None
     metodePembayaran: Optional[str] = None
+    status: str = "pending"
+
+
+# C-08
+class PengirimanEntity(SQLModel, table=True):
+    idPengiriman: Optional[int] = Field(default=None, primary_key=True)
+
+    idTransaksi: Optional[int] = Field(
+        default=None,
+        foreign_key="transaksientity.idTransaksi"
+    )
+
+    alamat: str
+    detailAlamat: Optional[str] = None
+    kota: Optional[str] = None
+    metodePengiriman: Optional[str] = None
     status: str = "pending"
