@@ -45,7 +45,7 @@ class BarangEntity(SQLModel, table=True):
     video: Optional[str] = None
     idPenjual: Optional[int] = Field(
         default=None,
-        foreign_key="penjual_entity.idPenjual"
+        foreign_key="penjualentity.idPenjual"
     )
     harga: Optional[int] = None
 
@@ -56,11 +56,11 @@ class BarangDonasiEntity(SQLModel, table=True):
     kategori: Optional[str] = None
     idDonatur: Optional[int] = Field(
         default=None,
-        foreign_key="donatur_entity.idDonatur"
+        foreign_key="donaturentity.idDonatur"
     )
     idPenerima: Optional[int] = Field(
         default=None,
-        foreign_key="penerima_donasi_entity.idPenerima"
+        foreign_key="penerimadonasientity.idPenerima"
     )
     status: str = "pending"
     caraPengiriman: Optional[str] = None
@@ -69,11 +69,11 @@ class TransaksiEntity(SQLModel, table=True):
     idTransaksi: Optional[int] = Field(default=None, primary_key=True)
     idBarang: Optional[int] = Field(
         default=None,
-        foreign_key="barang_entity.idBarang"
+        foreign_key="barangentity.idBarang"
     )
     idPembeli: Optional[int] = Field(
         default=None,
-        foreign_key="pembeli_entity.idPembeli"
+        foreign_key="pembelientity.idPembeli"
     )
     qty: Optional[int] = None
     metodePembayaran: Optional[str] = None
