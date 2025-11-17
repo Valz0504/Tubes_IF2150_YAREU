@@ -41,3 +41,9 @@ Untuk memperbarui [requirements.txt](requirements.txt) setelah meng-install depe
 ```bash
 pip freeze > requirements.txt
 ```
+
+Untuk melakukan formatting agar codebase memiliki penulisan yang seragam:
+
+```bash
+black .
+```

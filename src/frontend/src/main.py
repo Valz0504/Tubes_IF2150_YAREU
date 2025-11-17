@@ -1,29 +1,29 @@
 import flet as ft
 from pages.home import HomePage
 
+
 def main(page: ft.Page):
     """
     Main application entry point
     Handles routing and page configuration
     """
-    
+
     # ==================== PAGE CONFIGURATION ====================
     page.title = "YAREU - Your Action to Reuse & Unite"
     page.bgcolor = "#161616"
     page.padding = 0
     page.spacing = 0
-    page.scroll = None
-    
-    # Window configuration (fixed for desktop)
+    page.scroll = ft.ScrollMode.AUTO
+
     page.window.width = 1440
     page.window.height = 900
     page.window.min_width = 1440
     page.window.min_height = 900
-    page.window.resizable = False  # Prevent resize to avoid layout issues
-    
+    page.window.resizable = True
+
     # Center window on screen
     page.window.center()
-    
+
     # ==================== ROUTING ====================
     def route_change(e):
         """
@@ -32,11 +32,11 @@ def main(page: ft.Page):
         """
         try:
             page.views.clear()
-            
+
             # Route mapping
             if page.route == "/":
                 page.views.append(HomePage(page))
-            
+
             elif page.route == "/shop":
                 # Placeholder for Shop page
                 page.views.append(
@@ -56,7 +56,7 @@ def main(page: ft.Page):
                         bgcolor="#161616",
                     )
                 )
-            
+
             elif page.route == "/donation":
                 # Placeholder for Donation page
                 page.views.append(
@@ -76,7 +76,7 @@ def main(page: ft.Page):
                         bgcolor="#161616",
                     )
                 )
-            
+
             else:
                 # 404 - Route not found
                 page.views.append(
@@ -115,14 +115,15 @@ def main(page: ft.Page):
                         bgcolor="#161616",
                     )
                 )
-            
+
             page.update()
-            
+
         except Exception as e:
-            print(f"❌ Error in route_change: {e}")
+            print(f"Error in route_change: {e}")
             import traceback
+
             traceback.print_exc()
-            
+
             # Show error page
             page.views.clear()
             page.views.append(
@@ -133,7 +134,7 @@ def main(page: ft.Page):
                             content=ft.Column(
                                 controls=[
                                     ft.Text(
-                                        "⚠️ Error Loading Page",
+                                        "Error Loading Page",
                                         size=32,
                                         color="#FF0000",
                                     ),
@@ -161,7 +162,7 @@ def main(page: ft.Page):
                 )
             )
             page.update()
-    
+
     def view_pop(e):
         """
         Handle back navigation
@@ -169,18 +170,20 @@ def main(page: ft.Page):
         page.views.pop()
         top_view = page.views[-1]
         page.go(top_view.route)
-    
+
     # ==================== EVENT HANDLERS ====================
     page.on_route_change = route_change
     page.on_view_pop = view_pop
-    
+
     # ==================== INITIAL ROUTE ====================
     try:
         page.go("/")  # Navigate to home page
     except Exception as e:
         print(f"❌ Error in initial navigation: {e}")
         import traceback
+
         traceback.print_exc()
+
 
 # ==================== APP ENTRY POINT ====================
 if __name__ == "__main__":

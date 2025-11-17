@@ -49,22 +49,19 @@ def Footer():
                 ),
                 ft.Container(height=20),
                 ft.Image(
-                    # src=f"{ASSETS_UI}hero_curve.png",
                     src=HERO_CURVE_PATH,
-                    width=900,
-                    height=300,
+                    height=240,
                     fit=ft.ImageFit.CONTAIN,
+                    repeat=ft.ImageRepeat.NO_REPEAT,
                 ),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=0,
         ),
-        width=1100,
-        padding=ft.padding.all(40),
+        padding=ft.padding.all(32),
         margin=ft.margin.only(top=30, bottom=0),
         bgcolor="#FFFFFF",
-        # Border radius: 99 top, 0 bottom
         border_radius=ft.border_radius.only(
             top_left=99,
             top_right=99,
@@ -76,4 +73,5 @@ def Footer():
             blur_radius=20,
             offset=ft.Offset(0, 8),
         ),
+        expand=True,
     )
