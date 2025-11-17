@@ -1,26 +1,187 @@
 import flet as ft
-
+from pages.home import HomePage
 
 def main(page: ft.Page):
-    counter = ft.Text("0", size=50, data=0)
+    """
+    Main application entry point
+    Handles routing and page configuration
+    """
+    
+    # ==================== PAGE CONFIGURATION ====================
+    page.title = "YAREU - Your Action to Reuse & Unite"
+    page.bgcolor = "#161616"
+    page.padding = 0
+    page.spacing = 0
+    page.scroll = None
+    
+    # Window configuration (fixed for desktop)
+    page.window.width = 1440
+    page.window.height = 900
+    page.window.min_width = 1440
+    page.window.min_height = 900
+    page.window.resizable = False  # Prevent resize to avoid layout issues
+    
+    # Center window on screen
+    page.window.center()
+    
+    # ==================== ROUTING ====================
+    def route_change(e):
+        """
+        Handle route changes
+        Clears existing views and loads the appropriate page
+        """
+        try:
+            page.views.clear()
+            
+            # Route mapping
+            if page.route == "/":
+                page.views.append(HomePage(page))
+            
+            elif page.route == "/shop":
+                # Placeholder for Shop page
+                page.views.append(
+                    ft.View(
+                        route="/shop",
+                        controls=[
+                            ft.Container(
+                                content=ft.Text(
+                                    "Shop Page - Coming Soon",
+                                    size=32,
+                                    color="#FFFFFF",
+                                ),
+                                alignment=ft.alignment.center,
+                                expand=True,
+                            )
+                        ],
+                        bgcolor="#161616",
+                    )
+                )
+            
+            elif page.route == "/donation":
+                # Placeholder for Donation page
+                page.views.append(
+                    ft.View(
+                        route="/donation",
+                        controls=[
+                            ft.Container(
+                                content=ft.Text(
+                                    "Donation Page - Coming Soon",
+                                    size=32,
+                                    color="#FFFFFF",
+                                ),
+                                alignment=ft.alignment.center,
+                                expand=True,
+                            )
+                        ],
+                        bgcolor="#161616",
+                    )
+                )
+            
+            else:
+                # 404 - Route not found
+                page.views.append(
+                    ft.View(
+                        route="/404",
+                        controls=[
+                            ft.Container(
+                                content=ft.Column(
+                                    controls=[
+                                        ft.Text(
+                                            "404",
+                                            size=72,
+                                            weight=ft.FontWeight.W_700,
+                                            color="#0088ff",
+                                        ),
+                                        ft.Text(
+                                            "Page Not Found",
+                                            size=24,
+                                            color="#B3B3B3",
+                                        ),
+                                        ft.Container(height=20),
+                                        ft.ElevatedButton(
+                                            "Go Home",
+                                            bgcolor="#0088ff",
+                                            color="#FFFFFF",
+                                            on_click=lambda e: page.go("/"),
+                                        ),
+                                    ],
+                                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                                    spacing=10,
+                                ),
+                                alignment=ft.alignment.center,
+                                expand=True,
+                            )
+                        ],
+                        bgcolor="#161616",
+                    )
+                )
+            
+            page.update()
+            
+        except Exception as e:
+            print(f"❌ Error in route_change: {e}")
+            import traceback
+            traceback.print_exc()
+            
+            # Show error page
+            page.views.clear()
+            page.views.append(
+                ft.View(
+                    route="/error",
+                    controls=[
+                        ft.Container(
+                            content=ft.Column(
+                                controls=[
+                                    ft.Text(
+                                        "⚠️ Error Loading Page",
+                                        size=32,
+                                        color="#FF0000",
+                                    ),
+                                    ft.Text(
+                                        str(e),
+                                        size=14,
+                                        color="#B3B3B3",
+                                    ),
+                                    ft.Container(height=20),
+                                    ft.ElevatedButton(
+                                        "Go Home",
+                                        bgcolor="#0088ff",
+                                        color="#FFFFFF",
+                                        on_click=lambda e: page.go("/"),
+                                    ),
+                                ],
+                                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                                spacing=10,
+                            ),
+                            alignment=ft.alignment.center,
+                            expand=True,
+                        )
+                    ],
+                    bgcolor="#161616",
+                )
+            )
+            page.update()
+    
+    def view_pop(e):
+        """
+        Handle back navigation
+        """
+        page.views.pop()
+        top_view = page.views[-1]
+        page.go(top_view.route)
+    
+    # ==================== EVENT HANDLERS ====================
+    page.on_route_change = route_change
+    page.on_view_pop = view_pop
+    
+    # ==================== INITIAL ROUTE ====================
+    try:
+        page.go("/")  # Navigate to home page
+    except Exception as e:
+        print(f"❌ Error in initial navigation: {e}")
+        import traceback
+        traceback.print_exc()
 
-    def increment_click(e):
-        counter.data += 1
-        counter.value = str(counter.data)
-        counter.update()
-
-    page.floating_action_button = ft.FloatingActionButton(
-        icon=ft.Icons.ADD, on_click=increment_click
-    )
-    page.add(
-        ft.SafeArea(
-            ft.Container(
-                counter,
-                alignment=ft.alignment.center,
-            ),
-            expand=True,
-        )
-    )
-
-
-ft.app(main)
+# ==================== APP ENTRY POINT ====================
+if __name__ == "__main__":
+    ft.app(target=main)
