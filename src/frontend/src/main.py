@@ -1,5 +1,6 @@
 import flet as ft
 from pages.home import HomePage
+from components.layout import Layout
 
 
 def main(page: ft.Page):
@@ -38,11 +39,11 @@ def main(page: ft.Page):
                 page.views.append(HomePage(page))
 
             elif page.route == "/shop":
-                # Placeholder for Shop page
                 page.views.append(
-                    ft.View(
+                    Layout(
+                        page=page,
                         route="/shop",
-                        controls=[
+                        children=[
                             ft.Container(
                                 content=ft.Text(
                                     "Shop Page - Coming Soon",
@@ -53,16 +54,15 @@ def main(page: ft.Page):
                                 expand=True,
                             )
                         ],
-                        bgcolor="#161616",
                     )
                 )
 
             elif page.route == "/donation":
-                # Placeholder for Donation page
                 page.views.append(
-                    ft.View(
+                    Layout(
+                        page=page,
                         route="/donation",
-                        controls=[
+                        children=[
                             ft.Container(
                                 content=ft.Text(
                                     "Donation Page - Coming Soon",
@@ -73,7 +73,6 @@ def main(page: ft.Page):
                                 expand=True,
                             )
                         ],
-                        bgcolor="#161616",
                     )
                 )
 
@@ -167,9 +166,12 @@ def main(page: ft.Page):
         """
         Handle back navigation
         """
+        if len(page.views) <= 1:
+            page.go("/")
+            return
+
         page.views.pop()
-        top_view = page.views[-1]
-        page.go(top_view.route)
+        page.go(page.views[-1].route)
 
     # ==================== EVENT HANDLERS ====================
     page.on_route_change = route_change
@@ -179,7 +181,7 @@ def main(page: ft.Page):
     try:
         page.go("/")  # Navigate to home page
     except Exception as e:
-        print(f"❌ Error in initial navigation: {e}")
+        print(f"Error in initial navigation: {e}")
         import traceback
 
         traceback.print_exc()
