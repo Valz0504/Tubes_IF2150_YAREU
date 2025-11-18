@@ -4,7 +4,7 @@ import os
 def NavigationBar(on_nav):
     """
     Fixed Navigation Bar with Apple-like styling
-    - Fixed position at top
+    - Uses AppBar so it stays pinned to the top of the View
     - Rounded radius 99 (pill shape)
     - Dark theme #161616
     - Login & Register buttons (placeholder)
@@ -12,12 +12,11 @@ def NavigationBar(on_nav):
 
     logo_path = os.path.join(os.path.dirname(__file__), "..", "assets", "ui", "logo.png")
 
-    return ft.Container(
+    nav_content = ft.Container(
         content=ft.Row(
             controls=[
                 # Logo
                 ft.Image(
-                    # src="assets/ui/logo.png",
                     src=logo_path,
                     width=120,
                     height=40,
@@ -29,11 +28,7 @@ def NavigationBar(on_nav):
                         color="#0088ff",
                     ),
                 ),
-                
-                # Spacer
                 ft.Container(expand=True),
-                
-                # Navigation Menu
                 ft.TextButton(
                     "Home",
                     on_click=lambda e: on_nav("/"),
@@ -55,11 +50,7 @@ def NavigationBar(on_nav):
                         color="#B3B3B3",
                     ),
                 ),
-                
-                # Spacer
                 ft.Container(expand=True),
-                
-                # Auth Buttons (Placeholder)
                 ft.TextButton(
                     "Login",
                     on_click=lambda e: print("Login clicked - Not implemented yet"),
@@ -88,9 +79,15 @@ def NavigationBar(on_nav):
         padding=ft.padding.symmetric(horizontal=40, vertical=16),
         bgcolor="#ffffff",
         border_radius=99,
-        # shadow=ft.BoxShadow(
-        #     color="#00000044",
-        #     blur_radius=20,
-        #     offset=ft.Offset(0, 4),
-        # ),
+    )
+
+    return ft.AppBar(
+        bgcolor="transparent",
+        surface_tint_color="transparent",
+        elevation=0,
+        center_title=True,
+        toolbar_height=90,
+        leading_width=0,
+        automatically_imply_leading=False,
+        title=nav_content,
     )
