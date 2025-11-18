@@ -1,6 +1,6 @@
 import flet as ft
 from pages.home import HomePage
-
+from pages.shop import ShopPage
 
 def main(page: ft.Page):
     """
@@ -38,24 +38,7 @@ def main(page: ft.Page):
                 page.views.append(HomePage(page))
 
             elif page.route == "/shop":
-                # Placeholder for Shop page
-                page.views.append(
-                    ft.View(
-                        route="/shop",
-                        controls=[
-                            ft.Container(
-                                content=ft.Text(
-                                    "Shop Page - Coming Soon",
-                                    size=32,
-                                    color="#FFFFFF",
-                                ),
-                                alignment=ft.alignment.center,
-                                expand=True,
-                            )
-                        ],
-                        bgcolor="#161616",
-                    )
-                )
+                page.views.append(ShopPage(page))
 
             elif page.route == "/donation":
                 # Placeholder for Donation page
