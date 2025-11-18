@@ -7,15 +7,10 @@ ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 # FONT_SFPRO_PATH = "assets/fonts/SF-Pro-Display-Regular.otf"
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
-
-# Image paths
 HERO_CURVE_PATH = os.path.join(ASSETS_UI, "hero_curve.png")
 
 
 def HomePage(page: ft.Page) -> ft.View:
-    """
-    YAREU Homepage - Apple-like Design
-    """
 
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 

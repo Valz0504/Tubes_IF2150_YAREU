@@ -1,16 +1,21 @@
 import flet as ft
+import os
 from pages.home import HomePage
 from pages.shop import ShopPage
+from pages.login import LoginPage
+from pages.register import RegisterPage
 from components.layout import Layout
 
+#constants
+# ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
+# ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
+# APP_ICON_PATH = os.path.join(ASSETS_UI, "app_icon.png")
+
+icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
 
 def main(page: ft.Page):
-    """
-    Main application entry point
-    Handles routing and page configuration
-    """
 
-    # ==================== PAGE CONFIGURATION ====================
+    # PAGE CONFIGURATION
     page.title = "YAREU - Your Action to Reuse & Unite"
     page.bgcolor = "#161616"
     page.padding = 0
@@ -23,19 +28,19 @@ def main(page: ft.Page):
     page.window.min_height = 900
     page.window.resizable = True
 
-    # Center window on screen
+    # page.window.icon = APP_ICON_PATH
+    print("DEBUG ICON PATH:", icon_path)
+    print("FILE EXISTS:", os.path.exists(icon_path))
+    page.window.icon = icon_path
+
     page.window.center()
 
-    # ==================== ROUTING ====================
+    # ROUTING
     def route_change(e):
-        """
-        Handle route changes
-        Clears existing views and loads the appropriate page
-        """
         try:
             page.views.clear()
 
-            # Route mapping
+            #route mapping
             if page.route == "/":
                 page.views.append(HomePage(page))
 
@@ -60,6 +65,12 @@ def main(page: ft.Page):
                         ],
                     )
                 )
+                
+            elif page.route == "/login":
+                page.views.append(LoginPage(page))
+
+            elif page.route == "/register":
+                page.views.append(RegisterPage(page))
 
             else:
                 # 404 - Route not found
@@ -108,7 +119,7 @@ def main(page: ft.Page):
 
             traceback.print_exc()
 
-            # Show error page
+            # show error page
             page.views.clear()
             page.views.append(
                 ft.View(
@@ -148,9 +159,6 @@ def main(page: ft.Page):
             page.update()
 
     def view_pop(e):
-        """
-        Handle back navigation
-        """
         if len(page.views) <= 1:
             page.go("/")
             return
@@ -158,13 +166,13 @@ def main(page: ft.Page):
         page.views.pop()
         page.go(page.views[-1].route)
 
-    # ==================== EVENT HANDLERS ====================
+    # EVENT HANDLERS
     page.on_route_change = route_change
     page.on_view_pop = view_pop
 
-    # ==================== INITIAL ROUTE ====================
+    # INITIAL ROUTE
     try:
-        page.go("/")  # Navigate to home page
+        page.go("/")  # nav ke home page
     except Exception as e:
         print(f"Error in initial navigation: {e}")
         import traceback
@@ -172,6 +180,5 @@ def main(page: ft.Page):
         traceback.print_exc()
 
 
-# ==================== APP ENTRY POINT ====================
 if __name__ == "__main__":
     ft.app(target=main)
