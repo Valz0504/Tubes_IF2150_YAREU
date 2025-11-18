@@ -16,18 +16,15 @@ def LoginPage(page: ft.Page) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
     
     def handle_sign_in(e):
-        print("Sign In clicked - will connect to backend")
-        # TODO: Connect to backend authentication
+        # TODO: connect to backend authentication
         pass
     
     def handle_google_sign_in(e):
-        print("Sign In with Google clicked - will connect to backend")
-        # TODO: Connect to Google OAuth
+        # TODO: connect to Google OAuth
         pass
     
     def handle_forgot_password(e):
-        print("Forgot password clicked - will connect to backend")
-        # TODO: Navigate to password reset page
+        # TODO: cavigate to password reset page
         pass
     
     def handle_sign_up(e):
@@ -40,7 +37,7 @@ def LoginPage(page: ft.Page) -> ft.View:
                 # ft.Container(height=40),
                 ft.Image(
                     src=HERO_CURVE,
-                    width=400,
+                    width=500,
                     fit=ft.ImageFit.CONTAIN,
                 ),
                 ft.Container(
@@ -90,6 +87,11 @@ def LoginPage(page: ft.Page) -> ft.View:
         bgcolor="#FFFFFF",
         # border_radius=60,
         # padding=ft.padding.all(60),
+        # gradient=ft.LinearGradient(
+        #     colors=["#FFFFFF", "#161616"],
+        #     begin=ft.alignment.top_center,
+        #     end=ft.alignment.bottom_center,
+        # ),
         border_radius=ft.border_radius.only(
             top_left=99,
             top_right=99,
@@ -295,8 +297,8 @@ def LoginPage(page: ft.Page) -> ft.View:
             expand=True,
         ),
         # bgcolor="#000000",
-        bgcolor="#161616",
         # border_radius=99,
+        bgcolor="#161616",
         margin=ft.margin.only(top=30, bottom=0, left=30, right=0),
         expand=True,
     )
