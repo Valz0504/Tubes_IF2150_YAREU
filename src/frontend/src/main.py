@@ -1,5 +1,7 @@
 import flet as ft
 from pages.home import HomePage
+from pages.donate_funds import DonateFundsPage
+from pages.donate_goods import DonateGoodsPage
 from components.layout import Layout
 
 
@@ -25,8 +27,11 @@ def main(page: ft.Page):
     # Center window on screen
     page.window.center()
 
-    # Between page transition
+    # Between page transition + font-family
+    FONT_SFPRO_PATH = "assets/fonts/SF-Pro-Display-Regular.otf"
+    page.fonts = {"SFPro": FONT_SFPRO_PATH}
     page.theme = ft.Theme(
+        font_family="SFPro",
         page_transitions=ft.PageTransitionsTheme(
             android=ft.PageTransitionTheme.OPEN_UPWARDS,
             ios=ft.PageTransitionTheme.CUPERTINO,
@@ -86,6 +91,12 @@ def main(page: ft.Page):
                         ],
                     )
                 )
+
+            elif page.route == "/donation/funds":
+                page.views.append(DonateFundsPage(page))
+
+            elif page.route == "/donation/goods":
+                page.views.append(DonateGoodsPage(page))
 
             else:
                 # 404 - Route not found
