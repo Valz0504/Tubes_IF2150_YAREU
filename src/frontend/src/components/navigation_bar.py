@@ -50,6 +50,20 @@ def NavigationBar(on_nav):
                         color="#B3B3B3",
                     ),
                 ),
+                # ft.TextButton(
+                #     "Donate Funds",
+                #     on_click=lambda e: on_nav("/donation/funds"),
+                #     style=ft.ButtonStyle(
+                #         color="#B3B3B3",
+                #     ),
+                # ),
+                # ft.TextButton(
+                #     "Donate Goods",
+                #     on_click=lambda e: on_nav("/donation/goods"),
+                #     style=ft.ButtonStyle(
+                #         color="#B3B3B3",
+                #     ),
+                # ),
                 ft.Container(expand=True),
                 ft.TextButton(
                     "Login",
