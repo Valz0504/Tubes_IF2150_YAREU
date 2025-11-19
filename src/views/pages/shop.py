@@ -51,6 +51,7 @@ def ShopPage(page: ft.Page) -> ft.View:
     
     # HERO SECTION 
     hero_section = ft.Container(
+        width=1400,
         content=ft.Stack(
             controls=[
                 # ft.Container(
@@ -59,18 +60,20 @@ def ShopPage(page: ft.Page) -> ft.View:
                 #     height=400,
                 #     # bgcolor="#3A3A3A",
                 # ),
-                ft.Image(
-                    src=HERO_DONATION_PATH,
-                    width=1400,
-                    height=400,
-                    fit=ft.ImageFit.COVER,
-                    border_radius=ft.border_radius.only(top_left=30, top_right=30),
-                    # error_content=ft.Container(
-                    #     width=1400,
-                    #     height=400,
-                    #     bgcolor="#3A3A3A",
-                    # ),
+                ft.Container(
+                    expand=True,
+                    border_radius=ft.border_radius.all(30),
+                    clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+                    content=ft.Image(
+                        src=HERO_DONATION_PATH,
+                        expand=True,
+                        width=1400,
+                        height=500,
+                        fit=ft.ImageFit.COVER,
+                    ),
+                    alignment=ft.alignment.center
                 ),
+
 
                 # overlay text
                 ft.Container(
@@ -122,7 +125,7 @@ def ShopPage(page: ft.Page) -> ft.View:
                 ),
                 ft.Container(height=8),
                 ft.Text(
-                    "List your item with photos and details – fast and easy.",
+                    "List your item with photos and details - fast and easy.",
                     size=14,
                     weight=ft.FontWeight.W_400,
                     font_family="SFPro",
