@@ -22,7 +22,7 @@ CURRENT_USER = {
 def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-    #bikin row information
+    #row information
     def create_info_row(label, value):
         return ft.Row(
             controls=[
@@ -239,18 +239,237 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                 ),
             ],
         )
-    else:
-        tab_content = ft.Container(
-            alignment=ft.alignment.center,
-            padding=ft.padding.only(top=100, bottom=150),
-            content=ft.Text(
-                "Coming Soon",
-                size=48,
-                weight=ft.FontWeight.W_700,
-                color="#000000",
-                font_family="SFPro",
-            ),
-        )
+    elif active_tab == "orders-activity":
+        
+            #item car 
+            def create_item_card(title, subtitle, price, status):
+                return ft.Container(
+                    content=ft.Row(
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        controls=[
+                            ft.Row(
+                                spacing=20,
+                                controls=[
+                                    ft.Container(
+                                        width=80,
+                                        height=80,
+                                        bgcolor="#F0F0F0",
+                                        border_radius=15,
+                                    ),
+                                    ft.Column(
+                                        spacing=5,
+                                        alignment=ft.MainAxisAlignment.CENTER,
+                                        controls=[
+                                            ft.Text(
+                                                title,
+                                                size=16,
+                                                weight=ft.FontWeight.W_600,
+                                                color="#000000",
+                                                font_family="SFPro",
+                                            ),
+                                            ft.Text(
+                                                subtitle,
+                                                size=14,
+                                                color="#666666",
+                                                font_family="SFPro",
+                                            ),
+                                        ],
+                                    ),
+                                ],
+                            ),
+                            ft.Column(
+                                spacing=5,
+                                horizontal_alignment=ft.CrossAxisAlignment.END,
+                                controls=[
+                                    ft.Text(
+                                        price if price else "",
+                                        size=16,
+                                        weight=ft.FontWeight.W_600,
+                                        color="#000000",
+                                        font_family="SFPro",
+                                    ),
+                                    ft.Row(
+                                        controls=[
+                                            ft.Text(
+                                                "Status :",
+                                                size=14,
+                                                font_family="SFPro",
+                                                color="#000000",
+                                                weight=ft.FontWeight.W_600,
+                                            ),
+                                            ft.Text(
+                                                status,
+                                                size=14,
+                                                color="#0367FD",
+                                                font_family="SFPro",
+                                                weight=ft.FontWeight.W_600,
+                                            ),
+                                        ],
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                    padding=ft.padding.symmetric(horizontal=20, vertical=10),
+                    margin=ft.margin.only(left=220),
+                )
+
+            #section yang bisa didropdown
+            def create_section(title, subtitle, items, section_key):
+                is_expanded = ft.Ref[bool]()
+                is_expanded.current = False
+                
+                content_container = ft.Ref[ft.Container]()
+                arrow_icon = ft.Ref[ft.IconButton]()
+                
+                def toggle_section(e):
+                    is_expanded.current = not is_expanded.current
+                    content_container.current.visible = is_expanded.current
+                    arrow_icon.current.icon = ft.Icons.KEYBOARD_ARROW_UP if is_expanded.current else ft.Icons.KEYBOARD_ARROW_DOWN
+                    page.update()
+                
+                return ft.Container(
+                    content=ft.Column(
+                        spacing=5,
+                        controls=[
+                            ft.Row(
+                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                vertical_alignment=ft.CrossAxisAlignment.START,
+                                controls=[
+                                    ft.Column(
+                                        spacing=5,
+                                        controls=[
+                                            ft.Container(
+                                                content=ft.Text(
+                                                    title,
+                                                    size=32,
+                                                    weight=ft.FontWeight.W_700,
+                                                    color="#000000",
+                                                    font_family="SFPro",
+                                                ),
+                                                padding=ft.padding.only(left=30),
+                                            ),
+                                            ft.Container(
+                                                ft.Text(
+                                                    subtitle,
+                                                    size=16,
+                                                    color="#666666",
+                                                    font_family="SFPro",
+                                                ),
+                                                margin=ft.margin.only(left=240),
+                                            ),
+                                        ],
+                                    ),
+                                    ft.IconButton(
+                                        icon=ft.Icons.KEYBOARD_ARROW_DOWN,
+                                        icon_size=30,
+                                        icon_color="#000000",
+                                        on_click=toggle_section,
+                                        ref=arrow_icon,
+                                    ),
+                                ],
+                            ),
+                            #divider line
+                            ft.Container(
+                                height=1,
+                                bgcolor="#E0E0E0",
+                                margin=ft.margin.only(top=15, bottom=15, left=240),
+                            ),
+                            ft.Container(
+                                content=items,
+                                padding=ft.padding.only(top=0, bottom=10),
+                                visible=False,
+                                ref=content_container,
+                            ),
+                            #divider line
+                            ft.Container(
+                                height=1,
+                                bgcolor="#E0E0E0",
+                                margin=ft.margin.only(top=15, bottom=15, left=240),
+                            ),
+                        ],
+                    ),
+                    padding=ft.padding.symmetric(horizontal=40),
+                )
+
+            #dummy notification
+            notification_items = ft.Container(
+                content=ft.Column(
+                    spacing=12,
+                    controls=[
+                        ft.Text("• Your donation at Konaan has Doa Tiga Erand Lima Chain in being received", 
+                            size=16, color="#000000", font_family="SFPro"),
+                        ft.Text("• Your order has been shipped", 
+                            size=16, color="#000000", font_family="SFPro"),
+                        ft.Text("• HAPPY YEAR ACTION: Event auction isambor than klik tersmbut mulls that ini", 
+                            size=16, color="#000000", font_family="SFPro"),
+                        ft.Text("• inadu at sittin compelent", 
+                            size=16, color="#000000", font_family="SFPro"),
+                        ft.Text("• Tracking of ittin yasnilah, receipr", 
+                            size=16, color="#000000", font_family="SFPro"),
+                    ],
+                ),
+                margin=ft.margin.only(left=280, top=35, bottom=35),
+            )
+
+            #dummy purchase items
+            purchase_items = ft.Column(
+                spacing=10,
+                controls=[
+                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR699,000", "Delivered"),
+                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR689,000", "Pending"),
+                ],
+            )
+
+            #dummy shop items
+            shop_items = ft.Column(
+                spacing=10,
+                controls=[
+                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR699,000", "Active"),
+                    create_item_card("Phenir dulcim Omega n\nKDH tese CS", "", "IDR649,000", "Sold"),
+                ],
+            )
+
+            #dummy donation 
+            donation_items = ft.Column(
+                spacing=10,
+                controls=[
+                    create_item_card("Innovatkan Doa Tiga\nErand Lima chain", "", "Goods Donation", "Awaiting Review"),
+                    create_item_card("Lorem ipsum dolor\nhandicr Javathon", "", "Funds Donation", "Completed"),
+                ],
+            )
+
+            #dummy donation request
+            donation_request_items = ft.Column(
+                spacing=10,
+                controls=[
+                    create_item_card("Karnatharia Dua Tiga\nErand Lima chain", "", "", "Closed"),
+                    create_item_card("Lorem ipsum dolor", "", "", "Published"),
+                ],
+            )
+
+            tab_content = ft.Column(
+                spacing=20,
+                scroll=ft.ScrollMode.AUTO,
+                controls=[
+                    ft.Container(
+                        content=ft.Text(
+                            "Orders &\nActivities",
+                            size=48,
+                            weight=ft.FontWeight.W_700,
+                            color="#000000",
+                            font_family="SFPro",
+                        ),
+                        padding=ft.padding.only(left=65, top=20, bottom=20),
+                    ),
+                    create_section("Notifications", "Important updates about your activity", notification_items, "notifications"),
+                    create_section("My Purchases", "View and track your orders", purchase_items, "purchases"),
+                    create_section("My Shop", "Manage the items you're selling", shop_items, "shop"),
+                    create_section("My Donations", "See your contributions", donation_items, "donations"),
+                    create_section("My Donations\nRequests", "See your posted requests", donation_request_items, "donation_requests"),
+                ],
+            )
 
     main_section = ft.Container(
         content=ft.Column(
