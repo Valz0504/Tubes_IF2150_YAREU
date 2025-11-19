@@ -1,6 +1,7 @@
 import flet as ft
 from pages.home import HomePage
 from pages.shop import ShopPage
+from pages.profile import ProfilePage
 from components.layout import Layout
 
 
@@ -60,6 +61,15 @@ def main(page: ft.Page):
                         ],
                     )
                 )
+
+            elif page.route == "/profile/general-info":
+                page.views.append(ProfilePage(page, active_tab="general-info"))
+
+            elif page.route == "/profile/orders-activity":
+                page.views.append(ProfilePage(page, active_tab="orders-activity"))
+
+            elif page.route == "/profile/security":
+                page.views.append(ProfilePage(page, active_tab="security"))
 
             else:
                 # 404 - Route not found

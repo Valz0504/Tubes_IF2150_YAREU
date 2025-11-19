@@ -50,6 +50,13 @@ def NavigationBar(on_nav):
                         color="#B3B3B3",
                     ),
                 ),
+                ft.TextButton(
+                    "Profile",
+                    on_click=lambda e: on_nav("/profile/general-info"),
+                    style=ft.ButtonStyle(
+                        color="#B3B3B3",
+                    ),
+                ),
                 ft.Container(expand=True),
                 ft.TextButton(
                     "Login",
