@@ -12,7 +12,7 @@ HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_shop_1.jpg")
 # dummy product data ,nanti disesuaiin lsgi sama backend
 DUMMY_PRODUCTS = [
     {"id": 1, "name": "Loose Fit Jacket with Detail Pocket", "price": 699000, "category": "Jacket", "image": "placeholder"},
-    {"id": 2, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Laptop", "image": "placeholder"},
+    {"id": 2, "name": "Phone Holder lorem ipsum bla bla ", "price": 49000, "category": "Laptop", "image": "placeholder"},
     {"id": 3, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Shoes", "image": "placeholder"},
     {"id": 4, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Book", "image": "placeholder"},
     {"id": 5, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Pants", "image": "placeholder"},
