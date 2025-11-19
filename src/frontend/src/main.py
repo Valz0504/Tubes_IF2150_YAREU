@@ -3,6 +3,7 @@ from pages.home import HomePage
 from pages.shop import ShopPage
 from components.layout import Layout
 from pages.donation import DonationPage
+from pages.donation_request import DonationRequestPage
 
 def main(page: ft.Page):
     """
@@ -44,7 +45,8 @@ def main(page: ft.Page):
 
             elif page.route == "/donation":
                 page.views.append(DonationPage(page))
-
+            elif page.route == "/donation_request":
+                page.views.append(DonationRequestPage(page))
             else:
                 # 404 - Route not found
                 page.views.append(

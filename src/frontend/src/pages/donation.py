@@ -8,7 +8,7 @@ from components.footer_black import Footer_black
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
-HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_donation.jpg")  # ganti sesuai file lu
+HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_donation.jpg")  
 
 # dummy data (sementara)
 DUMMY_RECIPIENTS = [
@@ -136,7 +136,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                     alignment=ft.alignment.center,
                     border_radius=30,
                     ink=True,
-                    on_click=lambda e: print("Navigate to /donation/request"),
+                    on_click=lambda e:page.go("/donation_request"),
                 ),
             ],
             spacing=10,
@@ -372,6 +372,7 @@ def DonationPage(page: ft.Page) -> ft.View:
     white_container = ft.Container(
         content=ft.Column(
             controls=[
+                request_card,
                 content_body,
             ],
             spacing=0,
