@@ -24,15 +24,18 @@
      source .venv/bin/activate
      ```
 
-3. **Jalankan backend FastAPI**
-   - Windows
-     ```powershell
-     python src/begin.py
-     ```
-   - macOS
-     ```bash
-     python3 src/begin.py
-     ```
+3. **Jalankan aplikasi Flet (MVC)**
+
+```bash
+uv run flet run src/views
+```
+
+## Struktur Codebase
+
+- `controllers/`: kelas Manager.
+- `models/`: kelas dan schema Entity
+- `database/`: model dan query ke basis data.
+- `views/`: kelas Form & Display.
 
 ## Command Lainnya
 
