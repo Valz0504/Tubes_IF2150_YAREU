@@ -1,7 +1,9 @@
-import flet as ft
 from typing import Sequence
-from components.navigation_bar import NavigationBar
-from components.footer import Footer
+
+import flet as ft
+
+from .footer import Footer
+from .navigation_bar import NavigationBar
 
 
 def Layout(page: ft.Page, route: str, children: Sequence[ft.Control], bgcolor: str = "#161616"):
