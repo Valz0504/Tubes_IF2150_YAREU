@@ -9,7 +9,7 @@ ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
 
-# Extended dummy product data with full details
+#dummies dulu
 DUMMY_PRODUCTS_DETAIL = [
     {
         "id": 1,
@@ -79,16 +79,14 @@ for i in range(6, 22):
 
 def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_category: str = "All") -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
-    
-    # Find product by ID
+    #cari produk dari id
     product = next((p for p in DUMMY_PRODUCTS_DETAIL if p["id"] == product_id), None)
     
     if not product:
-        # Product not found, redirect to shop
         page.go("/shop")
         return
     
-    # State management
+    # state management
     current_image_index = ft.Ref[int]()
     current_image_index.current = 0
     description_expanded = ft.Ref[bool]()
@@ -96,10 +94,8 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     shipping_expanded = ft.Ref[bool]()
     shipping_expanded.current = False
     
-    # Auto-carousel timer
     carousel_interval = 3.5
-    
-    # IMAGE GALLERY
+
     def create_main_image():
         return ft.Container(
             content=ft.Icon(
@@ -156,7 +152,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             update_thumbnails()
             page.update()
     
-    # Start auto-carousel in background
+    #start auto-carousel in background
     import threading
     carousel_thread = threading.Thread(target=auto_carousel, daemon=True)
     carousel_thread.start()
@@ -180,7 +176,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     # PRODUCT INFO SECTION
     product_info = ft.Column(
         controls=[
-            # Category badge
+            # category 
             ft.Container(height=30),
             ft.Container(
                 content=ft.Text(
@@ -194,7 +190,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 border_radius=30,
                 width=None,
             ),
-            # Product name
+            # product name
             ft.Text(
                 product["name"],
                 size=42,
@@ -204,7 +200,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 max_lines=3,
             ),
             ft.Container(height=10),
-            # Seller info
+            #seller info
             ft.Text(
                 f"by {product['seller']}",
                 size=14,
@@ -213,7 +209,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 color="#666666",
             ),
             ft.Container(height=20),
-            # Price
+            # price
             ft.Text(
                 f"IDR{product['price']:,}".replace(',', '.'),
                 size=32,
@@ -222,7 +218,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 color="#0088ff",
             ),
             ft.Container(height=170),
-            # Action buttons
+            # action buttons
             ft.Row(
                 controls=[
                     ft.OutlinedButton(
@@ -302,7 +298,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     description_section = ft.Container(
         content=ft.Column(
             controls=[
-                # Header
+                #header
                 ft.Container(
                     content=ft.Row(
                         controls=[
@@ -327,7 +323,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     ink=True,
                     on_click=toggle_description,
                 ),
-                # Content
+                #content
                 ft.Container(
                     ref=description_content,
                     content=ft.Column(
@@ -356,7 +352,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     shipping_section = ft.Container(
         content=ft.Column(
             controls=[
-                # Header
+                #header
                 ft.Container(
                     content=ft.Row(
                         controls=[
@@ -381,7 +377,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     ink=True,
                     on_click=toggle_shipping,
                 ),
-                # Content
+                #content
                 ft.Container(
                     ref=shipping_content,
                     content=ft.Column(
@@ -438,7 +434,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         return ft.Container(
             content=ft.Column(
                 controls=[
-                    # Product image
+                    #product image
                     ft.Container(
                         content=ft.Icon(
                             name=ft.Icons.IMAGE_OUTLINED,
@@ -454,7 +450,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                         on_click=lambda e, p=rec_product: page.go(f"/product/{p['id']}"),
                     ),
                     ft.Container(height=12),
-                    # Product name
+                    #product name
                     ft.Container(
                         content=ft.Text(
                             rec_product["name"],
@@ -469,7 +465,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                         on_click=lambda e, p=rec_product: page.go(f"/product/{p['id']}"),
                     ),
                     ft.Container(height=4),
-                    # Price
+                    #price
                     ft.Text(
                         f"IDR{rec_product['price']:,}".replace(',', '.'),
                         size=18,
@@ -478,7 +474,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                         color="#0088ff",
                     ),
                     ft.Container(height=12),
-                    # Buttons
+                    #nuttons
                     ft.Row(
                         controls=[
                             ft.OutlinedButton(
@@ -545,7 +541,6 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
     
-    # BACK BUTTON - Always go to /shop
     back_button = ft.Container(
         content=ft.Icon(
             name=ft.Icons.CHEVRON_LEFT,
