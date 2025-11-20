@@ -1,9 +1,15 @@
 import flet as ft
 import os
+
 from pages.home import HomePage
+
 from pages.shop import ShopPage
+from pages.product_detail import ProductDetailPage
+
+
 from pages.login import LoginPage
 from pages.register import RegisterPage
+
 from components.layout import Layout
 
 #constants
@@ -40,13 +46,33 @@ def main(page: ft.Page):
         try:
             page.views.clear()
 
-            #route mapping
+            # I-01 - Home
             if page.route == "/":
                 page.views.append(HomePage(page))
 
+            # I-02 - Shop
             elif page.route == "/shop":
                 page.views.append(ShopPage(page))
 
+                # I-02A - Product Detail
+            elif page.route.startswith("/product/"):
+                try:
+                    product_id = int(page.route.split("/")[-1].split("?")[0])
+                    from_page = 1
+                    from_category = "All"
+                    
+                    if "?" in page.route:
+                        query_string = page.route.split("?")[1]
+                        params = dict(param.split("=") for param in query_string.split("&") if "=" in param)
+                        from_page = int(params.get("from_page", 1))
+                        from_category = params.get("from_category", "All")
+                    
+                    page.views.append(ProductDetailPage(page, product_id, from_page, from_category))
+                except (ValueError, IndexError) as e:
+                    print(f"Invalid product ID: {e}")
+                    page.go("/shop")
+
+            # I-03 - Donation
             elif page.route == "/donation":
                 page.views.append(
                     Layout(
@@ -65,10 +91,12 @@ def main(page: ft.Page):
                         ],
                     )
                 )
-                
+            
+            # I-05A - Login
             elif page.route == "/login":
                 page.views.append(LoginPage(page))
-
+                
+            # I-05B - Register
             elif page.route == "/register":
                 page.views.append(RegisterPage(page))
 

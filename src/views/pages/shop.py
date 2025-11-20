@@ -64,9 +64,11 @@ def ShopPage(page: ft.Page) -> ft.View:
                     width=1400,
                     height=400,
                     fit=ft.ImageFit.COVER,
-                    border_radius=ft.border_radius.only(top_left=30, top_right=30),
+                    # border_radius=ft.border_radius.only(top_left=30, top_right=30),
+                    # border_radius=ft.border_radius.only(top_left=30, top_right=30, bottom_left=30, bottom_right=30),
+                    border_radius=ft.border_radius.all(54),
                     # error_content=ft.Container(
-                    #     width=1400,
+                    #     width=1400
                     #     height=400,
                     #     bgcolor="#3A3A3A",
                     # ),
@@ -150,7 +152,8 @@ def ShopPage(page: ft.Page) -> ft.View:
             spacing=0,
         ),
         width=1400,
-        border_radius=ft.border_radius.only(top_left=30, top_right=30, bottom_left=30, bottom_right=30),
+        # border_radius=ft.border_radius.only(top_left=30, top_right=30, bottom_left=30, bottom_right=30),
+        border_radius=ft.border_radius.all(54),
         padding=ft.padding.all(40),
         bgcolor="#F5F5F5",
         margin=ft.margin.only(bottom=40),
@@ -198,7 +201,8 @@ def ShopPage(page: ft.Page) -> ft.View:
                         border_radius=15,
                         alignment=ft.alignment.center,
                         ink=True,
-                        on_click=lambda e, p=product: print(f"Navigate to /product/{p['id']}"),
+                        # on_click=lambda e, p=product: print(f"Navigate to /product/{p['id']}"),
+                        on_click=lambda e, p=product: page.go(f"/product/{p['id']}?from_page={current_page.current}&from_category={current_category.current}"),
                     ),
                     ft.Container(height=12),
                     # product name
@@ -213,7 +217,8 @@ def ShopPage(page: ft.Page) -> ft.View:
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
                         ink=True,
-                        on_click=lambda e, p=product: print(f"Navigate to /product/{p['id']}"),
+                        # on_click=lambda e, p=product: print(f"Navigate to /product/{p['id']}"),
+                        on_click=lambda e, p=product: page.go(f"/product/{p['id']}?from_page={current_page.current}&from_category={current_category.current}"),
                     ),
                     ft.Container(height=4),
                     # product price
@@ -331,6 +336,18 @@ def ShopPage(page: ft.Page) -> ft.View:
     # SEARCH BAR 
     search_field = ft.TextField(
         hint_text="Search in your favorite",
+        hint_style=ft.TextStyle(
+            size=14,
+            weight=ft.FontWeight.W_400,
+            color="#B3B3B3",
+        ),
+
+        text_style=ft.TextStyle(
+            size=14,
+            weight=ft.FontWeight.W_500,
+            color="#161616",
+        ),
+
         border_radius=99,
         filled=True,
         bgcolor="#FFFFFF",
@@ -525,7 +542,11 @@ def ShopPage(page: ft.Page) -> ft.View:
     update_product_display()
     
     # footer = Footer()
-    footer = Footer_black()
+    # footer = Footer_black()
+    footer = ft.Container(
+        content=Footer_black(),
+        margin=ft.margin.only(top=0),
+    )
 
     # content body inside white rounded container
     content_body = ft.Row(
@@ -541,19 +562,25 @@ def ShopPage(page: ft.Page) -> ft.View:
         vertical_alignment=ft.CrossAxisAlignment.START,
         spacing=0,
     )
+
+    sell_container = ft.Container(
+        content=sell_section,
+        margin=ft.margin.only(bottom=40, top=40),
+        width=1400,
+    )
     
     # white rounded container that wraps everything below hero
     white_container = ft.Container(
         content=ft.Column(
             controls=[
-                sell_section,
+                # sell_section,
                 content_body,
             ],
             spacing=0,
         ),
         bgcolor="#FFFFFF",
         border_radius=ft.border_radius.only(top_left=30, top_right=30),
-        padding=ft.padding.only(left=40, right=40, top=40, bottom=40),
+        padding=ft.padding.only(left=40, right=40, top=0, bottom=40),
         width=1400,
     )
     
@@ -564,6 +591,7 @@ def ShopPage(page: ft.Page) -> ft.View:
     scrollable_content = ft.Column(
         controls=[
             hero_section,
+            sell_container,
             white_container,
             ft.Container(height=60),
             footer,
