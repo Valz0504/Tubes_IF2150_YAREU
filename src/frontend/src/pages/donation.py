@@ -201,7 +201,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                         alignment=ft.alignment.center,
                         border_radius=20,
                         ink=True,
-                        on_click=lambda e, i=item: print(f"Open /donation/{i['id']}"),
+                        on_click=lambda e:page.go("/donation_recipient_detail"),
                     ),
                 ],
                 spacing=0,
