@@ -5,6 +5,7 @@ from pages.home import HomePage
 
 from pages.shop import ShopPage
 from pages.product_detail import ProductDetailPage
+from pages.sell import SellPage
 
 
 from pages.login import LoginPage
@@ -71,6 +72,11 @@ def main(page: ft.Page):
                 except (ValueError, IndexError) as e:
                     print(f"Invalid product ID: {e}")
                     page.go("/shop")
+            
+            # elif page.route.startswith("/sell/"):
+            #     page.views.append(SellPage(page))
+            elif page.route == "/sell":
+                page.views.append(SellPage(page))
 
             # I-03 - Donation
             elif page.route == "/donation":
