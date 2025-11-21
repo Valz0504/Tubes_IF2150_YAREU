@@ -1,68 +1,75 @@
 import flet as ft
+import os
 from pages.home import HomePage
+from pages.donate_funds import DonateFundsPage
+from pages.donate_goods import DonateGoodsPage
+from pages.shop import ShopPage
+from pages.login import LoginPage
+from pages.register import RegisterPage
+from components.layout import Layout
+
+#constants
+# ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
+# ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
+# APP_ICON_PATH = os.path.join(ASSETS_UI, "app_icon.png")
+
+icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
 
 def main(page: ft.Page):
-    """
-    Main application entry point
-    Handles routing and page configuration
-    """
-    
-    # ==================== PAGE CONFIGURATION ====================
+
+    # PAGE CONFIGURATION
     page.title = "YAREU - Your Action to Reuse & Unite"
     page.bgcolor = "#161616"
     page.padding = 0
     page.spacing = 0
-    page.scroll = None
-    
-    # Window configuration (fixed for desktop)
+    page.scroll = ft.ScrollMode.AUTO
+
     page.window.width = 1440
     page.window.height = 900
     page.window.min_width = 1440
     page.window.min_height = 900
-    page.window.resizable = False  # Prevent resize to avoid layout issues
-    
-    # Center window on screen
+    page.window.resizable = True
+
+    # page.window.icon = APP_ICON_PATH
+    print("DEBUG ICON PATH:", icon_path)
+    print("FILE EXISTS:", os.path.exists(icon_path))
+    page.window.icon = icon_path
+
     page.window.center()
-    
+
+    # Between page transition + font-family
+    FONT_SFPRO_PATH = "assets/fonts/SF-Pro-Display-Regular.otf"
+    page.fonts = {"SFPro": FONT_SFPRO_PATH}
+    page.theme = ft.Theme(
+        font_family="SFPro",
+        page_transitions=ft.PageTransitionsTheme(
+            android=ft.PageTransitionTheme.OPEN_UPWARDS,
+            ios=ft.PageTransitionTheme.CUPERTINO,
+            macos=ft.PageTransitionTheme.FADE_UPWARDS,
+            linux=ft.PageTransitionTheme.ZOOM,
+            windows=ft.PageTransitionTheme.NONE
+        )
+    )
+
     # ==================== ROUTING ====================
+    # ROUTING
     def route_change(e):
-        """
-        Handle route changes
-        Clears existing views and loads the appropriate page
-        """
         try:
             page.views.clear()
-            
-            # Route mapping
+
+            #route mapping
             if page.route == "/":
                 page.views.append(HomePage(page))
-            
+
             elif page.route == "/shop":
-                # Placeholder for Shop page
-                page.views.append(
-                    ft.View(
-                        route="/shop",
-                        controls=[
-                            ft.Container(
-                                content=ft.Text(
-                                    "Shop Page - Coming Soon",
-                                    size=32,
-                                    color="#FFFFFF",
-                                ),
-                                alignment=ft.alignment.center,
-                                expand=True,
-                            )
-                        ],
-                        bgcolor="#161616",
-                    )
-                )
-            
+                page.views.append(ShopPage(page))
+
             elif page.route == "/donation":
-                # Placeholder for Donation page
                 page.views.append(
-                    ft.View(
+                    Layout(
+                        page=page,
                         route="/donation",
-                        controls=[
+                        children=[
                             ft.Container(
                                 content=ft.Text(
                                     "Donation Page - Coming Soon",
@@ -73,10 +80,21 @@ def main(page: ft.Page):
                                 expand=True,
                             )
                         ],
-                        bgcolor="#161616",
                     )
                 )
-            
+                
+            elif page.route == "/login":
+                page.views.append(LoginPage(page))
+
+            elif page.route == "/register":
+                page.views.append(RegisterPage(page))
+
+            elif page.route == "/donation/funds":
+                page.views.append(DonateFundsPage(page))
+
+            elif page.route == "/donation/goods":
+                page.views.append(DonateGoodsPage(page))
+
             else:
                 # 404 - Route not found
                 page.views.append(
@@ -115,15 +133,16 @@ def main(page: ft.Page):
                         bgcolor="#161616",
                     )
                 )
-            
+
             page.update()
-            
+
         except Exception as e:
-            print(f"❌ Error in route_change: {e}")
+            print(f"Error in route_change: {e}")
             import traceback
+
             traceback.print_exc()
-            
-            # Show error page
+
+            # show error page
             page.views.clear()
             page.views.append(
                 ft.View(
@@ -133,7 +152,7 @@ def main(page: ft.Page):
                             content=ft.Column(
                                 controls=[
                                     ft.Text(
-                                        "⚠️ Error Loading Page",
+                                        "Error Loading Page",
                                         size=32,
                                         color="#FF0000",
                                     ),
@@ -161,27 +180,28 @@ def main(page: ft.Page):
                 )
             )
             page.update()
-    
+
     def view_pop(e):
-        """
-        Handle back navigation
-        """
+        if len(page.views) <= 1:
+            page.go("/")
+            return
+
         page.views.pop()
-        top_view = page.views[-1]
-        page.go(top_view.route)
-    
-    # ==================== EVENT HANDLERS ====================
+        page.go(page.views[-1].route)
+
+    # EVENT HANDLERS
     page.on_route_change = route_change
     page.on_view_pop = view_pop
-    
-    # ==================== INITIAL ROUTE ====================
+
+    # INITIAL ROUTE
     try:
-        page.go("/")  # Navigate to home page
+        page.go("/")  # nav ke home page
     except Exception as e:
-        print(f"❌ Error in initial navigation: {e}")
+        print(f"Error in initial navigation: {e}")
         import traceback
+
         traceback.print_exc()
 
-# ==================== APP ENTRY POINT ====================
+
 if __name__ == "__main__":
     ft.app(target=main)
