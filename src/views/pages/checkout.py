@@ -1,0 +1,790 @@
+import flet as ft
+import os
+import re
+from components.footer_black import Footer_black
+
+# Constants
+ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
+ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
+FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
+
+PLACEHOLDER_PRODUCT = {
+    "name": "Loose Fit Jacket with Detail Pocket",
+    "price": 699000,
+    "image_base64": "",
+    "seller_address": "Jl. Contoh Seller No. 123, Bandung"
+}
+
+PAYMENT_METHODS = {
+    "E-Wallet": ["Gopay", "DANA", "Apple", "OVO"],
+    "Transfer": ["BCA", "Mandiri"]
+}
+
+def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
+    page.fonts = {"SFPro": FONT_SFPRO_PATH}
+
+    #state management
+    form_data = {
+        "name": "",
+        "search_address": "",
+        "address": "",
+        "optional_detail": "",
+        "email": "",
+        "phone": "",
+        "payment_method": "",
+    }
+    
+    validation_errors = {
+        "name": "",
+        "email": "",
+        "phone": "",
+        "address": ""
+    }
+
+    current_product = PLACEHOLDER_PRODUCT.copy()
+    shipping_cost = 24000  # placeholder, bakal calculated dari backend berdasarkan jarak/lokasi
+
+    # fungsi validasi
+    def is_valid_email(email):
+        pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        return re.match(pattern, email) is not None
+
+    def is_valid_phone(phone):
+        pattern = r'^\+?[0-9\s\-\(\)]{8,20}$'
+        return re.match(pattern, phone) is not None
+
+    def validate_name(e):
+        name = name_field.value.strip()
+        if not name:
+            validation_errors["name"] = "Name is required"
+            name_error_text.value = validation_errors["name"]
+            name_error_text.visible = True
+        else:
+            validation_errors["name"] = ""
+            name_error_text.visible = False
+        check_form_completion()
+        page.update()
+
+    def validate_email(e):
+        email = email_field.value.strip()
+        if not email:
+            validation_errors["email"] = "Email is required"
+            email_error_text.value = validation_errors["email"]
+            email_error_text.visible = True
+        elif not is_valid_email(email):
+            validation_errors["email"] = "Please enter a valid email address"
+            email_error_text.value = validation_errors["email"]
+            email_error_text.visible = True
+        else:
+            validation_errors["email"] = ""
+            email_error_text.visible = False
+        check_form_completion()
+        page.update()
+
+    def validate_phone(e):
+        phone = phone_field.value.strip()
+        if not phone:
+            validation_errors["phone"] = "Phone number is required"
+            phone_error_text.value = validation_errors["phone"]
+            phone_error_text.visible = True
+        elif not is_valid_phone(phone):
+            validation_errors["phone"] = "Please enter a valid phone number"
+            phone_error_text.value = validation_errors["phone"]
+            phone_error_text.visible = True
+        else:
+            validation_errors["phone"] = ""
+            phone_error_text.visible = False
+        check_form_completion()
+        page.update()
+
+    def validate_address(e):
+        address = address_field.value.strip()
+        if not address:
+            validation_errors["address"] = "Address is required"
+            address_error_text.value = validation_errors["address"]
+            address_error_text.visible = True
+        else:
+            validation_errors["address"] = ""
+            address_error_text.visible = False
+        check_form_completion()
+        page.update()
+
+    def check_form_completion():
+        all_filled = (
+            form_data["name"].strip() != "" and
+            form_data["address"].strip() != "" and
+            form_data["email"].strip() != "" and
+            is_valid_email(form_data["email"]) and
+            form_data["phone"].strip() != "" and
+            is_valid_phone(form_data["phone"]) and
+            form_data["payment_method"] != "" and
+            validation_errors["name"] == "" and
+            validation_errors["email"] == "" and
+            validation_errors["phone"] == "" and
+            validation_errors["address"] == ""
+        )
+        
+        checkout_button.disabled = not all_filled
+        checkout_button.bgcolor = "#0066FF" if all_filled else "#CCCCCC"
+        page.update()
+
+    def on_search_address_change(e):
+        form_data["search_address"] = e.control.value
+        # TODO: Integrate with Maps API (Google Maps or OpenStreetMap)
+        # When user searches, it should:
+        # 1. Show map with marker
+        # 2. Auto-fill address_field with the selected location
+        # 3. Calculate shipping cost based on distance from seller
+        
+        # Placeholder: simulate auto-fill after search
+        if e.control.value.strip():
+            # This will be replaced with actual map integration
+            print(f"Searching address: {e.control.value}")
+        page.update()
+
+    def on_payment_method_select(method_type, method_name):
+        def handler(e):
+            form_data["payment_method"] = f"{method_type}:{method_name}"
+            
+            for pmt, buttons_dict in payment_buttons.items():
+                for pmn, btn_container in buttons_dict.items():
+                    if pmt == method_type and pmn == method_name:
+                        btn_container.bgcolor = "#161616"
+                        btn_container.content.color = "#FFFFFF"
+                    else:
+                        btn_container.bgcolor = "#FFFFFF"
+                        btn_container.content.color = "#000000"
+            
+            check_form_completion()
+            page.update()
+        return handler
+
+    # Form fields
+    name_field = ft.TextField(
+        hint_text="John Doe",
+        border_color="#000000",
+        focused_border_color="#000000",
+        border_radius=35,
+        content_padding=ft.padding.symmetric(horizontal=30, vertical=15),
+        text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
+        on_change=lambda e: (
+            form_data.update({"name": e.control.value}),
+            validate_name(e)
+        ),
+    )
+
+    name_error_text = ft.Text(
+        "",
+        size=12,
+        color="#FF0000",
+        font_family="SFPro",
+        visible=False,
+    )
+
+    search_address_field = ft.TextField(
+        hint_text="Lorem Ipsum",
+        border_color="#000000",
+        focused_border_color="#000000",
+        border_radius=35,
+        content_padding=ft.padding.symmetric(horizontal=30, vertical=15),
+        text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
+        prefix_icon=ft.Icons.SEARCH,
+        on_change=on_search_address_change,
+    )
+
+    #placeholder map container
+    map_placeholder = ft.Container(
+        width=700,
+        height=300,
+        bgcolor="#E8E8E8",
+        border_radius=54,
+        content=ft.Column(
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.Icon(ft.Icons.MAP_OUTLINED, size=50, color="#999999"),
+                ft.Text(
+                    "Map will be displayed here",
+                    size=12,
+                    color="#999999",
+                    font_family="SFPro",
+                ),
+            ],
+        ),
+    )
+
+    address_field = ft.TextField(
+        hint_text="Auto fill dari lokasi di atas",
+        border_color="#000000",
+        focused_border_color="#000000",
+        border_radius=35,
+        content_padding=ft.padding.symmetric(horizontal=30, vertical=15),
+        text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
+        multiline=True,
+        min_lines=2,
+        max_lines=3,
+        on_change=lambda e: (
+            form_data.update({"address": e.control.value}),
+            validate_address(e)
+        ),
+    )
+
+    address_error_text = ft.Text(
+        "",
+        size=12,
+        color="#FF0000",
+        font_family="SFPro",
+        visible=False,
+    )
+
+    optional_detail_field = ft.TextField(
+        hint_text="Blok A No. 5, Dekat Masjid",
+        border_color="#000000",
+        focused_border_color="#000000",
+        border_radius=35,
+        content_padding=ft.padding.symmetric(horizontal=30, vertical=15),
+        text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
+        on_change=lambda e: form_data.update({"optional_detail": e.control.value}),
+    )
+
+    email_field = ft.TextField(
+        hint_text="example@gmail.com",
+        border_color="#000000",
+        focused_border_color="#000000",
+        border_radius=35,
+        content_padding=ft.padding.symmetric(horizontal=30, vertical=15),
+        text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
+        on_change=lambda e: (
+            form_data.update({"email": e.control.value}),
+            validate_email(e)
+        ),
+    )
+
+    email_error_text = ft.Text(
+        "",
+        size=12,
+        color="#FF0000",
+        font_family="SFPro",
+        visible=False,
+    )
+
+    phone_field = ft.TextField(
+        hint_text="+62 812 3456 7890",
+        border_color="#000000",
+        focused_border_color="#000000",
+        border_radius=35,
+        content_padding=ft.padding.symmetric(horizontal=30, vertical=15),
+        text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
+        on_change=lambda e: (
+            form_data.update({"phone": e.control.value}),
+            validate_phone(e)
+        ),
+    )
+
+    phone_error_text = ft.Text(
+        "",
+        size=12,
+        color="#FF0000",
+        font_family="SFPro",
+        visible=False,
+    )
+
+    payment_buttons = {}
+    
+    for method_type, methods in PAYMENT_METHODS.items():
+        payment_buttons[method_type] = {}
+        for method_name in methods:
+            btn = ft.Container(
+                bgcolor="#FFFFFF",
+                border_radius=35,
+                border=ft.border.all(1, "#000000"),
+                padding=ft.padding.symmetric(horizontal=20, vertical=10),
+                content=ft.Text(
+                    method_name,
+                    size=14,
+                    color="#000000",
+                    font_family="SFPro",
+                    weight="w500",
+                ),
+                on_click=on_payment_method_select(method_type, method_name),
+            )
+            payment_buttons[method_type][method_name] = btn
+
+    # product display 
+    product_display = ft.Container(
+        bgcolor="#F0F0F0",
+        # border_radius=54,
+        border_radius=ft.BorderRadius(
+            top_left=54, top_right=54,
+            bottom_left=0, bottom_right=54,
+        ),
+        padding=ft.padding.all(20),
+        content=ft.Row(
+            spacing=15,
+            controls=[
+                ft.Container(
+                    width=140,
+                    height=140,
+                    bgcolor="#FFFFFF",
+                    border_radius=30,
+                    content=ft.Icon(
+                        ft.Icons.IMAGE_OUTLINED,
+                        size=50,
+                        color="#CCCCCC"
+                    ) if not current_product["image_base64"] else ft.Image(
+                        src_base64=current_product["image_base64"],
+                        fit=ft.ImageFit.COVER,
+                    ),
+                    alignment=ft.alignment.center,
+                ),
+                ft.Column(
+                    spacing=5,
+                    expand=True,
+                    controls=[
+                        ft.Text(
+                            current_product["name"],
+                            size=16,
+                            weight="w600",
+                            color="#000000",
+                            font_family="SFPro",
+                        ),
+                        ft.Text(
+                            f"IDR{current_product['price']:,.0f}".replace(",", "."),
+                            size=14,
+                            weight="bold",
+                            color="#000000",
+                            font_family="SFPro",
+                        ),
+                    ],
+                ),
+            ],
+        ),
+    )
+
+    def handle_checkout(e):
+        # TODO: Send data to backend
+        print("=" * 50)
+        print("CHECKOUT SUBMISSION")
+        print(f"Name: {form_data['name']}")
+        print(f"Search Address: {form_data['search_address']}")
+        print(f"Address: {form_data['address']}")
+        print(f"Optional Detail: {form_data['optional_detail']}")
+        print(f"Email: {form_data['email']}")
+        print(f"Phone: {form_data['phone']}")
+        print(f"Payment Method: {form_data['payment_method']}")
+        print(f"Product: {current_product['name']}")
+        print(f"Subtotal: IDR{current_product['price']:,.0f}")
+        print(f"Shipping Cost: IDR{shipping_cost:,.0f}")
+        print(f"Total: IDR{current_product['price'] + shipping_cost:,.0f}")
+        print("=" * 50)
+        
+        page.snack_bar = ft.SnackBar(
+            content=ft.Text("Checkout successful! Order is being processed."),
+            bgcolor="#00AA00",
+        )
+        page.snack_bar.open = True
+        page.update()
+
+    checkout_button = ft.Container(
+        bgcolor="#CCCCCC",
+        # border_radius=54,
+        border_radius=ft.BorderRadius(
+            top_left=0, top_right=54,
+            bottom_left=54, bottom_right=54,
+        ),
+        padding=ft.padding.symmetric(horizontal=50, vertical=15),
+        content=ft.Text(
+            "Checkout",
+            color="#FFFFFF",
+            size=16,
+            weight="bold",
+            font_family="SFPro",
+        ),
+        alignment=ft.alignment.center,
+        on_click=handle_checkout,
+        disabled=True,
+    )
+
+    # Header section
+    header_section = ft.Container(
+        content=ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            controls=[
+                ft.Container(
+                    content=ft.IconButton(
+                        icon=ft.Icons.ARROW_BACK_IOS,
+                        icon_size=50,
+                        icon_color="#FFFFFF",
+                        on_click=lambda e: page.go("/shop"),
+                    ),
+                    padding=ft.padding.only(left=61, top=100),
+                ),
+                ft.Container(
+                    content=ft.Text(
+                        "Checkout",
+                        size=48,
+                        weight="bold",
+                        color="#FFFFFF",
+                        font_family="SFPro",
+                    ),
+                    padding=ft.padding.only(right=61, top=100),
+                ),
+            ],
+        ),
+        padding=ft.padding.only(top=20, bottom=60),
+    )
+
+    main_section = ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Container(
+                    content=ft.Row(
+                        spacing=40,
+                        vertical_alignment=ft.CrossAxisAlignment.START,
+                        controls=[
+                            #LEFT COL
+                            ft.Container(
+                                expand=True,
+                                content=ft.Column(
+                                    spacing=30,
+                                    controls=[
+                                        # Shipping Section
+                                        ft.Container(
+                                            bgcolor="#F0F0F0",
+                                            border_radius=ft.BorderRadius(
+                                                top_left=54,
+                                                top_right=54,
+                                                bottom_left=54,
+                                                bottom_right=0,
+                                            ),
+                                            padding=ft.padding.all(40),
+                                            content=ft.Column(
+                                                spacing=20,
+                                                controls=[
+                                                    ft.Text(
+                                                        "01 Shipping",
+                                                        size=28,
+                                                        weight="bold",
+                                                        color="#000000",
+                                                        font_family="SFPro",
+                                                    ),
+                                                    ft.Column(
+                                                        spacing=10,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Name*",
+                                                                size=16,
+                                                                weight="w500",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            name_field,
+                                                            name_error_text,
+                                                        ],
+                                                    ),
+                                                    ft.Column(
+                                                        spacing=10,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Search your address",
+                                                                size=16,
+                                                                weight="w500",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            search_address_field,
+                                                            ft.Container(height=12),
+                                                            map_placeholder,
+                                                        ],
+                                                    ),
+                                                    ft.Column(
+                                                        spacing=10,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Address",
+                                                                size=16,
+                                                                weight="w500",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            address_field,
+                                                            address_error_text,
+                                                        ],
+                                                    ),
+                                                    ft.Column(
+                                                        spacing=10,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Add optional detail",
+                                                                size=16,
+                                                                weight="w500",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            optional_detail_field,
+                                                        ],
+                                                    ),
+                                                ],
+                                            ),
+                                        ),
+                                        
+                                        # Contact Information
+                                        ft.Container(
+                                            bgcolor="#F0F0F0",
+                                            border_radius=ft.BorderRadius(
+                                                top_left=54,
+                                                top_right=0,
+                                                bottom_left=54,
+                                                bottom_right=54,
+                                            ),
+                                            padding=ft.padding.all(40),
+                                            content=ft.Column(
+                                                spacing=20,
+                                                controls=[
+                                                    ft.Text(
+                                                        "Enter Contact Info",
+                                                        size=28,
+                                                        weight="bold",
+                                                        color="#000000",
+                                                        font_family="SFPro",
+                                                    ),
+                                                    ft.Row(
+                                                        spacing=20,
+                                                        controls=[
+                                                            ft.Container(
+                                                                expand=True,
+                                                                content=ft.Column(
+                                                                    spacing=10,
+                                                                    controls=[
+                                                                        ft.Text(
+                                                                            "Email*",
+                                                                            size=16,
+                                                                            weight="w500",
+                                                                            color="#000000",
+                                                                            font_family="SFPro",
+                                                                        ),
+                                                                        email_field,
+                                                                        email_error_text,
+                                                                    ],
+                                                                ),
+                                                            ),
+                                                            ft.Container(
+                                                                expand=True,
+                                                                content=ft.Column(
+                                                                    spacing=10,
+                                                                    controls=[
+                                                                        ft.Text(
+                                                                            "Phone number*",
+                                                                            size=16,
+                                                                            weight="w500",
+                                                                            color="#000000",
+                                                                            font_family="SFPro",
+                                                                        ),
+                                                                        phone_field,
+                                                                        phone_error_text,
+                                                                    ],
+                                                                ),
+                                                            ),
+                                                        ],
+                                                    ),
+                                                ],
+                                            ),
+                                        ),
+                                    ],
+                                ),
+                            ),
+                            
+                            #RIGHT COL
+                            ft.Container(
+                                width=550,
+                                content=ft.Column(
+                                    spacing=30,
+                                    controls=[
+                                        # Product Display
+                                        product_display,
+                                        
+                                        # Payment Section
+                                        ft.Container(
+                                            bgcolor="#F0F0F0",
+                                            width=700,
+                                            border_radius=ft.BorderRadius(
+                                                top_left=0,
+                                                top_right=54,
+                                                bottom_left=0,
+                                                bottom_right=54,
+                                            ),
+                                            padding=ft.padding.all(40),
+                                            content=ft.Column(
+                                                spacing=20,
+                                                controls=[
+                                                    ft.Text(
+                                                        "02 Payment",
+                                                        size=28,
+                                                        weight="bold",
+                                                        color="#000000",
+                                                        font_family="SFPro",
+                                                    ),
+                                                    ft.Text(
+                                                        "Select one payment method:",
+                                                        size=14,
+                                                        color="#666666",
+                                                        font_family="SFPro",
+                                                    ),
+                                                    
+                                                    # E-Wallet
+                                                    ft.Column(
+                                                        spacing=15,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "E-Wallet",
+                                                                size=16,
+                                                                weight="w600",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            ft.Row(
+                                                                spacing=10,
+                                                                wrap=True,
+                                                                controls=[
+                                                                    payment_buttons["E-Wallet"]["Gopay"],
+                                                                    payment_buttons["E-Wallet"]["DANA"],
+                                                                    payment_buttons["E-Wallet"]["Apple"],
+                                                                    payment_buttons["E-Wallet"]["OVO"],
+                                                                ],
+                                                            ),
+                                                        ],
+                                                    ),
+                                                    
+                                                    # Transfer
+                                                    ft.Column(
+                                                        spacing=15,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Transfer",
+                                                                size=16,
+                                                                weight="w600",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            ft.Row(
+                                                                spacing=10,
+                                                                wrap=True,
+                                                                controls=[
+                                                                    payment_buttons["Transfer"]["BCA"],
+                                                                    payment_buttons["Transfer"]["Mandiri"],
+                                                                ],
+                                                            ),
+                                                        ],
+                                                    ),
+                                                ],
+                                            ),
+                                        ),
+                                        
+                                        # Total Cost Summary
+                                        ft.Container(
+                                            bgcolor="#FFFFFF",
+                                            border_radius=35,
+                                            padding=ft.padding.all(30),
+                                            content=ft.Column(
+                                                spacing=15,
+                                                controls=[
+                                                    ft.Row(
+                                                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Subtotal",
+                                                                size=14,
+                                                                color="#666666",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            ft.Text(
+                                                                f"IDR{current_product['price']:,.0f}".replace(",", "."),
+                                                                size=14,
+                                                                weight="w500",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                        ],
+                                                    ),
+                                                    ft.Row(
+                                                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Shipping costs",
+                                                                size=14,
+                                                                color="#666666",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            ft.Text(
+                                                                f"IDR{shipping_cost:,.0f}".replace(",", "."),
+                                                                size=14,
+                                                                weight="w500",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                        ],
+                                                    ),
+                                                    ft.Divider(color="#E0E0E0", height=1),
+                                                    ft.Row(
+                                                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                                        controls=[
+                                                            ft.Text(
+                                                                "Total",
+                                                                size=18,
+                                                                weight="bold",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                            ft.Text(
+                                                                f"IDR{current_product['price'] + shipping_cost:,.0f}".replace(",", "."),
+                                                                size=18,
+                                                                weight="bold",
+                                                                color="#000000",
+                                                                font_family="SFPro",
+                                                            ),
+                                                        ],
+                                                    ),
+                                                ],
+                                            ),
+                                        ),
+                                        
+                                        # Checkout Button
+                                        checkout_button,
+                                    ],
+                                ),
+                            ),
+                        ],
+                    ),
+                    padding=ft.padding.symmetric(horizontal=61, vertical=60),
+                ),
+            ],
+        ),
+        bgcolor="#FFFFFF",
+        border_radius=ft.border_radius.only(top_left=99, top_right=99),
+    )
+
+    footer_wrapper = ft.Container(
+        content=Footer_black(),
+        margin=ft.margin.only(top=-100),
+    )
+
+    scrollable_content = ft.Column(
+        controls=[
+            header_section,
+            main_section,
+            ft.Container(height=150, bgcolor="#FFFFFF"),
+            footer_wrapper,
+        ],
+        spacing=0,
+        scroll=ft.ScrollMode.AUTO,
+        expand=True,
+    )
+
+    return ft.View(
+        route="/checkout",
+        controls=[ft.SafeArea(content=scrollable_content, expand=True)],
+        bgcolor="#161616",
+        padding=0,
+        spacing=0,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+    )

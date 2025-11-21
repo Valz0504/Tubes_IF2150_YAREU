@@ -8,6 +8,7 @@ from pages.donate_goods import DonateGoodsPage
 from pages.shop import ShopPage
 from pages.product_detail import ProductDetailPage
 from pages.sell import SellPage
+from pages.checkout import CheckoutPage
 
 
 from pages.login import LoginPage
@@ -60,7 +61,6 @@ def main(page: ft.Page):
         )
     )
 
-    # ==================== ROUTING ====================
     # ROUTING
     def route_change(e):
         try:
@@ -74,7 +74,7 @@ def main(page: ft.Page):
             elif page.route == "/shop":
                 page.views.append(ShopPage(page))
 
-                # I-02A - Product Detail
+            # I-02A - Product Detail
             elif page.route.startswith("/product/"):
                 try:
                     product_id = int(page.route.split("/")[-1].split("?")[0])
@@ -92,10 +92,30 @@ def main(page: ft.Page):
                     print(f"Invalid product ID: {e}")
                     page.go("/shop")
             
-            # elif page.route.startswith("/sell/"):
-            #     page.views.append(SellPage(page))
+            # I-02B - Sell
             elif page.route == "/sell":
                 page.views.append(SellPage(page))
+            
+            # I-02C - Checkout
+            elif page.route == "/checkout":
+                page.views.append(CheckoutPage(page))
+            # elif page.route.startswith("/checkout"):
+            #     product_id = None
+                    
+            #     if "/" in page.route[10:]:  # /checkout/123
+            #             try:
+            #                 product_id = int(page.route.split("/")[-1])
+            #             except:
+            #                 pass
+            #     elif "?" in page.route:  # /checkout?product_id=123
+            #             try:
+            #                 params = dict(param.split("=") for param in page.route.split("?")[1].split("&"))
+            #                 product_id = int(params.get("product_id", 0))
+            #             except:
+            #                 pass
+                    
+            #     page.views.append(CheckoutPage(page, product_id=product_id))
+            #     page.update()
 
             # I-03 - Donation
             elif page.route == "/donation":
@@ -115,6 +135,12 @@ def main(page: ft.Page):
 
             elif page.route == "/profile/security":
                 page.views.append(ProfilePage(page, active_tab="security"))
+            
+            elif page.route == "/login":
+                page.views.append(LoginPage(page))
+            
+            elif page.route == "/register":
+                page.views.append(RegisterPage(page))
 
             else:
                 # 404 - Route not found
