@@ -13,14 +13,15 @@ from pages.login import LoginPage
 from pages.register import RegisterPage
 
 from components.layout import Layout
-
+from pages.donation import DonationPage
 #constants
 # ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 # ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 # APP_ICON_PATH = os.path.join(ASSETS_UI, "app_icon.png")
 
 icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
-
+from pages.donation_request import DonationRequestPage
+from pages.donation_recipient_detail import DonationRecipientDetailPage
 def main(page: ft.Page):
 
     # PAGE CONFIGURATION
@@ -91,31 +92,7 @@ def main(page: ft.Page):
 
             # I-03 - Donation
             elif page.route == "/donation":
-                page.views.append(
-                    Layout(
-                        page=page,
-                        route="/donation",
-                        children=[
-                            ft.Container(
-                                content=ft.Text(
-                                    "Donation Page - Coming Soon",
-                                    size=32,
-                                    color="#FFFFFF",
-                                ),
-                                alignment=ft.alignment.center,
-                                expand=True,
-                            )
-                        ],
-                    )
-                )
-            
-            # I-05A - Login
-            elif page.route == "/login":
-                page.views.append(LoginPage(page))
-                
-            # I-05B - Register
-            elif page.route == "/register":
-                page.views.append(RegisterPage(page))
+                page.views.append(DonationPage(page))
 
             elif page.route == "/donation/funds":
                 page.views.append(DonateFundsPage(page))
