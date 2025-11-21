@@ -44,7 +44,7 @@ DEFAULT_CATEGORIES = [
 def SellPage(page: ft.Page) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-    #state managem
+    #state management
     uploaded_images = []
     form_data = {
         "product_name": "",
@@ -166,7 +166,7 @@ def SellPage(page: ft.Page) -> ft.View:
                 border_radius=15,
             )
 
-    #nanti connect backend ke sini son
+    #ini buat media upload and sh
     # def on_file_picked(e: ft.FilePickerResultEvent):
     #     if e.files and len(uploaded_images) < 3:
     #         for file in e.files[:3 - len(uploaded_images)]:
@@ -288,7 +288,6 @@ def SellPage(page: ft.Page) -> ft.View:
             print("Already have 3 images")
 
     def update_media_section():
-        print("🔄 update_media_section() called")
         media_section.content = ft.Column(
             spacing=20,
             controls=[
@@ -412,7 +411,7 @@ def SellPage(page: ft.Page) -> ft.View:
     )
 
     phone_field = ft.TextField(
-        hint_text="+6200000000000",
+        # hint_text="00000000000",
         border_color="#000000",
         focused_border_color="#000000",
         border_radius=35,
