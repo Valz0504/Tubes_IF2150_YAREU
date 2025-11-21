@@ -2,6 +2,8 @@ import flet as ft
 import os
 
 from pages.home import HomePage
+from pages.donate_funds import DonateFundsPage
+from pages.donate_goods import DonateGoodsPage
 
 from pages.shop import ShopPage
 from pages.product_detail import ProductDetailPage
@@ -42,6 +44,21 @@ def main(page: ft.Page):
 
     page.window.center()
 
+    # Between page transition + font-family
+    FONT_SFPRO_PATH = "assets/fonts/SF-Pro-Display-Regular.otf"
+    page.fonts = {"SFPro": FONT_SFPRO_PATH}
+    page.theme = ft.Theme(
+        font_family="SFPro",
+        page_transitions=ft.PageTransitionsTheme(
+            android=ft.PageTransitionTheme.OPEN_UPWARDS,
+            ios=ft.PageTransitionTheme.CUPERTINO,
+            macos=ft.PageTransitionTheme.FADE_UPWARDS,
+            linux=ft.PageTransitionTheme.ZOOM,
+            windows=ft.PageTransitionTheme.NONE
+        )
+    )
+
+    # ==================== ROUTING ====================
     # ROUTING
     def route_change(e):
         try:
@@ -76,6 +93,12 @@ def main(page: ft.Page):
             # I-03 - Donation
             elif page.route == "/donation":
                 page.views.append(DonationPage(page))
+
+            elif page.route == "/donation/funds":
+                page.views.append(DonateFundsPage(page))
+
+            elif page.route == "/donation/goods":
+                page.views.append(DonateGoodsPage(page))
 
             else:
                 # 404 - Route not found
