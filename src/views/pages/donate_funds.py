@@ -1,5 +1,6 @@
 import flet as ft
 import os
+from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
 
 # Constants
@@ -11,7 +12,6 @@ LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
 def DonateFundsPage(page: ft.Page) -> ft.View:
-    
 
     # Header with back button and title
     header_section = ft.Container(
@@ -63,6 +63,17 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
             ),
         )
 
+    def make_input(**overrides):
+        base = {
+            "bgcolor": "#FFFFFF",
+            "border_radius": 12,
+            "border_color": "#161616",
+            "focused_border_color": "#161616",
+            "text_style": ft.TextStyle(color="#000000"),
+        }
+        base.update(overrides)
+        return ft.TextField(**base)
+
     selected = ft.Ref()
     selected.current = "Gopay"
     chipRefs = []
@@ -103,6 +114,8 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
             ),
             ink=True,
         )
+    
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation")
 
     main_section = ft.Container(
         content=ft.ResponsiveRow(
@@ -122,13 +135,7 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
                                         weight=ft.FontWeight.W_500,
                                         color="#000000",
                                     ),
-                                    ft.TextField(
-                                        hint_text="Full name",
-                                        bgcolor="#FFFFFF",
-                                        border_radius=25,
-                                        border_color="#D9D9D9",
-                                        text_style=ft.TextStyle(color="#000000"),
-                                    ),
+                                    make_input(hint_text="Full name"),
                                     ft.Text(
                                         "Enter Contact Info",
                                         size=14,
@@ -137,23 +144,9 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
                                     ),
                                     ft.Row(
                                         controls=[
-                                            ft.TextField(
-                                                label="Email*",
-                                                bgcolor="#FFFFFF",
-                                                border_radius=25,
-                                                border_color="#D9D9D9",
-                                                text_style=ft.TextStyle(color="#000000"),
-                                                expand=True,
-                                            ),
+                                            make_input(label="Email*", expand=True),
                                             ft.Container(width=16),
-                                            ft.TextField(
-                                                label="Phone number*",
-                                                bgcolor="#FFFFFF",
-                                                border_radius=25,
-                                                border_color="#D9D9D9",
-                                                text_style=ft.TextStyle(color="#000000"),
-                                                expand=True,
-                                            ),
+                                            make_input(label="Phone number*", expand=True),
                                         ],
                                         spacing=0,
                                     ),
@@ -162,22 +155,14 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
                             info_card(
                                 "02 Donation Details",
                                 [
-                                    ft.TextField(
+                                    make_input(
                                         label="Amount*",
                                         prefix_text="IDR ",
-                                        bgcolor="#FFFFFF",
-                                        border_radius=25,
-                                        border_color="#D9D9D9",
-                                        text_style=ft.TextStyle(color="#000000"),
                                     ),
-                                    ft.TextField(
+                                    make_input(
                                         label="Message",
-                                        bgcolor="#FFFFFF",
-                                        border_radius=25,
-                                        border_color="#D9D9D9",
                                         min_lines=2,
                                         max_lines=4,
-                                        text_style=ft.TextStyle(color="#000000"),
                                     ),
                                 ],
                             ),
@@ -352,6 +337,7 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
 
 
     return ft.View(
+        appbar=nav_bar,
         route="/donation/funds",
         controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#161616",
