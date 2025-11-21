@@ -18,7 +18,8 @@ from pages.donation import DonationPage
 # APP_ICON_PATH = os.path.join(ASSETS_UI, "app_icon.png")
 
 icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
-
+from pages.donation_request import DonationRequestPage
+from pages.donation_recipient_detail import DonationRecipientDetailPage
 def main(page: ft.Page):
 
     # PAGE CONFIGURATION
@@ -74,23 +75,7 @@ def main(page: ft.Page):
 
             # I-03 - Donation
             elif page.route == "/donation":
-                page.views.append(
-                    Layout(
-                        page=page,
-                        route="/donation",
-                        children=[
-                            ft.Container(
-                                content=ft.Text(
-                                    "Donation Page - Coming Soon",
-                                    size=32,
-                                    color="#FFFFFF",
-                                ),
-                                alignment=ft.alignment.center,
-                                expand=True,
-                            )
-                        ],
-                    )
-                )
+                page.views.append(DonationPage(page))
 
             else:
                 # 404 - Route not found
