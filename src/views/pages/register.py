@@ -1,7 +1,11 @@
 import flet as ft
 import os
 import re
-from components.layout import Layout
+from components.navigation_bar import NavigationBar
+from database.query.pengguna import InsertPengguna, GetPenggunaByEmail
+from database.query.pembeli import InsertPembeli
+from database.query.penjual import InsertPenjual
+from database.query.donatur import InsertDonatur
 
 #constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -86,40 +90,96 @@ def RegisterPage(page: ft.Page) -> ft.View:
     
     def handle_sign_up(e):
         errors = []
-        
-        if not name_field.current.value:
+        name = (name_field.current.value or "").strip() if name_field.current else ""
+        email = (email_field.current.value or "").strip() if email_field.current else ""
+        phone = (phone_field.current.value or "").strip() if phone_field.current else ""
+        city = (city_field.current.value or "").strip() if city_field.current else ""
+        address = (address_field.current.value or "").strip() if address_field.current else ""
+        password = (password_field.current.value or "").strip() if password_field.current else ""
+
+        if not name:
             errors.append("Name is required")
         
-        if not email_field.current.value:
+        if not email:
             errors.append("Email is required")
-        elif not validate_email(email_field.current.value):
+        elif not validate_email(email):
             errors.append("Invalid email format")
         
-        if not phone_field.current.value:
+        if not phone:
             errors.append("Phone number is required")
-        elif not validate_phone(phone_field.current.value):
+        elif not validate_phone(phone):
             errors.append("Invalid phone number format")
         
-        if not password_field.current.value:
+        if not password:
             errors.append("Password is required")
         else:
-            has_length, has_capital, has_special = validate_password(password_field.current.value)
+            has_length, has_capital, has_special = validate_password(password)
             if not (has_length and has_capital and has_special):
                 errors.append("Password does not meet requirements")
         
         if errors:
-            print("Validation errors:", errors)
-            # TODO: Show error message to user
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text(" | ".join(errors)),
+                bgcolor="#FF5252",
+            )
+            page.snack_bar.open = True
+            page.update()
             return
         
-        print(f"Name: {name_field.current.value}")
-        print(f"Email: {email_field.current.value}")
-        print(f"Phone: {phone_field.current.value}")
-        print(f"City: {city_field.current.value}")
-        print(f"Address: {address_field.current.value}")
-        # TODO: Connect to backend registration
-        # TODO: stlh berhasil regis, nav ke login
-        # page.go("/login")
+        try:
+            if GetPenggunaByEmail(email) is not None:
+                page.snack_bar = ft.SnackBar(
+                    content=ft.Text("Email already registered."),
+                    bgcolor="#FF5252",
+                )
+                page.snack_bar.open = True
+                page.update()
+                return
+
+            pengguna = InsertPengguna({
+                "nama": name,
+                "email": email,
+                "password": password,
+                "nomorTelepon": phone,
+            })
+
+            pembeli = InsertPembeli({
+                "nama": name,
+                "email": email,
+                "nomorTelepon": phone,
+                "alamat": address or city,
+            })
+            penjual = InsertPenjual({
+                "nama": name,
+                "email": email,
+                "nomorTelepon": phone,
+                "alamat": address or city,
+            })
+            donatur = InsertDonatur({
+                "nama": name,
+                "email": email,
+                "nomorTelepon": phone,
+            })
+
+            page.client_storage.set("idPengguna", pengguna.idPengguna)
+            page.client_storage.set("idPembeli", pembeli.idPembeli if pembeli else None)
+            page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
+            page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)
+
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text("Registration successful. Please sign in."),
+                bgcolor="#00AA00",
+            )
+            page.snack_bar.open = True
+            page.update()
+            page.go("/login")
+        except Exception as ex:
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text(f"Registration failed: {ex}"),
+                bgcolor="#FF5252",
+            )
+            page.snack_bar.open = True
+            page.update()
         
     
     def handle_google_sign_up(e):
@@ -592,9 +652,12 @@ def RegisterPage(page: ft.Page) -> ft.View:
         expand=True,
     )
     
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/register")
+
     return ft.View(
         route="/register",
-        controls=[page_content],
+        appbar=nav_bar,
+        controls=[ft.SafeArea(content=page_content, expand=True)],
         bgcolor="#161616",
         padding=0,
         spacing=0,

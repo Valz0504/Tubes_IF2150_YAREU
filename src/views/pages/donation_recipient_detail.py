@@ -7,7 +7,7 @@ ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
 
 
-def DonationRecipientDetailPage(page: ft.Page) -> ft.View:
+def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
 
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 

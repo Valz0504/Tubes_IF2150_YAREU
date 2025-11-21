@@ -3,6 +3,7 @@ import os
 import re
 import base64
 from components.footer_black import Footer_black
+from components.navigation_bar import NavigationBar
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -885,6 +886,8 @@ def SellPage(page: ft.Page) -> ft.View:
         expand=True,
     )
 
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/sell")
+
     return ft.View(
         route="/sell",
         # controls=[
@@ -893,6 +896,7 @@ def SellPage(page: ft.Page) -> ft.View:
         #     # footer,
         #     footer_wrapper,
         # ],
+        appbar=nav_bar,
         controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#161616",
         padding=0,

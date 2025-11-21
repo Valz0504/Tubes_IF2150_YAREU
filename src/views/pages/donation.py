@@ -65,14 +65,21 @@ def DonationPage(page: ft.Page) -> ft.View:
 
     # HERO SECTION
     hero_section = ft.Container(
+        width=1400,
         content=ft.Stack(
             controls=[
-                ft.Image(
-                    src=HERO_DONATION_PATH,
-                    width=1400,
-                    height=360,
-                    fit=ft.ImageFit.COVER,
-                    border_radius=ft.border_radius.only(top_left=30, top_right=30),
+                ft.Container(
+                    expand=True,
+                    border_radius=ft.border_radius.all(30),
+                    clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+                    content=ft.Image(
+                        src=HERO_DONATION_PATH,
+                        expand=True,
+                        width=1400,
+                        height=500,
+                        fit=ft.ImageFit.COVER,
+                    ),
+                    alignment=ft.alignment.center,
                 ),
                 ft.Container(
                     content=ft.Column(
@@ -103,7 +110,6 @@ def DonationPage(page: ft.Page) -> ft.View:
         margin=ft.margin.only(bottom=0),
     )
 
-    # REQUEST DONATION CARD
     request_card = ft.Container(
         content=ft.Column(
             controls=[
@@ -115,38 +121,40 @@ def DonationPage(page: ft.Page) -> ft.View:
                     color="#000000",
                     text_align=ft.TextAlign.CENTER,
                 ),
+                ft.Container(height=8),
                 ft.Text(
                     "Share what you need and let donors support your cause",
                     size=14,
+                    weight=ft.FontWeight.W_400,
+                    font_family="SFPro",
                     color="#666666",
                     text_align=ft.TextAlign.CENTER,
                 ),
                 ft.Container(height=20),
-                ft.Container(
+                ft.ElevatedButton(
                     content=ft.Text(
                         "Request",
                         size=16,
                         weight=ft.FontWeight.W_600,
-                        color="white",
-                        text_align=ft.TextAlign.CENTER,
+                        color="#FFFFFF",
                     ),
                     bgcolor="#0088ff",
-                    width=150,
-                    height=44,
-                    alignment=ft.alignment.center,
-                    border_radius=30,
-                    ink=True,
-                    on_click=lambda e:page.go("/donation_request"),
+                    color="#FFFFFF",
+                    style=ft.ButtonStyle(
+                        shape=ft.RoundedRectangleBorder(radius=20),
+                        padding=ft.padding.symmetric(horizontal=40, vertical=15),
+                    ),
+                    on_click=lambda e: page.go("/donation_request"),
                 ),
             ],
-            spacing=10,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=0,
         ),
         width=1400,
-        border_radius=ft.border_radius.only(top_left=30, top_right=30, bottom_left=30, bottom_right=30),
+        border_radius=ft.border_radius.all(54),
         padding=ft.padding.all(40),
         bgcolor="#F5F5F5",
-        margin=ft.margin.only(bottom=40),
+        margin=ft.margin.only(top=40, bottom=40),
     )
 
     # SEARCH BAR
@@ -372,25 +380,25 @@ def DonationPage(page: ft.Page) -> ft.View:
     white_container = ft.Container(
         content=ft.Column(
             controls=[
-                request_card,
                 content_body,
             ],
             spacing=0,
         ),
         bgcolor="#FFFFFF",
         border_radius=ft.border_radius.only(top_left=30, top_right=30),
-        padding=ft.padding.only(left=40, right=40, top=40, bottom=40),
+        padding=ft.padding.only(left=40, right=40, top=0, bottom=40),
         width=1400,
     )
 
 
     footer = Footer_black()
-    nav_bar = NavigationBar(on_nav=lambda r: page.go(r))
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation")
 
     # SCROLL AREA
     content = ft.Column(
         controls=[
             hero_section,
+            request_card,
             white_container,
             footer,
         ],
@@ -398,12 +406,20 @@ def DonationPage(page: ft.Page) -> ft.View:
         scroll=ft.ScrollMode.AUTO,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
+
+    page_body = ft.Container(
+        content=content,
+        alignment=ft.alignment.top_center,
+        padding=ft.padding.symmetric(horizontal=20, vertical=10),
+        expand=True,
+    )
+
     page.update()
     update_display()
     return ft.View(
         route="/donation",
         appbar=nav_bar,
-        controls=[ft.SafeArea(content=content)],
+        controls=[ft.SafeArea(content=page_body, expand=True)],
         bgcolor="#FFFFFF",
         padding=0,
         scroll=ft.ScrollMode.AUTO,

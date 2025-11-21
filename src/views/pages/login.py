@@ -1,6 +1,10 @@
 import flet as ft
 import os
-from components.layout import Layout
+from components.navigation_bar import NavigationBar
+from database.query.pengguna import GetPenggunaByEmail
+from database.query.pembeli import GetPembeliByEmail
+from database.query.penjual import GetPenjualByEmail
+from database.query.donatur import GetDonaturByEmail
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -14,10 +18,57 @@ HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 def LoginPage(page: ft.Page) -> ft.View:
     
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
+
+    email_field = ft.Ref[ft.TextField]()
+    password_field = ft.Ref[ft.TextField]()
     
     def handle_sign_in(e):
-        # TODO: connect to backend authentication
-        pass
+        email = (email_field.current.value or "").strip() if email_field.current else ""
+        password = (password_field.current.value or "").strip() if password_field.current else ""
+
+        if not email or not password:
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text("Email and password are required."),
+                bgcolor="#FF5252",
+            )
+            page.snack_bar.open = True
+            page.update()
+            return
+
+        try:
+            pengguna = GetPenggunaByEmail(email)
+            if pengguna is None or pengguna.password != password:
+                page.snack_bar = ft.SnackBar(
+                    content=ft.Text("Invalid email or password."),
+                    bgcolor="#FF5252",
+                )
+                page.snack_bar.open = True
+                page.update()
+                return
+
+            pembeli = GetPembeliByEmail(email)
+            penjual = GetPenjualByEmail(email)
+            donatur = GetDonaturByEmail(email)
+
+            page.client_storage.set("idPengguna", pengguna.idPengguna)
+            page.client_storage.set("idPembeli", pembeli.idPembeli if pembeli else None)
+            page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
+            page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)
+
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text("Login successful."),
+                bgcolor="#00AA00",
+            )
+            page.snack_bar.open = True
+            page.update()
+            page.go("/")
+        except Exception as ex:
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text(f"Login failed: {ex}"),
+                bgcolor="#FF5252",
+            )
+            page.snack_bar.open = True
+            page.update()
     
     def handle_google_sign_in(e):
         # TODO: connect to Google OAuth
@@ -143,6 +194,7 @@ def LoginPage(page: ft.Page) -> ft.View:
                                 size=14,
                                 font_family="SFPro",
                             ),
+                            ref=email_field,
                             border_color="#FFFFFF",
                             focused_border_color="#0088ff",
                             border_radius=28,
@@ -180,6 +232,7 @@ def LoginPage(page: ft.Page) -> ft.View:
                             ),
                             password=True,
                             can_reveal_password=True,
+                            ref=password_field,
                             border_color="#FFFFFF",
                             focused_border_color="#0088ff",
                             border_radius=28,
@@ -326,9 +379,12 @@ def LoginPage(page: ft.Page) -> ft.View:
         expand=True,
     )
     
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/login")
+
     return ft.View(
         route="/login",
-        controls=[page_content],
+        appbar=nav_bar,
+        controls=[ft.SafeArea(content=page_content, expand=True)],
         bgcolor="#161616",
         padding=0,
         spacing=0,
