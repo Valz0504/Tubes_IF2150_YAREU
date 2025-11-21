@@ -3,12 +3,16 @@ from typing import Sequence
 import flet as ft
 
 from .footer import Footer
+from .footer_black import Footer_black
 from .navigation_bar import NavigationBar
 
 
 def Layout(page: ft.Page, route: str, children: Sequence[ft.Control], bgcolor: str = "#161616"):
     nav = NavigationBar(on_nav=lambda r: page.go(r), active=route)
-    footer = Footer()
+    if route == '/':
+        footer = Footer()
+    else:
+        footer = Footer_black()
 
     body_column = ft.Column(
         controls=list(children),
