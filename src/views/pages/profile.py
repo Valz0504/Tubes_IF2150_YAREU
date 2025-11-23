@@ -2,6 +2,8 @@ import flet as ft
 import os
 from components.footer_black import Footer_black
 from components.navigation_bar import NavigationBar
+from database.query.pengguna import GetPenggunaById
+from database.query.pembeli import GetPembeliById
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -11,17 +13,28 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
-# dummy user
-CURRENT_USER = {
-    "name": "Jordhy Branenda",
-    "email": "example123456@gmail.com",
-    "phone": "+62 0000 0000 0000",
-    "city": "Bandung City",
-    "address": "Jl. Lorem Ipsum Bla Dolor",
-}
-
 def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
+
+    user_id = int(str(page.client_storage.get("idPengguna")))
+    pembeli_id = int(str(page.client_storage.get("idPembeli")))
+
+    pengguna = GetPenggunaById(user_id) if user_id else None
+    pembeli = GetPembeliById(pembeli_id) if pembeli_id else None
+
+    user_info = {
+        "name": pengguna.nama if pengguna else "Guest",
+        "email": pengguna.email if pengguna else "",
+        "phone": pengguna.nomorTelepon if pengguna else "",
+        "city": pembeli.alamat if pembeli and pembeli.alamat else "",
+        "address": pembeli.alamat if pembeli and pembeli.alamat else "",
+        "password": pengguna.password if pengguna else "",
+    }
+
+    def handle_logout(e):
+        for key in ["idPengguna", "idPembeli", "idPenjual", "idDonatur"]:
+            page.client_storage.set(key, "")
+        page.go("/login")
 
     #row information
     def create_info_row(label, value):
@@ -177,11 +190,11 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                     padding=ft.padding.only(left=65),
                 ),
                 ft.Container(height=10),
-                create_info_row("Name", CURRENT_USER["name"]),
-                create_info_row("Email", CURRENT_USER["email"]),
-                create_info_row("Phone Number", CURRENT_USER["phone"]),
-                create_info_row("City / District", CURRENT_USER["city"]),
-                create_info_row("Address", CURRENT_USER["address"]),
+                create_info_row("Name", user_info["name"]),
+                create_info_row("Email", user_info["email"]),
+                create_info_row("Phone Number", user_info["phone"]),
+                create_info_row("City / District", user_info["city"]),
+                create_info_row("Address", user_info["address"]),
             ],
         )
     elif active_tab == "security":
@@ -199,7 +212,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                     padding=ft.padding.only(left=65),
                 ),
                 ft.Container(height=20),
-                create_info_row("Name", CURRENT_USER["email"]),
+                create_info_row("Name", user_info["email"]),
                 ft.Row(
                     controls=[
                         ft.Container(
@@ -214,7 +227,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                             ),
                             padding=ft.padding.only(right=57),
                         ),
-                        create_password_display("yourpassword123"),
+                        create_password_display(user_info["password"]),
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -226,7 +239,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                             padding=ft.padding.symmetric(horizontal=40, vertical=18),
                             bgcolor="#000000",
                             border_radius=35,
-                            on_click=lambda e: page.go("/register"),
+                            on_click=handle_logout,
                             content=ft.Text(
                                 "Log out",
                                 size=20,
@@ -491,14 +504,14 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                                 alignment=ft.MainAxisAlignment.CENTER,
                                 controls=[
                                     ft.Text(
-                                        CURRENT_USER["name"],
+                                        user_info["name"],
                                         size=54,
                                         weight="bold",
                                         color="#000000",
                                         font_family="SFPro",
                                     ),
                                     ft.Text(
-                                        CURRENT_USER["email"],
+                                        user_info["email"],
                                         size=22,
                                         color="#000000",
                                         font_family="SFPro",
@@ -560,7 +573,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
         expand=True,
     )
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active=f"/profile/{active_tab}")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active=f"/profile/{active_tab}", page=page)
 
     return ft.View(
         route="/profile",
