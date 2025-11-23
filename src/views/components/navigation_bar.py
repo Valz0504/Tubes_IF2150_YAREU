@@ -1,7 +1,9 @@
 import flet as ft
 import os
+from database.query.pengguna import GetPenggunaById
 
-def NavigationBar(on_nav, active: str = "/"):
+
+def NavigationBar(on_nav, active: str = "/", page: ft.Page | None = None):
     logo_path = os.path.join(
         os.path.dirname(__file__),
         "..",
@@ -9,7 +11,24 @@ def NavigationBar(on_nav, active: str = "/"):
         "ui",
         "logo.png",
     )
-    
+
+    def convert(value):
+        try:
+            return int(str(value))
+        except (TypeError, ValueError):
+            return None
+
+    user_name = None
+    if page is not None:
+        user_id = convert(page.client_storage.get("idPengguna"))
+        if user_id:
+            try:
+                pengguna = GetPenggunaById(user_id)
+                if pengguna:
+                    user_name = pengguna.nama
+            except Exception as e:
+                print(f"NavigationBar user lookup error: {e}")
+
     def nav_button(label, route):
         is_active = active == route
         return ft.TextButton(
@@ -20,7 +39,44 @@ def NavigationBar(on_nav, active: str = "/"):
                 overlay_color="#e9e9e9",
             ),
         )
-    
+
+    auth_button = []
+    if user_name:
+        auth_button.append(
+            ft.Container(
+                content=ft.Text(
+                    f"Hi, {user_name}!",
+                    size=14,
+                    weight=ft.FontWeight.W_600,
+                    color="#FFFFFF",
+                ),
+                padding=ft.padding.symmetric(horizontal=16, vertical=8),
+                bgcolor="#0088ff",
+                border_radius=99,
+                ink=True,
+                on_click=lambda e: on_nav("/profile/general-info"),
+            )
+        )
+    else:
+        auth_button.extend(
+            [
+                nav_button("Login", "/login"),
+                ft.Container(
+                    content=ft.Text(
+                        "Register",
+                        size=14,
+                        weight=ft.FontWeight.W_500,
+                        color="#FFFFFF",
+                    ),
+                    padding=ft.padding.symmetric(horizontal=15, vertical=7),
+                    bgcolor="#0088ff",
+                    border_radius=99,
+                    ink=True,
+                    on_click=lambda e: on_nav("/register"),
+                ),
+            ]
+        )
+
     nav_content = ft.Container(
         content=ft.Row(
             controls=[
@@ -37,27 +93,11 @@ def NavigationBar(on_nav, active: str = "/"):
                     ),
                 ),
                 ft.Container(expand=True),
-
-                #nav links
                 nav_button("Home", "/"),
                 nav_button("Shop", "/shop"),
                 nav_button("Donation", "/donation"),
                 ft.Container(expand=True),
-                nav_button("Login", "/login"),
-
-                ft.Container(
-                    content=ft.Text(
-                        "Register",
-                        size=14,
-                        weight=ft.FontWeight.W_500,
-                        color="#FFFFFF",
-                    ),
-                    padding=ft.padding.symmetric(horizontal=15, vertical=7),
-                    bgcolor="#0088ff",
-                    border_radius=99,
-                    ink=True,
-                    on_click=lambda e: on_nav("/register"),
-                ),
+                *auth_button,
             ],
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -73,7 +113,7 @@ def NavigationBar(on_nav, active: str = "/"):
             offset=ft.Offset(0, 4),
         ),
     )
-    
+
     return ft.AppBar(
         bgcolor="transparent",
         surface_tint_color="transparent",

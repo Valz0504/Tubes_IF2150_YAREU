@@ -781,7 +781,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         expand=True,
     )
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/checkout")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/checkout", page=page)
 
     return ft.View(
         route="/checkout",

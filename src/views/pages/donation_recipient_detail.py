@@ -224,7 +224,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
 
 
     footer = Footer_black()
-    nav = NavigationBar(on_nav=lambda r: page.go(r))
+    nav = NavigationBar(on_nav=lambda r: page.go(r), page=page)
 
     # WHITE CONTAINER CONTENT
     white_container = ft.Container(

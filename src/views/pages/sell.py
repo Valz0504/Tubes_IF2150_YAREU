@@ -886,7 +886,7 @@ def SellPage(page: ft.Page) -> ft.View:
         expand=True,
     )
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/sell")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/sell", page=page)
 
     return ft.View(
         route="/sell",

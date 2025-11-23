@@ -392,7 +392,7 @@ def DonationPage(page: ft.Page) -> ft.View:
 
 
     footer = Footer_black()
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
 
     # SCROLL AREA
     content = ft.Column(

@@ -151,7 +151,7 @@ def HomePage(page: ft.Page) -> ft.View:
         ],
     )
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/", page=page)
     footer = Footer()
     body = ft.Container(
         content=ft.Column(

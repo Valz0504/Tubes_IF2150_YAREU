@@ -8,7 +8,7 @@ from .navigation_bar import NavigationBar
 
 
 def Layout(page: ft.Page, route: str, children: Sequence[ft.Control], bgcolor: str = "#161616"):
-    nav = NavigationBar(on_nav=lambda r: page.go(r), active=route)
+    nav = NavigationBar(on_nav=lambda r: page.go(r), active=route, page=page)
     if route == '/':
         footer = Footer()
     else:

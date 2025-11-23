@@ -155,7 +155,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
         page.snack_bar.open = True
         page.update()
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
 
     main_section = ft.Container(
         content=ft.Column(

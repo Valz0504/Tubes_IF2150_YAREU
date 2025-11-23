@@ -652,7 +652,7 @@ def RegisterPage(page: ft.Page) -> ft.View:
         expand=True,
     )
     
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/register")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/register", page=page)
 
     return ft.View(
         route="/register",
