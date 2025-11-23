@@ -1,6 +1,6 @@
 import flet as ft
 import os
-from database.query.pengguna import GetPenggunaById
+from controllers.UserManager import UserManager
 
 
 def NavigationBar(on_nav, active: str = "/", page: ft.Page | None = None):
@@ -21,13 +21,7 @@ def NavigationBar(on_nav, active: str = "/", page: ft.Page | None = None):
     user_name = None
     if page is not None:
         user_id = convert(page.client_storage.get("idPengguna"))
-        if user_id:
-            try:
-                pengguna = GetPenggunaById(user_id)
-                if pengguna:
-                    user_name = pengguna.nama
-            except Exception as e:
-                print(f"NavigationBar user lookup error: {e}")
+        user_name = UserManager.get_username(user_id)
 
     def nav_button(label, route):
         is_active = active == route

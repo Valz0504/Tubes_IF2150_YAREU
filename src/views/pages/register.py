@@ -2,10 +2,7 @@ import flet as ft
 import os
 import re
 from components.navigation_bar import NavigationBar
-from database.query.pengguna import InsertPengguna, GetPenggunaByEmail
-from database.query.pembeli import InsertPembeli
-from database.query.penjual import InsertPenjual
-from database.query.donatur import InsertDonatur
+from controllers.UserManager import UserManager
 
 #constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -127,41 +124,21 @@ def RegisterPage(page: ft.Page) -> ft.View:
             return
         
         try:
-            if GetPenggunaByEmail(email) is not None:
-                page.snack_bar = ft.SnackBar(
-                    content=ft.Text("Email already registered."),
-                    bgcolor="#FF5252",
-                )
-                page.snack_bar.open = True
-                page.update()
-                return
+            result = UserManager.register_user(
+                name=name,
+                email=email,
+                phone=phone,
+                password=password,
+                address=address,
+                city=city,
+            )
 
-            pengguna = InsertPengguna({
-                "nama": name,
-                "email": email,
-                "password": password,
-                "nomorTelepon": phone,
-            })
+            pengguna = result.get("pengguna")
+            pembeli = result.get("pembeli")
+            penjual = result.get("penjual")
+            donatur = result.get("donatur")
 
-            pembeli = InsertPembeli({
-                "nama": name,
-                "email": email,
-                "nomorTelepon": phone,
-                "alamat": address or city,
-            })
-            penjual = InsertPenjual({
-                "nama": name,
-                "email": email,
-                "nomorTelepon": phone,
-                "alamat": address or city,
-            })
-            donatur = InsertDonatur({
-                "nama": name,
-                "email": email,
-                "nomorTelepon": phone,
-            })
-
-            page.client_storage.set("idPengguna", pengguna.idPengguna)
+            page.client_storage.set("idPengguna", pengguna.idPengguna if pengguna else None)
             page.client_storage.set("idPembeli", pembeli.idPembeli if pembeli else None)
             page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
             page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)
@@ -173,6 +150,13 @@ def RegisterPage(page: ft.Page) -> ft.View:
             page.snack_bar.open = True
             page.update()
             page.go("/login")
+        except ValueError as ex:
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text(str(ex)),
+                bgcolor="#FF5252",
+            )
+            page.snack_bar.open = True
+            page.update()
         except Exception as ex:
             page.snack_bar = ft.SnackBar(
                 content=ft.Text(f"Registration failed: {ex}"),

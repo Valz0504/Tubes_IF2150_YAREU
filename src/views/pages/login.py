@@ -1,10 +1,7 @@
 import flet as ft
 import os
 from components.navigation_bar import NavigationBar
-from database.query.pengguna import GetPenggunaByEmail
-from database.query.pembeli import GetPembeliByEmail
-from database.query.penjual import GetPenjualByEmail
-from database.query.donatur import GetDonaturByEmail
+from controllers.UserManager import UserManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -36,8 +33,8 @@ def LoginPage(page: ft.Page) -> ft.View:
             return
 
         try:
-            pengguna = GetPenggunaByEmail(email)
-            if pengguna is None or pengguna.password != password:
+            auth_result = UserManager.authenticate(email, password)
+            if auth_result is None:
                 page.snack_bar = ft.SnackBar(
                     content=ft.Text("Invalid email or password."),
                     bgcolor="#FF5252",
@@ -46,11 +43,12 @@ def LoginPage(page: ft.Page) -> ft.View:
                 page.update()
                 return
 
-            pembeli = GetPembeliByEmail(email)
-            penjual = GetPenjualByEmail(email)
-            donatur = GetDonaturByEmail(email)
+            pengguna = auth_result.get("pengguna")
+            pembeli = auth_result.get("pembeli")
+            penjual = auth_result.get("penjual")
+            donatur = auth_result.get("donatur")
 
-            page.client_storage.set("idPengguna", pengguna.idPengguna)
+            page.client_storage.set("idPengguna", pengguna.idPengguna if pengguna else None)
             page.client_storage.set("idPembeli", pembeli.idPembeli if pembeli else None)
             page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
             page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)

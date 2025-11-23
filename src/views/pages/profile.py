@@ -2,8 +2,7 @@ import flet as ft
 import os
 from components.footer_black import Footer_black
 from components.navigation_bar import NavigationBar
-from database.query.pengguna import GetPenggunaById
-from database.query.pembeli import GetPembeliById
+from controllers.UserManager import UserManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -16,11 +15,18 @@ HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-    user_id = int(str(page.client_storage.get("idPengguna")))
-    pembeli_id = int(str(page.client_storage.get("idPembeli")))
+    try:
+        user_id = int(str(page.client_storage.get("idPengguna")))
+    except (TypeError, ValueError):
+        user_id = None
+    try:
+        pembeli_id = int(str(page.client_storage.get("idPembeli")))
+    except (TypeError, ValueError):
+        pembeli_id = None
 
-    pengguna = GetPenggunaById(user_id) if user_id else None
-    pembeli = GetPembeliById(pembeli_id) if pembeli_id else None
+    profile_data = UserManager.get_profile(user_id, pembeli_id)
+    pengguna = profile_data.get("pengguna")
+    pembeli = profile_data.get("pembeli")
 
     user_info = {
         "name": pengguna.nama if pengguna else "Guest",
