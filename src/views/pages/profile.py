@@ -294,7 +294,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                 create_info_row("Name", user_info["name"]),
                 create_info_row("Email", user_info["email"]),
                 create_info_row("Phone Number", user_info["phone"]),
-                create_info_row("City / District", user_info["city"]),
+                # create_info_row("City / District", user_info["city"]),
                 create_info_row("Address", user_info["address"]),
             ],
         )
@@ -522,39 +522,51 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
             )
 
             # purchases
-            purchase_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
-                    for p in purchases
-                ] or [ft.Text("No purchases yet.", size=16, color="#666666", font_family="SFPro")],
+            purchase_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                        for p in purchases
+                    ] or [ft.Text("No purchases yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=280, top=35, bottom=35),
             )
 
             # shop items
-            shop_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
-                    for p in shop_list
-                ] or [ft.Text("No shop items yet.", size=16, color="#666666", font_family="SFPro")],
+            shop_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                        for p in shop_list
+                    ] or [ft.Text("No shop items yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=280, top=35, bottom=35),
             )
 
             # donations 
-            donation_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
-                    for p in donations
-                ] or [ft.Text("No donations yet.", size=16, color="#666666", font_family="SFPro")],
+            donation_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                        for p in donations
+                    ] or [ft.Text("No donations yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=280, top=35, bottom=35),
             )
 
             # donation request
-            donation_request_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
-                    for p in donation_requests
-                ] or [ft.Text("No donation requests yet.", size=16, color="#666666", font_family="SFPro")],
+            donation_request_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                        for p in donation_requests
+                    ] or [ft.Text("No donation requests yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=280, top=35, bottom=35),
             )
 
             tab_content = ft.Column(
