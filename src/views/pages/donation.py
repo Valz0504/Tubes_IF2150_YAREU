@@ -3,36 +3,13 @@ import os
 
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
+from controllers.DonasiBarangManager import DonasiBarangManager
 
 # constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
 HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_donation.jpg")  
-
-# dummy data (sementara)
-DUMMY_RECIPIENTS = [
-    {"id": 1, "name": "Komunitas Dua Tiga Empat Lima Enam", "image": ""},
-    {"id": 2, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 3, "name": "Awr**G Thread", "image": ""},
-    {"id": 4, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 5, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 6, "name": "Awr**G Thread", "image": ""},
-    {"id": 7, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 8, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 9, "name": "Awr**G Thread", "image": ""},
-    {"id": 10, "name": "Komunitas Dua Tiga Empat Lima Enam", "image": ""},
-    {"id": 11, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 12, "name": "Awr**G Thread", "image": ""},
-    {"id": 13, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 14, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 15, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 16, "name": "Awr**G Thread", "image": ""},
-    {"id": 17, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 18, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 19, "name": "Awr**G Thread", "image": ""},
-]
-
 
 def DonationPage(page: ft.Page) -> ft.View:
 
@@ -46,12 +23,20 @@ def DonationPage(page: ft.Page) -> ft.View:
     search_query = ft.Ref[str]()
     search_query.current = ""
 
+    # DATA
+    recipients = []
+    try:
+        recipients = DonasiBarangManager.listPenerima() or []
+    except Exception as e:
+        print(f"Donation page error: {e}")
+
     # FILTERING FUNCTIONS
     def get_filtered():
+        data = recipients or []
         if not search_query.current:
-            return DUMMY_RECIPIENTS
+            return data
         q = search_query.current.lower()
-        return [d for d in DUMMY_RECIPIENTS if q in d["name"].lower()]
+        return [d for d in data if q in (getattr(d, "nama", "") or "").lower()]
 
     def get_page_count():
         total = len(get_filtered())
@@ -178,6 +163,8 @@ def DonationPage(page: ft.Page) -> ft.View:
 
     # GRID ITEM (recipient card)
     def recipient_card(item):
+        name = getattr(item, "nama", "-")
+        idPenerima = getattr(item, "idPenerima", 0)
         return ft.Container(
             width=300,
             content=ft.Column(
@@ -192,7 +179,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                     ),
                     ft.Container(height=10),
                     ft.Text(
-                        item["name"],
+                        name,
                         size=14,
                         max_lines=2,
                         color = "#161616",
@@ -209,7 +196,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                         alignment=ft.alignment.center,
                         border_radius=20,
                         ink=True,
-                        on_click=lambda e:page.go("/donation_recipient_detail"),
+                        on_click=lambda e, pid=idPenerima: page.go(f"/donation_recipient_detail/{pid}"),
                     ),
                 ],
                 spacing=0,
@@ -288,14 +275,24 @@ def DonationPage(page: ft.Page) -> ft.View:
         items = get_current_items()
         rows = []
 
-        # 4 per row
-        for i in range(0, len(items), 4):
-            chunk = items[i:i+4]
+        if items:
+            # 4 per row
+            for i in range(0, len(items), 4):
+                chunk = items[i:i+4]
+                rows.append(
+                    ft.Row(
+                        controls=[recipient_card(x) for x in chunk],
+                        spacing=20,
+                        alignment=ft.MainAxisAlignment.START,
+                    )
+                )
+        else:
             rows.append(
-                ft.Row(
-                    controls=[recipient_card(x) for x in chunk],
-                    spacing=20,
-                    alignment=ft.MainAxisAlignment.START,
+                ft.Text(
+                    "No recipients found.",
+                    size=16,
+                    weight=ft.FontWeight.W_500,
+                    color="#666666",
                 )
             )
         recipients_grid.current.controls = rows

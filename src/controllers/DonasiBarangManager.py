@@ -1,5 +1,5 @@
 from database.query.donatur import GetDonaturById
-from database.query.penerima_donasi import GetPenerimaById
+from database.query.penerima_donasi import GetPenerimaById, GetAllPenerima
 from database.query.barang_donasi import (
     InsertBarangDonasi,
     UpdateBarangDonasi,
@@ -60,4 +60,11 @@ class DonasiBarangManager:
             return GetBarangDonasiByPenerima(idPenerima) or []
         except Exception as e:
             print(f"DonasiBarangManager.listByPenerima error: {e}")
+            return []
+
+    def listPenerima(self):
+        try:
+            return GetAllPenerima() or []
+        except Exception as e:
+            print(f"DonasiBarangManager.listPenerima error: {e}")
             return []
