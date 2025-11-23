@@ -3,6 +3,9 @@ import os
 from components.footer_black import Footer_black
 from components.navigation_bar import NavigationBar
 from controllers.UserManager import UserManager
+from controllers.BarangManager import BarangManager
+from controllers.PenjualanManager import PenjualanManager
+from controllers.DonasiBarangManager import DonasiBarangManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -23,6 +26,18 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
         pembeli_id = int(str(page.client_storage.get("idPembeli")))
     except (TypeError, ValueError):
         pembeli_id = None
+    try:
+        penjual_id = int(str(page.client_storage.get("idPenjual")))
+    except (TypeError, ValueError):
+        penjual_id = None
+    try:
+        donatur_id = int(str(page.client_storage.get("idDonatur")))
+    except (TypeError, ValueError):
+        donatur_id = None
+    try:
+        penerima_id = int(str(page.client_storage.get("idPenerima")))
+    except (TypeError, ValueError):
+        penerima_id = None
 
     profile_data = UserManager.get_profile(user_id, pembeli_id)
     pengguna = profile_data.get("pengguna")
@@ -36,6 +51,86 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
         "address": pembeli.alamat if pembeli and pembeli.alamat else "",
         "password": pengguna.password if pengguna else "",
     }
+
+    penjualan_manager = PenjualanManager()
+    barang_manager = BarangManager()
+    donasi_barang_manager = DonasiBarangManager()
+
+    purchases = []
+    if pembeli_id:
+        try:
+            transaksi_list = penjualan_manager.getTransaksiPembeli(pembeli_id) or []
+            for t in transaksi_list:
+                if getattr(t, "jenisTransaksi", None) != "jual_beli":
+                    continue
+                barang = (
+                    barang_manager.get_product(t.idBarang)
+                    if getattr(t, "idBarang", None)
+                    else None
+                )
+                purchases.append(
+                    {
+                        "title": getattr(barang, "namaBarang", "-"),
+                        "subtitle": f"Quantity: {t.kuantitas or 1}",
+                        "price": f"IDR{int(t.jumlah or 0):,}".replace(",", ".") if t.jumlah else "",
+                        "status": getattr(t, "status", "-"),
+                    }
+                )
+        except Exception as e:
+            print(f"Profile purchases load error: {e}")
+
+    shop_list = []
+    if penjual_id:
+        try:
+            for b in barang_manager.get_by_seller(penjual_id) or []:
+                shop_list.append(
+                    {
+                        "title": getattr(b, "namaBarang", "-"),
+                        "subtitle": b.kategori or "",
+                        "price": f"IDR{int(b.harga or 0):,}".replace(",", ".") if getattr(b, "harga", None) else "",
+                        "status": "Active",
+                    }
+                )
+        except Exception as e:
+            print(f"Profile shop load error: {e}")
+
+    donations = []
+    if donatur_id:
+        try:
+            for d in donasi_barang_manager.listByDonatur(donatur_id) or []:
+                donations.append(
+                    {
+                        "title": getattr(d, "namaBarang", "-"),
+                        "subtitle": d.kategori or "",
+                        "price": "Goods Donation",
+                        "status": getattr(d, "status", "-"),
+                    }
+                )
+        except Exception as e:
+            print(f"Profile donations load error: {e}")
+
+    donation_requests = []
+    if penerima_id:
+        try:
+            for d in donasi_barang_manager.listByPenerima(penerima_id) or []:
+                donation_requests.append(
+                    {
+                        "title": getattr(d, "namaBarang", "-"),
+                        "subtitle": d.kategori or "",
+                        "price": "",
+                        "status": getattr(d, "status", "-"),
+                    }
+                )
+        except Exception as e:
+            print(f"Profile donation requests load error: {e}")
+
+    notifications_list = []
+    for p in purchases:
+        if p.get("title"):
+            notifications_list.append(f"Purchase '{p['title']}' status: {p.get('status', '-')}")
+    for d in donations:
+        if d.get("title"):
+            notifications_list.append(f"Donation '{d['title']}' status: {d.get('status', '-')}")
 
     def handle_logout(e):
         for key in ["idPengguna", "idPembeli", "idPenjual", "idDonatur"]:
@@ -413,60 +508,53 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                     padding=ft.padding.symmetric(horizontal=40),
                 )
 
-            #dummy notification
+            # notifications
+            notification_controls = (
+                [ft.Text(f"- {n}", size=16, color="#000000", font_family="SFPro") for n in notifications_list]
+                if notifications_list else [ft.Text("No notifications yet.", size=16, color="#666666", font_family="SFPro")]
+            )
             notification_items = ft.Container(
                 content=ft.Column(
                     spacing=12,
-                    controls=[
-                        ft.Text("• Your donation at Konaan has Doa Tiga Erand Lima Chain in being received", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• Your order has been shipped", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• HAPPY YEAR ACTION: Event auction isambor than klik tersmbut mulls that ini", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• inadu at sittin compelent", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• Tracking of ittin yasnilah, receipr", 
-                            size=16, color="#000000", font_family="SFPro"),
-                    ],
+                    controls=notification_controls,
                 ),
                 margin=ft.margin.only(left=280, top=35, bottom=35),
             )
 
-            #dummy purchase items
+            # purchases
             purchase_items = ft.Column(
                 spacing=10,
                 controls=[
-                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR699,000", "Delivered"),
-                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR689,000", "Pending"),
-                ],
+                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                    for p in purchases
+                ] or [ft.Text("No purchases yet.", size=16, color="#666666", font_family="SFPro")],
             )
 
-            #dummy shop items
+            # shop items
             shop_items = ft.Column(
                 spacing=10,
                 controls=[
-                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR699,000", "Active"),
-                    create_item_card("Phenir dulcim Omega n\nKDH tese CS", "", "IDR649,000", "Sold"),
-                ],
+                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                    for p in shop_list
+                ] or [ft.Text("No shop items yet.", size=16, color="#666666", font_family="SFPro")],
             )
 
-            #dummy donation 
+            # donations 
             donation_items = ft.Column(
                 spacing=10,
                 controls=[
-                    create_item_card("Innovatkan Doa Tiga\nErand Lima chain", "", "Goods Donation", "Awaiting Review"),
-                    create_item_card("Lorem ipsum dolor\nhandicr Javathon", "", "Funds Donation", "Completed"),
-                ],
+                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                    for p in donations
+                ] or [ft.Text("No donations yet.", size=16, color="#666666", font_family="SFPro")],
             )
 
-            #dummy donation request
+            # donation request
             donation_request_items = ft.Column(
                 spacing=10,
                 controls=[
-                    create_item_card("Karnatharia Dua Tiga\nErand Lima chain", "", "", "Closed"),
-                    create_item_card("Lorem ipsum dolor", "", "", "Published"),
-                ],
+                    create_item_card(p["title"], p["subtitle"], p["price"], p["status"])
+                    for p in donation_requests
+                ] or [ft.Text("No donation requests yet.", size=16, color="#666666", font_family="SFPro")],
             )
 
             tab_content = ft.Column(

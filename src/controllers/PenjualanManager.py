@@ -1,4 +1,4 @@
-from database.query.transaksi import InsertTransaksi, GetTransaksiById, UpdateTransaksi
+from database.query.transaksi import InsertTransaksi, GetTransaksiById, UpdateTransaksi, GetTransaksiByPembeli
 from database.query.barang import GetBarangById
 from database.query.pembeli import GetPembeliById
 from datetime import datetime
@@ -41,3 +41,10 @@ class PenjualanManager:
 
     def batalkanPenjualan(self, idTransaksi: int):
         return UpdateTransaksi(idTransaksi, {"status": "cancelled"})
+
+    def getTransaksiPembeli(self, idPembeli: int):
+        try:
+            return GetTransaksiByPembeli(idPembeli) or []
+        except Exception as e:
+            print(f"PenjualanManager.getTransaksiPembeli error: {e}")
+            return []

@@ -1,6 +1,12 @@
 from database.query.donatur import GetDonaturById
 from database.query.penerima_donasi import GetPenerimaById
-from database.query.barang_donasi import InsertBarangDonasi, UpdateBarangDonasi, GetBarangDonasiById
+from database.query.barang_donasi import (
+    InsertBarangDonasi,
+    UpdateBarangDonasi,
+    GetBarangDonasiById,
+    GetBarangDonasiByDonatur,
+    GetBarangDonasiByPenerima,
+)
 from datetime import datetime
 
 # C-12
@@ -41,3 +47,17 @@ class DonasiBarangManager:
             "idPenerima": barang.idPenerima,
             "caraPengiriman": barang.caraPengiriman
         }
+
+    def listByDonatur(self, idDonatur: int):
+        try:
+            return GetBarangDonasiByDonatur(idDonatur) or []
+        except Exception as e:
+            print(f"DonasiBarangManager.listByDonatur error: {e}")
+            return []
+
+    def listByPenerima(self, idPenerima: int):
+        try:
+            return GetBarangDonasiByPenerima(idPenerima) or []
+        except Exception as e:
+            print(f"DonasiBarangManager.listByPenerima error: {e}")
+            return []
