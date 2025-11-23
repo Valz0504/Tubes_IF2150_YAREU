@@ -61,7 +61,7 @@ def LoginPage(page: ft.Page) -> ft.View:
             )
             page.snack_bar.open = True
             page.update()
-            page.go("/")
+            page.go("/profile/general-info")
         except Exception as ex:
             page.snack_bar = ft.SnackBar(
                 content=ft.Text(f"Login failed: {ex}"),
@@ -74,6 +74,7 @@ def LoginPage(page: ft.Page) -> ft.View:
         # TODO: connect to Google OAuth
         pass
     
+    # I ain't doing google sign in mmf jordhy :>
     def handle_forgot_password(e):
         # TODO: cavigate to password reset page
         pass
@@ -379,7 +380,7 @@ def LoginPage(page: ft.Page) -> ft.View:
         expand=True,
     )
     
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/login")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/login", page=page)
 
     return ft.View(
         route="/login",
