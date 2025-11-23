@@ -2,7 +2,7 @@ import flet as ft
 import os
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
-from database.query.barang import GetAllBarang
+from controllers.BarangManager import BarangManager
 
 # constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -24,11 +24,7 @@ def ShopPage(page: ft.Page) -> ft.View:
     search_query.current = ""
     products_per_page = 9
 
-    try:
-        all_products = GetAllBarang() or []
-    except Exception as e:
-        print(f"Error fetching products: {e}")
-        all_products = []
+    all_products = BarangManager.list_products()
 
     categories_set = set()
     for p in all_products:

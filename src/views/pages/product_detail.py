@@ -3,8 +3,7 @@ import os
 import time
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
-from database.query.barang import GetBarangById, GetBarangByPenjual, GetAllBarang
-from database.query.penjual import GetPenjualById
+from controllers.BarangManager import BarangManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -15,11 +14,7 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_category: str = "All") -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-    try:
-        product = GetBarangById(product_id)
-    except Exception as e:
-        print(f"Error fetching product {product_id}: {e}")
-        product = None
+    product = BarangManager.get_product(product_id)
     
     if not product:
         page.go("/shop")
@@ -27,10 +22,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
 
     seller = None
     if product.idPenjual:
-        try:
-            seller = GetPenjualById(product.idPenjual)
-        except Exception as e:
-            print(f"Error fetching seller {product.idPenjual}: {e}")
+        seller = BarangManager.get_seller(product.idPenjual)
 
     product_images = []
     if getattr(product, "foto", None):
@@ -379,29 +371,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     
     # RECOMMENDATIONS
     def get_recommendations():
-        recs = []
-        try:
-            if product.idPenjual:
-                recs = [p for p in GetBarangByPenjual(product.idPenjual) if p.idBarang != product.idBarang]
-        except Exception as e:
-            print(f"Error fetching recommendations by seller: {e}")
-        
-        if len(recs) < 4:
-            try:
-                all_items = GetAllBarang() or []
-                extra = [
-                    p for p in all_items
-                    if p.idBarang != product.idBarang and (p.kategori == product.kategori)
-                ]
-                for p in extra:
-                    if p not in recs:
-                        recs.append(p)
-                        if len(recs) >= 4:
-                            break
-            except Exception as e:
-                print(f"Error fetching recommendations by category: {e}")
-        
-        return recs[:4]
+        return BarangManager.get_recommendations(product)
     
     def create_recommendation_card(rec_product):
         return ft.Container(
