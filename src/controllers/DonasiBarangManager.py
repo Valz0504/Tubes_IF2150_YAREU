@@ -6,6 +6,7 @@ from database.query.barang_donasi import (
     GetBarangDonasiById,
     GetBarangDonasiByDonatur,
     GetBarangDonasiByPenerima,
+    GetAllBarangDonasi,
 )
 from datetime import datetime
 
@@ -67,4 +68,11 @@ class DonasiBarangManager:
             return GetAllPenerima() or []
         except Exception as e:
             print(f"DonasiBarangManager.listPenerima error: {e}")
+            return []
+
+    def listBarangDonasi(self):
+        try:
+            return GetAllBarangDonasi() or []
+        except Exception as e:
+            print(f"DonasiBarangManager.listBarangDonasi error: {e}")
             return []

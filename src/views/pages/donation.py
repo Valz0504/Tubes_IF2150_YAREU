@@ -25,8 +25,9 @@ def DonationPage(page: ft.Page) -> ft.View:
 
     # DATA
     recipients = []
+    barang_manager = DonasiBarangManager()
     try:
-        recipients = DonasiBarangManager.listPenerima() or []
+        recipients = barang_manager.listPenerima() or []
     except Exception as e:
         print(f"Donation page error: {e}")
 

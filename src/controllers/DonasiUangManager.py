@@ -1,6 +1,9 @@
 from database.query.donatur import GetDonaturById
 from database.query.penerima_donasi import GetPenerimaById
 from database.query.transaksi import InsertTransaksi, UpdateTransaksi, GetTransaksiById
+from database.connection import engine
+from models.models import TransaksiEntity
+from sqlmodel import Session, select
 from datetime import datetime
 
 # C-09
@@ -46,3 +49,13 @@ class DonasiUangManager:
 
     def bayarDonasiUang(self, idTransaksi: int, metodePembayaran: str):
         return UpdateTransaksi(idTransaksi, {"status": "dibayar", "metodePembayaran": metodePembayaran})
+
+    def listDonasiUang(self):
+        try:
+            with Session(engine) as session:
+                return session.exec(
+                    select(TransaksiEntity).where(TransaksiEntity.jenisTransaksi == "donasi_uang")
+                ).all()
+        except Exception as e:
+            print(f"DonasiUangManager.listDonasiUang error: {e}")
+            return []
