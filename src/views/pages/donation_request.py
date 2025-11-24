@@ -4,7 +4,7 @@ from pathlib import Path
 
 from database.query.penerima_donasi import InsertPenerima
 from utils.helper import upload_image, is_format_allowed
-
+from utils.maps_service import MapsService
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
 
@@ -20,17 +20,90 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     form_data = {
         "title": "",
         "description": "",
+        "search_address": "",
         "address": "",
+        "additional_detail": "",
         "email": "",
         "phone": "",
         "needed": "",
+        "coordinates": None,
+        "city": "",
     }
 
     def check_form():
-        all_filled = all((v or "").strip() for v in form_data.values()) and len(images) > 0
+        required = ["title", "description", "address", "email", "phone", "needed"]
+        all_filled = all((form_data.get(k) or "").strip() for k in required) and len(images) > 0
         submit_button.disabled = not all_filled
         submit_button.bgcolor = "#0066FF" if all_filled else "#8F8F8F"
         page.update()
+
+    # -------------------- Map search --------------------
+    def on_search_address_change(e):
+        search_query = (e.control.value or "").strip()
+        form_data["search_address"] = search_query
+        if not search_query:
+            return
+
+        dummy_map.content = ft.Column(
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.ProgressRing(width=40, height=40, color="#0066FF"),
+                ft.Text("Searching location...", size=12, color="#666666", font_family="SFPro"),
+            ],
+        )
+        page.update()
+
+        result = MapsService.geocode_address(search_query)
+        if result:
+            lat, lon = result["lat"], result["lon"]
+            form_data["coordinates"] = (lat, lon)
+            form_data["city"] = result.get("city", "")
+
+            address_field.value = result["display_name"]
+            form_data["address"] = result["display_name"]
+
+            map_url = None
+            try:
+                map_url = MapsService.get_static_map_url(lat, lon, zoom=15, width=500, height=250)
+            except Exception as ex:
+                print(f"[ERROR] Primary map failed: {ex}")
+
+            if not map_url:
+                try:
+                    map_url = MapsService.get_static_map_url_alternative(lat, lon, zoom=15, width=500, height=250)
+                except Exception as ex:
+                    print(f"[ERROR] Alternative map failed: {ex}")
+
+            if map_url:
+                dummy_map.content = ft.Image(
+                    src=map_url,
+                    width=500,
+                    height=250,
+                    fit=ft.ImageFit.COVER,
+                    border_radius=20,
+                )
+            else:
+                dummy_map.content = ft.Column(
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=[
+                        ft.Icon(ft.Icons.LOCATION_ON, size=40, color="#0066FF"),
+                        ft.Text(f"Lat: {lat:.6f}, Lon: {lon:.6f}", size=12, color="#666666", font_family="SFPro"),
+                        ft.Text("(Map preview unavailable)", size=10, color="#999999", font_family="SFPro", italic=True),
+                    ],
+                )
+        else:
+            dummy_map.content = ft.Column(
+                alignment=ft.MainAxisAlignment.CENTER,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                controls=[
+                    ft.Icon(ft.Icons.LOCATION_OFF, size=40, color="#FF0000"),
+                    ft.Text("Address not found. Try again.", size=12, color="#FF0000", font_family="SFPro"),
+                ],
+            )
+        page.update()
+        check_form()
 
     # ---------------------- TEXT FIELDS ----------------------
     title_field = ft.TextField(
@@ -62,7 +135,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     )
 
     address_search = ft.TextField(
-        hint_text="Search your address",
+        hint_text="Search your address (e.g., Jl. Merdeka, Bandung)",
         bgcolor="#FAFAFA",
         border_color="#D4D4D4",
         border_radius=30,
@@ -72,11 +145,11 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: (form_data.update({"address": (e.control.value or "").strip()}), check_form()),
+        on_submit=on_search_address_change,
     )
 
     address_field = ft.TextField(
-        hint_text="Enter full address",
+        hint_text="Will be auto-filled from search above",
         bgcolor="#FAFAFA",
         border_color="#D4D4D4",
         border_radius=30,
@@ -98,7 +171,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: page.update(),
+        on_change=lambda e: form_data.update({"additional_detail": e.control.value or ""}),
     )
 
     email_field = ft.TextField(
@@ -266,14 +339,26 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     media_section = ft.Container()
     update_media_section()
 
-    # ----------------------- Dummy Map -------------------------
+    # ----------------------- Map Container -------------------------
     dummy_map = ft.Container(
         width=500,
         height=250,
         bgcolor="#EAEAEA",
         border_radius=20,
         alignment=ft.alignment.center,
-        content=ft.Text("Map Preview (Dummy)", color="#777777"),
+        content=ft.Column(
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.Icon(ft.Icons.MAP_OUTLINED, size=40, color="#999999"),
+                ft.Text(
+                    "Search an address to view map",
+                    size=12,
+                    color="#999999",
+                    font_family="SFPro",
+                ),
+            ],
+        ),
     )
 
     # ---------------------- MAIN CARDS -------------------------
@@ -304,6 +389,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         ),
         padding=ft.padding.only(top=20, bottom=60),
     )
+    
     general_info_card = ft.Container(
         bgcolor="#F8F8F8",
         border_radius=ft.BorderRadius(
@@ -326,6 +412,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             spacing=12,
         ),
     )
+    
     media_upload_card = ft.Container(
         bgcolor="#F8F8F8",
         border_radius=ft.BorderRadius(
@@ -361,7 +448,9 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
                 ft.Text("Detail Information", size=24,color="#161616", weight=ft.FontWeight.W_700),
                 ft.Text("Search your address", size=14,color="#161616", weight=ft.FontWeight.W_600),
                 address_search,
+                ft.Container(height=10),
                 dummy_map,
+                ft.Container(height=10),
                 ft.Text("Address", size=14,color="#161616", weight=ft.FontWeight.W_600),
                 address_field,
                 ft.Text("Additional Detail", size=14,color="#161616", weight=ft.FontWeight.W_600),
@@ -397,7 +486,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
 
     def submit_form(e=None):
         data = {k: (v or "").strip() for k, v in form_data.items()}
-        if not all(data.values()) or len(images) == 0:
+        required = ["title", "description", "address", "email", "phone", "needed"]
+        if not all(data.get(k, "") for k in required) or len(images) == 0:
             page.snack_bar = ft.SnackBar(
                 content=ft.Text("Please fill all required fields and upload at least one image."),
                 bgcolor="#FF5252",
@@ -496,6 +586,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     # ---------------------- MAIN LAYOUT -------------------------
     footer = Footer_black()
     nav_bar = NavigationBar(on_nav=lambda r: page.go(r), active="/donation", page=page)
+    
     left_column = ft.Column(
         controls=[general_info_card, detail_info_card],
         spacing=40,
@@ -519,6 +610,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         ),
         padding=ft.padding.symmetric(horizontal=61, vertical=60),
     )
+    
     white_container = ft.Container(
         content=ft.Column(
             controls=[
@@ -535,6 +627,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             offset=ft.Offset(0, 8),
         ),
     )
+    
     content = ft.Container(
         expand=True,
         bgcolor="#161616",
@@ -550,8 +643,6 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         ),
         padding=ft.padding.all(16),
     )
-
-
 
     return ft.View(
         route="/donation/request",
@@ -571,5 +662,3 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         padding=0,
         scroll=ft.ScrollMode.AUTO,
     )
-
-

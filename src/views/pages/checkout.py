@@ -7,6 +7,7 @@ from controllers.BarangManager import BarangManager
 from controllers.PengirimanManager import PengirimanManager
 from controllers.PenjualanManager import PenjualanManager
 from controllers.FullPaymentManager import FullPaymentManager
+from utils.maps_service import MapsService
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -28,8 +29,7 @@ PAYMENT_METHODS = {
 def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-
-    #state management
+    # State management
     form_data = {
         "name": "",
         "search_address": "",
@@ -38,6 +38,8 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         "email": "",
         "phone": "",
         "payment_method": "",
+        "coordinates": None,  #store (lat, lon)
+        "city": "",
     }
     
     validation_errors = {
@@ -48,9 +50,9 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     }
 
     barang = BarangManager.get_product(product_id)
-    shipping_cost = 24000  # placeholder, bakal calculated dari backend berdasarkan jarak/lokasi
+    shipping_cost_data = {"cost": 24000, "distance": 0} 
 
-    # fungsi validasi
+    # Fungsi validasi
     def is_valid_email(email):
         pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
         return re.match(pattern, email) is not None
@@ -134,19 +136,184 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         checkout_button.bgcolor = "#0066FF" if all_filled else "#CCCCCC"
         page.update()
 
-    def on_search_address_change(e):
-        form_data["search_address"] = e.control.value
-        # TODO: Integrate with Maps API (Google Maps or OpenStreetMap)
-        # When user searches, it should:
-        # 1. Show map with marker
-        # 2. Auto-fill address_field with the selected location
-        # 3. Calculate shipping cost based on distance from seller
+    def update_shipping_display():
+        cost = shipping_cost_data.get("cost", 0)
+        distance = shipping_cost_data.get("distance", 0)
         
-        # Placeholder: simulate auto-fill after search
-        if e.control.value.strip():
-            # This will be replaced with actual map integration
-            print(f"Searching address: {e.control.value}")
+        if cost is None:
+            shipping_text.value = "Not Available"
+            shipping_text.color = "#FF0000"
+        else:
+            shipping_text.value = f"IDR{cost:,.0f}".replace(",", ".")
+            shipping_text.color = "#000000"
+        
+        if distance > 0:
+            distance_info.value = f"Distance: {distance} km"
+            distance_info.visible = True
+        else:
+            distance_info.visible = False
+        
         page.update()
+
+    def on_search_address_change(e):
+        search_query = e.control.value.strip()
+        form_data["search_address"] = search_query
+        
+        if not search_query:
+            return
+        
+        #loading state
+        map_placeholder.content = ft.Column(
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.ProgressRing(width=50, height=50, color="#0066FF"),
+                ft.Text(
+                    "Searching location...",
+                    size=12,
+                    color="#666666",
+                    font_family="SFPro",
+                ),
+            ],
+        )
+        page.update()
+        
+        # Geocode address
+        result = MapsService.geocode_address(search_query)
+        
+        if result:
+            lat, lon = result["lat"], result["lon"]
+            form_data["coordinates"] = (lat, lon)
+            form_data["city"] = result.get("city", "")
+            
+            address_field.value = result["display_name"]
+            form_data["address"] = result["display_name"]
+            validate_address(None)
+            
+            map_url = None
+            
+            # OSM tiles
+            try:
+                map_url = MapsService.get_static_map_url(lat, lon, zoom=15, width=700, height=300)
+                print(f"[INFO] Using primary map URL: {map_url}")
+            except Exception as e:
+                print(f"[ERROR] Primary map failed: {e}")
+            
+            #alternative service
+            if not map_url:
+                try:
+                    map_url = MapsService.get_static_map_url_alternative(lat, lon, zoom=15, width=700, height=300)
+                    print(f"[INFO] Using alternative map URL: {map_url}")
+                except Exception as e:
+                    print(f"[ERROR] Alternative map failed: {e}")
+            
+            if map_url:
+                map_placeholder.content = ft.Column(
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=10,
+                    controls=[
+                        ft.Image(
+                            src=map_url,
+                            width=700,
+                            height=300,
+                            fit=ft.ImageFit.COVER,
+                            border_radius=54,
+                            error_content=ft.Column(
+                                alignment=ft.MainAxisAlignment.CENTER,
+                                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                                controls=[
+                                    ft.Icon(ft.Icons.MAP, size=50, color="#0066FF"),
+                                    ft.Text(
+                                        f"Location found:",
+                                        size=14,
+                                        weight="bold",
+                                        color="#161616",
+                                        font_family="SFPro",
+                                    ),
+                                    ft.Text(
+                                        f"Lat: {lat:.6f}, Lon: {lon:.6f}",
+                                        size=12,
+                                        color="#666666",
+                                        font_family="SFPro",
+                                    ),
+                                    ft.Text(
+                                        f"Zoom: 15",
+                                        size=10,
+                                        color="#999999",
+                                        font_family="SFPro",
+                                    ),
+                                ],
+                            ),
+                        ),
+                    ],
+                )
+            else:
+                map_placeholder.content = ft.Column(
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=[
+                        ft.Icon(ft.Icons.LOCATION_ON, size=50, color="#0066FF"),
+                        ft.Text(
+                            "Location found!",
+                            size=14,
+                            weight="bold",
+                            color="#0066FF",
+                            font_family="SFPro",
+                        ),
+                        ft.Text(
+                            f"Latitude: {lat:.6f}",
+                            size=12,
+                            color="#666666",
+                            font_family="SFPro",
+                        ),
+                        ft.Text(
+                            f"Longitude: {lon:.6f}",
+                            size=12,
+                            color="#666666",
+                            font_family="SFPro",
+                        ),
+                        ft.Text(
+                            "(Map preview unavailable)",
+                            size=10,
+                            color="#999999",
+                            font_family="SFPro",
+                            italic=True,
+                        ),
+                    ],
+                )
+            
+            seller_coords = MapsService.parse_seller_address(
+                getattr(barang, "alamat", "Bandung, Indonesia")
+            )
+            
+            if seller_coords:
+                distance = MapsService.calculate_distance(seller_coords, (lat, lon))
+                shipping_result = MapsService.calculate_shipping_cost(distance)
+                
+                shipping_cost_data.update({
+                    "cost": shipping_result["cost"],
+                    "distance": shipping_result["distance"],
+                })
+                
+                update_shipping_display()
+            
+            page.update()
+        else:
+            map_placeholder.content = ft.Column(
+                alignment=ft.MainAxisAlignment.CENTER,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                controls=[
+                    ft.Icon(ft.Icons.LOCATION_OFF, size=50, color="#FF0000"),
+                    ft.Text(
+                        "Address not found. Try again.",
+                        size=12,
+                        color="#FF0000",
+                        font_family="SFPro",
+                    ),
+                ],
+            )
+            page.update()
 
     def on_payment_method_select(method_type, method_name):
         def handler(e):
@@ -165,7 +332,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             page.update()
         return handler
 
-    # Form fields
+    #form fields
     name_field = ft.TextField(
         hint_text="John Doe",
         border_color="#000000",
@@ -188,17 +355,17 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     )
 
     search_address_field = ft.TextField(
-        hint_text="Lorem Ipsum",
+        hint_text="Search your address (e.g., Jl. Merdeka, Bandung)",
         border_color="#000000",
         focused_border_color="#000000",
         border_radius=35,
         content_padding=ft.padding.symmetric(horizontal=30, vertical=15),
         text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
         prefix_icon=ft.Icons.SEARCH,
-        on_change=on_search_address_change,
+        on_submit=on_search_address_change,
     )
 
-    #placeholder map container
+    # Map placeholder with initial state
     map_placeholder = ft.Container(
         width=700,
         height=300,
@@ -210,7 +377,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             controls=[
                 ft.Icon(ft.Icons.MAP_OUTLINED, size=50, color="#999999"),
                 ft.Text(
-                    "Map will be displayed here",
+                    "Search an address to view map",
                     size=12,
                     color="#999999",
                     font_family="SFPro",
@@ -220,7 +387,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     )
 
     address_field = ft.TextField(
-        hint_text="Auto fill dari lokasi di atas",
+        hint_text="Will be auto-filled from search above",
         border_color="#000000",
         focused_border_color="#000000",
         border_radius=35,
@@ -295,6 +462,23 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         visible=False,
     )
 
+    # Shipping cost display components
+    shipping_text = ft.Text(
+        f"IDR{shipping_cost_data['cost']:,.0f}".replace(",", "."),
+        size=14,
+        weight="bold",
+        color="#000000",
+        font_family="SFPro",
+    )
+
+    distance_info = ft.Text(
+        "",
+        size=12,
+        color="#666666",
+        font_family="SFPro",
+        visible=False,
+    )
+
     payment_buttons = {}
     
     for method_type, methods in PAYMENT_METHODS.items():
@@ -316,10 +500,9 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             )
             payment_buttons[method_type][method_name] = btn
 
-    # product display 
+    # Product display 
     product_display = ft.Container(
         bgcolor="#F0F0F0",
-        # border_radius=54,
         border_radius=ft.BorderRadius(
             top_left=54, top_right=54,
             bottom_left=0, bottom_right=54,
@@ -368,55 +551,67 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     )
 
     pembeli_id = page.client_storage.get("idPembeli")
+    
     def handle_checkout(e):
         if not pembeli_id:
             page.open(ft.SnackBar(ft.Text("Please log in as a buyer first."), bgcolor="#FF4444"))
             return
+        
+        if shipping_cost_data.get("cost") is None:
+            page.open(ft.SnackBar(
+                ft.Text("Please search and select a valid delivery address."),
+                bgcolor="#FF4444"
+            ))
+            return
+            
         try:
-            penjualan = PenjualanManager.buatPenjualan(data = {
+            penjualan = PenjualanManager.buatPenjualan(data={
                 "idBarang": barang.idBarang,
                 "idPembeli": int(pembeli_id),
                 "kuantitas": 1,
-                "metodePembayaran": form_data["payment_method"],  # or just the type part
+                "metodePembayaran": form_data["payment_method"],
             })
 
-            PengirimanManager.buatPengiriman(data = {
+            PengirimanManager.buatPengiriman(data={
                 "idTransaksi": penjualan.idTransaksi,
                 "alamat": form_data["address"],
                 "detailAlamat": form_data["optional_detail"],
-                "kota": form_data.get("city") or "Jakarta",
+                "kota": form_data.get("city") or "Unknown",
                 "metodePengiriman": "kurir",
             })
 
-            FullPaymentManager.bayarPembelian(penjualan.idTransaksi, form_data["payment_method"])
+            FullPaymentManager.bayarPembelian(
+                penjualan.idTransaksi, 
+                form_data["payment_method"]
+            )
+            
             page.open(ft.SnackBar(
                 content=ft.Text("Checkout successful! Order is being processed."),
                 bgcolor="#00AA00",
             ))
             page.go("/profile/general-info")
-        except Exception as e:
-                page.open(ft.SnackBar(ft.Text(f"Checkout failed: {e}"), bgcolor="#FF4444"))
+            
+        except Exception as ex:
+            page.open(ft.SnackBar(
+                ft.Text(f"Checkout failed: {ex}"),
+                bgcolor="#FF4444"
+            ))
 
         page.update()
 
-    checkout_button = ft.Container(
+    # Checkout button
+    checkout_button = ft.ElevatedButton(
+        text="Complete Checkout",
         bgcolor="#CCCCCC",
-        # border_radius=54,
+        color="#FFFFFF",
+        padding=ft.padding.symmetric(horizontal=50, vertical=15),
         border_radius=ft.BorderRadius(
             top_left=0, top_right=54,
             bottom_left=54, bottom_right=54,
         ),
-        padding=ft.padding.symmetric(horizontal=50, vertical=15),
-        content=ft.Text(
-            "Checkout",
-            color="#FFFFFF",
-            size=16,
-            weight="bold",
-            font_family="SFPro",
-        ),
+        disabled=True,
         alignment=ft.alignment.center,
         on_click=handle_checkout,
-        disabled=True,
     )
 
     # Header section
@@ -723,19 +918,19 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                     ft.Row(
                                                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                                                         controls=[
-                                                            ft.Text(
-                                                                "Shipping costs",
-                                                                size=14,
-                                                                color="#666666",
-                                                                font_family="SFPro",
+                                                            ft.Column(
+                                                                spacing=5,
+                                                                controls=[
+                                                                    ft.Text(
+                                                                        "Shipping costs",
+                                                                        size=14,
+                                                                        color="#666666",
+                                                                        font_family="SFPro",
+                                                                    ),
+                                                                    distance_info,
+                                                                ],
                                                             ),
-                                                            ft.Text(
-                                                                f"IDR{shipping_cost:,.0f}".replace(",", "."),
-                                                                size=14,
-                                                                weight="w500",
-                                                                color="#000000",
-                                                                font_family="SFPro",
-                                                            ),
+                                                            shipping_text,
                                                         ],
                                                     ),
                                                     ft.Divider(color="#E0E0E0", height=1),
@@ -750,7 +945,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                                 font_family="SFPro",
                                                             ),
                                                             ft.Text(
-                                                                f"IDR{barang.harga + shipping_cost:,.0f}".replace(",", "."),
+                                                                f"IDR{barang.harga + shipping_cost_data['cost']:,.0f}".replace(",", "."),
                                                                 size=18,
                                                                 weight="bold",
                                                                 color="#000000",
