@@ -2,6 +2,11 @@ import flet as ft
 import os
 import re
 from components.footer_black import Footer_black
+from components.navigation_bar import NavigationBar
+from controllers.BarangManager import BarangManager
+from controllers.PengirimanManager import PengirimanManager
+from controllers.PenjualanManager import PenjualanManager
+from controllers.FullPaymentManager import FullPaymentManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -23,6 +28,7 @@ PAYMENT_METHODS = {
 def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
+
     #state management
     form_data = {
         "name": "",
@@ -41,7 +47,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         "address": ""
     }
 
-    current_product = PLACEHOLDER_PRODUCT.copy()
+    barang = BarangManager.get_product(product_id)
     shipping_cost = 24000  # placeholder, bakal calculated dari backend berdasarkan jarak/lokasi
 
     # fungsi validasi
@@ -331,8 +337,8 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                         ft.Icons.IMAGE_OUTLINED,
                         size=50,
                         color="#CCCCCC"
-                    ) if not current_product["image_base64"] else ft.Image(
-                        src_base64=current_product["image_base64"],
+                    ) if not getattr(barang, "foto", None) else ft.Image(
+                        src_base64=barang.foto,
                         fit=ft.ImageFit.COVER,
                     ),
                     alignment=ft.alignment.center,
@@ -342,14 +348,14 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                     expand=True,
                     controls=[
                         ft.Text(
-                            current_product["name"],
+                            barang.namaBarang,
                             size=16,
                             weight="w600",
                             color="#000000",
                             font_family="SFPro",
                         ),
                         ft.Text(
-                            f"IDR{current_product['price']:,.0f}".replace(",", "."),
+                            f"IDR{barang.harga:,.0f}".replace(",", "."),
                             size=14,
                             weight="bold",
                             color="#000000",
@@ -361,28 +367,36 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         ),
     )
 
+    pembeli_id = page.client_storage.get("idPembeli")
     def handle_checkout(e):
-        # TODO: Send data to backend
-        print("=" * 50)
-        print("CHECKOUT SUBMISSION")
-        print(f"Name: {form_data['name']}")
-        print(f"Search Address: {form_data['search_address']}")
-        print(f"Address: {form_data['address']}")
-        print(f"Optional Detail: {form_data['optional_detail']}")
-        print(f"Email: {form_data['email']}")
-        print(f"Phone: {form_data['phone']}")
-        print(f"Payment Method: {form_data['payment_method']}")
-        print(f"Product: {current_product['name']}")
-        print(f"Subtotal: IDR{current_product['price']:,.0f}")
-        print(f"Shipping Cost: IDR{shipping_cost:,.0f}")
-        print(f"Total: IDR{current_product['price'] + shipping_cost:,.0f}")
-        print("=" * 50)
-        
-        page.snack_bar = ft.SnackBar(
-            content=ft.Text("Checkout successful! Order is being processed."),
-            bgcolor="#00AA00",
-        )
-        page.snack_bar.open = True
+        if not pembeli_id:
+            page.open(ft.SnackBar(ft.Text("Please log in as a buyer first."), bgcolor="#FF4444"))
+            return
+        try:
+            penjualan = PenjualanManager.buatPenjualan(data = {
+                "idBarang": barang.idBarang,
+                "idPembeli": int(pembeli_id),
+                "kuantitas": 1,
+                "metodePembayaran": form_data["payment_method"],  # or just the type part
+            })
+
+            PengirimanManager.buatPengiriman(data = {
+                "idTransaksi": penjualan.idTransaksi,
+                "alamat": form_data["address"],
+                "detailAlamat": form_data["optional_detail"],
+                "kota": form_data.get("city") or "Jakarta",
+                "metodePengiriman": "kurir",
+            })
+
+            FullPaymentManager.bayarPembelian(penjualan.idTransaksi, form_data["payment_method"])
+            page.open(ft.SnackBar(
+                content=ft.Text("Checkout successful! Order is being processed."),
+                bgcolor="#00AA00",
+            ))
+            page.go("/profile/general-info")
+        except Exception as e:
+                page.open(ft.SnackBar(ft.Text(f"Checkout failed: {e}"), bgcolor="#FF4444"))
+
         page.update()
 
     checkout_button = ft.Container(
@@ -698,7 +712,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                                 font_family="SFPro",
                                                             ),
                                                             ft.Text(
-                                                                f"IDR{current_product['price']:,.0f}".replace(",", "."),
+                                                                f"IDR{barang.harga:,.0f}".replace(",", "."),
                                                                 size=14,
                                                                 weight="w500",
                                                                 color="#000000",
@@ -736,7 +750,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                                 font_family="SFPro",
                                                             ),
                                                             ft.Text(
-                                                                f"IDR{current_product['price'] + shipping_cost:,.0f}".replace(",", "."),
+                                                                f"IDR{barang.harga + shipping_cost:,.0f}".replace(",", "."),
                                                                 size=18,
                                                                 weight="bold",
                                                                 color="#000000",
@@ -780,8 +794,11 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         expand=True,
     )
 
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/checkout", page=page)
+
     return ft.View(
         route="/checkout",
+        appbar=nav_bar,
         controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#161616",
         padding=0,

@@ -13,6 +13,13 @@ def GetAllPengguna():
         return session.exec(select(PenggunaEntity)).all()
 
 
+def GetPenggunaByEmail(email: str):
+    with Session(engine) as session:
+        return session.exec(
+            select(PenggunaEntity).where(PenggunaEntity.email == email)
+        ).first()
+
+
 def InsertPengguna(data: dict):
     with Session(engine) as session:
         pengguna = PenggunaEntity(**data)

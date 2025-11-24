@@ -2,38 +2,13 @@ import flet as ft
 import os
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
+from controllers.BarangManager import BarangManager
 
 # constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
 HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_shop_1.jpg")
-
-# dummy product data ,nanti disesuaiin lsgi sama backend
-DUMMY_PRODUCTS = [
-    {"id": 1, "name": "Loose Fit Jacket with Detail Pocket", "price": 699000, "category": "Jacket", "image": "placeholder"},
-    {"id": 2, "name": "Jacket Holder lorem ipsum bla bla", "price": 49000, "category": "Laptop", "image": "placeholder"},
-    {"id": 3, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Shoes", "image": "placeholder"},
-    {"id": 4, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Book", "image": "placeholder"},
-    {"id": 5, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Pants", "image": "placeholder"},
-    {"id": 6, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Laptop", "image": "placeholder"},
-    {"id": 7, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 8, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Shoes", "image": "placeholder"},
-    {"id": 9, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Book", "image": "placeholder"},
-    {"id": 10, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Pants", "image": "placeholder"},
-    {"id": 11, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Laptop", "image": "placeholder"},
-    {"id": 13, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 14, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 15, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 16, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 17, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 18, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 19, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 20, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-    {"id": 21, "name": "Phone Holder lorem ipsum bla bla", "price": 49000, "category": "Jacket", "image": "placeholder"},
-]
-
-CATEGORIES = ["All", "Jacket", "Shoes", "Book", "Pants", "Laptop"]
 
 
 def ShopPage(page: ft.Page) -> ft.View:
@@ -48,6 +23,14 @@ def ShopPage(page: ft.Page) -> ft.View:
     search_query = ft.Ref[str]()
     search_query.current = ""
     products_per_page = 9
+
+    all_products = BarangManager.list_products()
+
+    categories_set = set()
+    for p in all_products:
+        if p.kategori:
+            categories_set.add(p.kategori)
+    categories_list = ["All"] + sorted(categories_set)
     
     # HERO SECTION 
     hero_section = ft.Container(
@@ -162,15 +145,13 @@ def ShopPage(page: ft.Page) -> ft.View:
     
     # FILTER & PRODUCT FUNCTIONS 
     def get_filtered_products():
-        filtered = DUMMY_PRODUCTS
+        filtered = all_products
         
-        # filter by category
         if current_category.current != "All":
-            filtered = [p for p in filtered if p["category"] == current_category.current]
+            filtered = [p for p in filtered if (p.kategori or "") == current_category.current]
         
-        # filter by search query
         if search_query.current:
-            filtered = [p for p in filtered if search_query.current.lower() in p["name"].lower()]
+            filtered = [p for p in filtered if search_query.current.lower() in (p.namaBarang or "").lower()]
         
         return filtered
     
@@ -195,6 +176,9 @@ def ShopPage(page: ft.Page) -> ft.View:
                             name=ft.Icons.IMAGE_OUTLINED,
                             size=60,
                             color="#CCCCCC",
+                        ) if not getattr(product, "foto", None) else ft.Image(
+                            src_base64=product.foto,
+                            fit=ft.ImageFit.COVER,
                         ),
                         width=250,
                         height=200,
@@ -202,14 +186,13 @@ def ShopPage(page: ft.Page) -> ft.View:
                         border_radius=15,
                         alignment=ft.alignment.center,
                         ink=True,
-                        # on_click=lambda e, p=product: print(f"Navigate to /product/{p['id']}"),
-                        on_click=lambda e, p=product: page.go(f"/product/{p['id']}?from_page={current_page.current}&from_category={current_category.current}"),
+                        on_click=lambda e, p=product: page.go(f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"),
                     ),
                     ft.Container(height=12),
                     # product name
                     ft.Container(
                         content=ft.Text(
-                            product["name"],
+                            getattr(product, "namaBarang", "-"),
                             size=16,
                             weight=ft.FontWeight.W_600,
                             font_family="SFPro",
@@ -218,13 +201,12 @@ def ShopPage(page: ft.Page) -> ft.View:
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
                         ink=True,
-                        # on_click=lambda e, p=product: print(f"Navigate to /product/{p['id']}"),
-                        on_click=lambda e, p=product: page.go(f"/product/{p['id']}?from_page={current_page.current}&from_category={current_category.current}"),
+                        on_click=lambda e, p=product: page.go(f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"),
                     ),
                     ft.Container(height=4),
                     # product price
                     ft.Text(
-                        f"IDR{product['price']:,}".replace(',', '.'),
+                        f"IDR{int(product.harga or 0):,}".replace(',', '.'),
                         size=18,
                         weight=ft.FontWeight.W_700,
                         font_family="SFPro",
@@ -234,24 +216,9 @@ def ShopPage(page: ft.Page) -> ft.View:
                     # action buttons
                     ft.Row(
                         controls=[
-                            ft.OutlinedButton(
-                                content=ft.Text(
-                                    "Add to Cart",
-                                    size=12,
-                                    weight=ft.FontWeight.W_500,
-                                    color="#161616"
-                                ),
-                                width=115,
-                                style=ft.ButtonStyle(
-                                    shape=ft.RoundedRectangleBorder(radius=15),
-                                    side=ft.BorderSide(1, "#000000"),
-                                    padding=ft.padding.symmetric(horizontal=8, vertical=10),
-                                ),
-                                on_click=lambda e, p=product: print(f"Add to cart: {p['name']}"),
-                            ),
                             ft.ElevatedButton(
                                 content=ft.Text(
-                                    "Checkout",
+                                    "View details",
                                     size=12,
                                     weight=ft.FontWeight.W_600,
                                     color="#FFFFFF",
@@ -262,7 +229,7 @@ def ShopPage(page: ft.Page) -> ft.View:
                                     shape=ft.RoundedRectangleBorder(radius=15),
                                     padding=ft.padding.symmetric(horizontal=8, vertical=10),
                                 ),
-                                on_click=lambda e, p=product: print(f"Checkout: {p['name']}"),
+                                on_click=lambda e, p=product: page.go(f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"),
                             ),
                         ],
                         spacing=10,
@@ -304,29 +271,29 @@ def ShopPage(page: ft.Page) -> ft.View:
                 ),
                 ft.Container(height=10),
                 ft.Column(
-                    controls=[create_category_button(cat) for cat in CATEGORIES],
+                    controls=[create_category_button(cat) for cat in categories_list],
                     spacing=8,
                 ),
                 ft.Container(height=10),
-                ft.TextButton(
-                    content=ft.Row(
-                        controls=[
-                            ft.Text(
-                                "See More",
-                                size=14,
-                                weight=ft.FontWeight.W_500,
-                                color="#0088ff",
-                            ),
-                            ft.Icon(
-                                name=ft.Icons.CHEVRON_RIGHT,
-                                size=16,
-                                color="#0088ff",
-                            ),
-                        ],
-                        spacing=4,
-                    ),
-                    on_click=lambda e: print("Show more categories"),
-                ),
+                # ft.TextButton(
+                #     content=ft.Row(
+                #         controls=[
+                #             ft.Text(
+                #                 "See More",
+                #                 size=14,
+                #                 weight=ft.FontWeight.W_500,
+                #                 color="#0088ff",
+                #             ),
+                #             ft.Icon(
+                #                 name=ft.Icons.CHEVRON_RIGHT,
+                #                 size=16,
+                #                 color="#0088ff",
+                #             ),
+                #         ],
+                #         spacing=4,
+                #     ),
+                #     on_click=lambda e: print("Show more categories"),
+                # ),
             ],
             spacing=0,
         ),
@@ -472,7 +439,7 @@ def ShopPage(page: ft.Page) -> ft.View:
         
         # update sidebar buttons
         sidebar.content.controls[2] = ft.Column(
-            controls=[create_category_button(cat) for cat in CATEGORIES],
+            controls=[create_category_button(cat) for cat in categories_list],
             spacing=8,
         )
         page.update()
@@ -586,7 +553,7 @@ def ShopPage(page: ft.Page) -> ft.View:
     )
     
     # nav_bar = NavigationBar(on_nav=lambda route: page.go(route))
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop", page=page)
 
     # scrollable content
     scrollable_content = ft.Column(

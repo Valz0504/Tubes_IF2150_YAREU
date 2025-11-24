@@ -115,7 +115,7 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
             ink=True,
         )
     
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
 
     main_section = ft.Container(
         content=ft.ResponsiveRow(

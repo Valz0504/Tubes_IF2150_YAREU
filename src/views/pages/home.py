@@ -1,6 +1,7 @@
 import flet as ft
 import os
-from components.layout import Layout
+from components.navigation_bar import NavigationBar
+from components.footer import Footer
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -150,11 +151,27 @@ def HomePage(page: ft.Page) -> ft.View:
         ],
     )
 
-    return Layout(
-        page=page,
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/", page=page)
+    footer = Footer()
+    body = ft.Container(
+        content=ft.Column(
+            controls=[hero_section, info_cards, footer],
+            spacing=30,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            expand=True,
+        ),
+        alignment=ft.alignment.top_center,
+        padding=ft.padding.symmetric(horizontal=20, vertical=10),
+        expand=True,
+    )
+
+    return ft.View(
         route="/",
-        children=[
-            hero_section,
-            info_cards,
-        ],
+        appbar=nav_bar,
+        controls=[ft.SafeArea(content=body, expand=True)],
+        bgcolor="#161616",
+        padding=0,
+        spacing=0,
+        scroll=ft.ScrollMode.AUTO,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )

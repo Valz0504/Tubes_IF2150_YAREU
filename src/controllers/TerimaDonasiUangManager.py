@@ -2,7 +2,7 @@ from database.query.transaksi import GetTransaksiById, UpdateTransaksi
 
 # C-13
 class TerimaDonasiUangManager:
-    def copyInfoDonasiUang(self, idTransaksi: int):
+    def copyInfoDonasiUang(idTransaksi: int):
         transaksi = GetTransaksiById(idTransaksi)
         if transaksi is None:
             return None
@@ -14,5 +14,5 @@ class TerimaDonasiUangManager:
             "tanggal": transaksi.tanggal
         }
 
-    def updateStatus(self, idTransaksi: int, status: str):
+    def updateStatus(idTransaksi: int, status: str):
         return UpdateTransaksi(idTransaksi, {"status": status})

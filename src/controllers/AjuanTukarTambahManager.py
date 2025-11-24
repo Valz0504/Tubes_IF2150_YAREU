@@ -5,10 +5,10 @@ from datetime import datetime
 class AjuanTukarTambahManager:
     # idPembeli, idBarang, nilaiTambahan
 
-    def validasiAjuan(self, data: dict):
+    def validasiAjuan(data: dict):
         return True
 
-    def setujuiAjuan(self, data: dict):
+    def setujuiAjuan(data: dict):
         transaksi = {
             "idBarang": data["idBarang"],
             "idPembeli": data["idPembeli"],
@@ -23,11 +23,11 @@ class AjuanTukarTambahManager:
 
         return InsertTransaksi(transaksi)
 
-    def tolakAjuan(self, idAjuan: int):
+    def tolakAjuan(idAjuan: int):
         return {"idAjuan": idAjuan, "status": "denied"}
 
-    def simpanKeputusanAjuan(self, idAjuan: int, keputusan: str):
+    def simpanKeputusanAjuan(idAjuan: int, keputusan: str):
         return {"idAjuan": idAjuan, "keputusan": keputusan}
 
-    def hitungNilaiTukarTambah(self, idAjuan: int):
+    def hitungNilaiTukarTambah(idAjuan: int):
         return 10000

@@ -1,38 +1,42 @@
 import flet as ft
 import os
+from pathlib import Path
 
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
+from controllers.DonasiBarangManager import DonasiBarangManager
 
 # constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
-HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_donation.jpg")  
+HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_donation.jpg")
+DEFAULT_IMG = os.path.join(ASSETS_UI, "product_sample.jpg")
+BASE_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = Path(__file__).resolve().parents[3]
 
-# dummy data (sementara)
-DUMMY_RECIPIENTS = [
-    {"id": 1, "name": "Komunitas Dua Tiga Empat Lima Enam", "image": ""},
-    {"id": 2, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 3, "name": "Awr**G Thread", "image": ""},
-    {"id": 4, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 5, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 6, "name": "Awr**G Thread", "image": ""},
-    {"id": 7, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 8, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 9, "name": "Awr**G Thread", "image": ""},
-    {"id": 10, "name": "Komunitas Dua Tiga Empat Lima Enam", "image": ""},
-    {"id": 11, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 12, "name": "Awr**G Thread", "image": ""},
-    {"id": 13, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 14, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 15, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 16, "name": "Awr**G Thread", "image": ""},
-    {"id": 17, "name": "Muhammad Nur Majid lorem ipsum", "image": ""},
-    {"id": 18, "name": "Jason Edward Salim ", "image": ""},
-    {"id": 19, "name": "Awr**G Thread", "image": ""},
-]
+def resolve(path: str | None):
+    if not path:
+        return Path(DEFAULT_IMG).resolve().as_posix()
 
+    def as_path(p):
+        try:
+            return Path(p)
+        except Exception:
+            return None
+
+    candidates = []
+    p = as_path(path)
+    if p:
+        candidates.append(p)
+        if not p.is_absolute():
+            candidates.append(BASE_DIR / p)
+            candidates.append(ROOT_DIR / p)
+
+    for c in candidates:
+        if c and c.exists():
+            return c.resolve().as_posix()
+    return Path(DEFAULT_IMG).resolve().as_posix()
 
 def DonationPage(page: ft.Page) -> ft.View:
 
@@ -46,12 +50,32 @@ def DonationPage(page: ft.Page) -> ft.View:
     search_query = ft.Ref[str]()
     search_query.current = ""
 
+    # DATA
+    recipients = []
+    barang_manager = DonasiBarangManager()
+    try:
+        recipients = barang_manager.listPenerima() or []
+        for r in recipients:
+            try:
+                resolved = resolve(getattr(r, "foto", None))
+                print(
+                    f"[Donation] Recipient id={getattr(r, 'idPenerima', None)} "
+                    f"name={getattr(r, 'nama', '')} "
+                    f"foto_raw={getattr(r, 'foto', None)} "
+                    f"foto_resolved={resolved}"
+                )
+            except Exception as ex:
+                print(f"[Donation] Failed to log recipient thumb: {ex}")
+    except Exception as e:
+        print(f"Donation page error: {e}")
+
     # FILTERING FUNCTIONS
     def get_filtered():
+        data = recipients or []
         if not search_query.current:
-            return DUMMY_RECIPIENTS
+            return data
         q = search_query.current.lower()
-        return [d for d in DUMMY_RECIPIENTS if q in d["name"].lower()]
+        return [d for d in data if q in (getattr(d, "nama", "") or "").lower()]
 
     def get_page_count():
         total = len(get_filtered())
@@ -65,14 +89,21 @@ def DonationPage(page: ft.Page) -> ft.View:
 
     # HERO SECTION
     hero_section = ft.Container(
+        width=1400,
         content=ft.Stack(
             controls=[
-                ft.Image(
-                    src=HERO_DONATION_PATH,
-                    width=1400,
-                    height=360,
-                    fit=ft.ImageFit.COVER,
-                    border_radius=ft.border_radius.only(top_left=30, top_right=30),
+                ft.Container(
+                    expand=True,
+                    border_radius=ft.border_radius.all(30),
+                    clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+                    content=ft.Image(
+                        src=HERO_DONATION_PATH,
+                        expand=True,
+                        width=1400,
+                        height=500,
+                        fit=ft.ImageFit.COVER,
+                    ),
+                    alignment=ft.alignment.center,
                 ),
                 ft.Container(
                     content=ft.Column(
@@ -103,7 +134,6 @@ def DonationPage(page: ft.Page) -> ft.View:
         margin=ft.margin.only(bottom=0),
     )
 
-    # REQUEST DONATION CARD
     request_card = ft.Container(
         content=ft.Column(
             controls=[
@@ -115,38 +145,40 @@ def DonationPage(page: ft.Page) -> ft.View:
                     color="#000000",
                     text_align=ft.TextAlign.CENTER,
                 ),
+                ft.Container(height=8),
                 ft.Text(
                     "Share what you need and let donors support your cause",
                     size=14,
+                    weight=ft.FontWeight.W_400,
+                    font_family="SFPro",
                     color="#666666",
                     text_align=ft.TextAlign.CENTER,
                 ),
                 ft.Container(height=20),
-                ft.Container(
+                ft.ElevatedButton(
                     content=ft.Text(
                         "Request",
                         size=16,
                         weight=ft.FontWeight.W_600,
-                        color="white",
-                        text_align=ft.TextAlign.CENTER,
+                        color="#FFFFFF",
                     ),
                     bgcolor="#0088ff",
-                    width=150,
-                    height=44,
-                    alignment=ft.alignment.center,
-                    border_radius=30,
-                    ink=True,
-                    on_click=lambda e:page.go("/donation_request"),
+                    color="#FFFFFF",
+                    style=ft.ButtonStyle(
+                        shape=ft.RoundedRectangleBorder(radius=20),
+                        padding=ft.padding.symmetric(horizontal=40, vertical=15),
+                    ),
+                    on_click=lambda e: page.go("/donation_request"),
                 ),
             ],
-            spacing=10,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=0,
         ),
         width=1400,
-        border_radius=ft.border_radius.only(top_left=30, top_right=30, bottom_left=30, bottom_right=30),
+        border_radius=ft.border_radius.all(54),
         padding=ft.padding.all(40),
         bgcolor="#F5F5F5",
-        margin=ft.margin.only(bottom=40),
+        margin=ft.margin.only(top=40, bottom=40),
     )
 
     # SEARCH BAR
@@ -170,6 +202,13 @@ def DonationPage(page: ft.Page) -> ft.View:
 
     # GRID ITEM (recipient card)
     def recipient_card(item):
+        name = getattr(item, "nama", "-")
+        idPenerima = getattr(item, "idPenerima", 0)
+        thumb = resolve(
+            getattr(item, "foto", None)
+            or getattr(item, "image", None)
+            or getattr(item, "thumbnail", None)
+        )
         return ft.Container(
             width=300,
             content=ft.Column(
@@ -180,11 +219,17 @@ def DonationPage(page: ft.Page) -> ft.View:
                         bgcolor="#EEEEEE",
                         border_radius=20,
                         alignment=ft.alignment.center,
-                        content=ft.Icon(ft.Icons.IMAGE_OUTLINED, size=60, color="#CCCCCC"),
+                        clip_behavior=ft.ClipBehavior.HARD_EDGE,
+                        content=ft.Image(
+                            src=thumb,
+                            fit=ft.ImageFit.COVER,
+                            width=250,
+                            height=160,
+                        ),
                     ),
                     ft.Container(height=10),
                     ft.Text(
-                        item["name"],
+                        name,
                         size=14,
                         max_lines=2,
                         color = "#161616",
@@ -201,7 +246,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                         alignment=ft.alignment.center,
                         border_radius=20,
                         ink=True,
-                        on_click=lambda e:page.go("/donation_recipient_detail"),
+                        on_click=lambda e, pid=idPenerima: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
                     ),
                 ],
                 spacing=0,
@@ -280,14 +325,24 @@ def DonationPage(page: ft.Page) -> ft.View:
         items = get_current_items()
         rows = []
 
-        # 4 per row
-        for i in range(0, len(items), 4):
-            chunk = items[i:i+4]
+        if items:
+            # 4 per row
+            for i in range(0, len(items), 4):
+                chunk = items[i:i+4]
+                rows.append(
+                    ft.Row(
+                        controls=[recipient_card(x) for x in chunk],
+                        spacing=20,
+                        alignment=ft.MainAxisAlignment.START,
+                    )
+                )
+        else:
             rows.append(
-                ft.Row(
-                    controls=[recipient_card(x) for x in chunk],
-                    spacing=20,
-                    alignment=ft.MainAxisAlignment.START,
+                ft.Text(
+                    "No recipients found.",
+                    size=16,
+                    weight=ft.FontWeight.W_500,
+                    color="#666666",
                 )
             )
         recipients_grid.current.controls = rows
@@ -372,25 +427,25 @@ def DonationPage(page: ft.Page) -> ft.View:
     white_container = ft.Container(
         content=ft.Column(
             controls=[
-                request_card,
                 content_body,
             ],
             spacing=0,
         ),
         bgcolor="#FFFFFF",
         border_radius=ft.border_radius.only(top_left=30, top_right=30),
-        padding=ft.padding.only(left=40, right=40, top=40, bottom=40),
+        padding=ft.padding.only(left=40, right=40, top=0, bottom=40),
         width=1400,
     )
 
 
     footer = Footer_black()
-    nav_bar = NavigationBar(on_nav=lambda r: page.go(r))
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
 
     # SCROLL AREA
     content = ft.Column(
         controls=[
             hero_section,
+            request_card,
             white_container,
             footer,
         ],
@@ -398,12 +453,20 @@ def DonationPage(page: ft.Page) -> ft.View:
         scroll=ft.ScrollMode.AUTO,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
+
+    page_body = ft.Container(
+        content=content,
+        alignment=ft.alignment.top_center,
+        padding=ft.padding.symmetric(horizontal=20, vertical=10),
+        expand=True,
+    )
+
     page.update()
     update_display()
     return ft.View(
         route="/donation",
         appbar=nav_bar,
-        controls=[ft.SafeArea(content=content)],
+        controls=[ft.SafeArea(content=page_body, expand=True)],
         bgcolor="#FFFFFF",
         padding=0,
         scroll=ft.ScrollMode.AUTO,

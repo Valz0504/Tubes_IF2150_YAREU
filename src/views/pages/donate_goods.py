@@ -43,7 +43,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
         padding=ft.padding.only(top=20, bottom=100),
     )
     
-    def info_card(title, children, border_radius=99, inner_padding=None):
+    def info_card(title, children, border_radius=50, inner_padding=None):
         return ft.Container(
             bgcolor="#F6F6F6",
             border_radius=border_radius,
@@ -123,9 +123,6 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
     phone_field = text_field(
         hint_text="Enter phone number",
     )
-    city_field = text_field(
-        hint_text="Enter city",
-    )
     address_field = text_field(
         hint_text="Enter full address",
     )
@@ -137,7 +134,6 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
             "category": category_field.value.strip(),
             "email": email_field.value.strip(),
             "phone": phone_field.value.strip(),
-            "city": city_field.value.strip(),
             "address": address_field.value.strip(),
         }
 
@@ -155,7 +151,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
         page.snack_bar.open = True
         page.update()
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
 
     main_section = ft.Container(
         content=ft.Column(
@@ -174,6 +170,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                                     form_field("Category", category_field),
                                 ],
                             ),
+                            border_radius=ft.border_radius.all(50),
                         ),
                         ft.Container(
                             col={"xs": 12, "md": 5},
@@ -236,16 +233,15 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                             ],
                         )
                     ],
-                    border_radius=ft.border_radius.all(99),
+                    border_radius=ft.border_radius.all(50),
                     inner_padding=ft.padding.all(56),
                 ),
                 info_card(
                     "Shipping & Delivery",
                     [
-                        form_field("City", city_field),
                         form_field("Address", address_field),
                     ],
-                    border_radius=ft.border_radius.all(99),
+                    border_radius=ft.border_radius.all(50),
                     inner_padding=ft.padding.all(56),
                 ),
                 ft.Container(

@@ -13,6 +13,13 @@ def GetAllDonatur():
         return session.exec(select(DonaturEntity)).all()
 
 
+def GetDonaturByEmail(email: str):
+    with Session(engine) as session:
+        return session.exec(
+            select(DonaturEntity).where(DonaturEntity.email == email)
+        ).first()
+
+
 def InsertDonatur(data: dict):
     with Session(engine) as session:
         donatur = DonaturEntity(**data)

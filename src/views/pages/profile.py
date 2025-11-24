@@ -1,6 +1,11 @@
 import flet as ft
 import os
 from components.footer_black import Footer_black
+from components.navigation_bar import NavigationBar
+from controllers.UserManager import UserManager
+from controllers.BarangManager import BarangManager
+from controllers.PenjualanManager import PenjualanManager
+from controllers.DonasiBarangManager import DonasiBarangManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -10,17 +15,155 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
-# dummy user
-CURRENT_USER = {
-    "name": "Jordhy Branenda",
-    "email": "example123456@gmail.com",
-    "phone": "+62 0000 0000 0000",
-    "city": "Bandung City",
-    "address": "Jl. Lorem Ipsum Bla Dolor",
-}
-
 def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
+
+    try:
+        user_id = int(str(page.client_storage.get("idPengguna")))
+    except (TypeError, ValueError):
+        user_id = None
+    try:
+        pembeli_id = int(str(page.client_storage.get("idPembeli")))
+    except (TypeError, ValueError):
+        pembeli_id = None
+    try:
+        penjual_id = int(str(page.client_storage.get("idPenjual")))
+    except (TypeError, ValueError):
+        penjual_id = None
+    try:
+        donatur_id = int(str(page.client_storage.get("idDonatur")))
+    except (TypeError, ValueError):
+        donatur_id = None
+    try:
+        penerima_id = int(str(page.client_storage.get("idPenerima")))
+    except (TypeError, ValueError):
+        penerima_id = None
+
+    profile_data = UserManager.get_profile(user_id, pembeli_id)
+    pengguna = profile_data.get("pengguna")
+    pembeli = profile_data.get("pembeli")
+
+    user_info = {
+        "name": pengguna.nama if pengguna else "Guest",
+        "email": pengguna.email if pengguna else "",
+        "phone": pengguna.nomorTelepon if pengguna else "",
+        "city": pembeli.alamat if pembeli and pembeli.alamat else "",
+        "address": pembeli.alamat if pembeli and pembeli.alamat else "",
+        "password": pengguna.password if pengguna else "",
+    }
+
+    penjualan_manager = PenjualanManager
+    barang_manager = BarangManager
+    donasi_barang_manager = DonasiBarangManager
+
+    purchases = []
+    if pembeli_id:
+        try:
+            transaksi_list = penjualan_manager.getTransaksiPembeli(pembeli_id) or []
+            for t in transaksi_list:
+                if getattr(t, "jenisTransaksi", None) != "jual_beli":
+                    continue
+                barang = (
+                    barang_manager.get_product(t.idBarang)
+                    if getattr(t, "idBarang", None)
+                    else None
+                )
+                purchases.append(
+                    {
+                        "title": getattr(barang, "namaBarang", "-"),
+                        "subtitle": f"Quantity: {t.kuantitas or 1}",
+                        "price": f"IDR{int(t.jumlah or 0):,}".replace(",", ".") if t.jumlah else "",
+                        "status": getattr(t, "status", "-"),
+                        "route": f"/product/{getattr(t, 'idBarang', 0) or 0}",
+                    }
+                )
+        except Exception as e:
+            print(f"Profile purchases load error: {e}")
+
+    shop_list = []
+    if penjual_id:
+        try:
+            for b in barang_manager.get_by_seller(penjual_id) or []:
+                shop_list.append(
+                    {
+                        "title": getattr(b, "namaBarang", "-"),
+                        "subtitle": b.kategori or "",
+                        "price": f"IDR{int(b.harga or 0):,}".replace(",", ".") if getattr(b, "harga", None) else "",
+                        "status": "Active",
+                        "route": f"/product/{getattr(b, 'idBarang', 0) or 0}",
+                    }
+                )
+        except Exception as e:
+            print(f"Profile shop load error: {e}")
+
+    donations = []
+    if donatur_id:
+        try:
+            for d in donasi_barang_manager.listByDonatur(donatur_id) or []:
+                donations.append(
+                    {
+                        "title": getattr(d, "namaBarang", "-"),
+                        "subtitle": d.kategori or "",
+                        "price": "Goods Donation",
+                        "status": getattr(d, "status", "-"),
+                        "route": f"/donation_recipient_detail?idPenerima={getattr(d, 'idPenerima', 0) or ''}",
+                    }
+                )
+        except Exception as e:
+            print(f"Profile donations load error: {e}")
+
+    donation_requests = []
+    if penerima_id:
+        try:
+            penerima = DonasiBarangManager.listByPenerima(penerima_id)
+        except Exception:
+            penerima = []
+        try:
+            for d in penerima or []:
+                donation_requests.append(
+                    {
+                        "title": getattr(d, "namaBarang", getattr(d, "nama", "-")),
+                        "subtitle": getattr(d, "kategori", getattr(d, "alamat", "")) or "",
+                        "price": "",
+                        "status": getattr(d, "status", "active"),
+                        "route": f"/donation_recipient_detail?idPenerima={getattr(d, 'idPenerima', 0) or ''}",
+                    }
+                )
+            if not donation_requests:
+                # if no barang donasi rows, at least show the recipient itself
+                rec = None
+                try:
+                    for r in DonasiBarangManager().listPenerima() or []:
+                        if getattr(r, "idPenerima", None) == penerima_id:
+                            rec = r
+                            break
+                except Exception:
+                    rec = None
+                if rec:
+                    donation_requests.append(
+                        {
+                            "title": getattr(rec, "nama", "-"),
+                            "subtitle": getattr(rec, "alamat", "") or "",
+                            "price": "",
+                            "status": "pending",
+                            "route": f"/donation_recipient_detail?idPenerima={getattr(rec, 'idPenerima', 0) or ''}",
+                        }
+                    )
+        except Exception as e:
+            print(f"Profile donation requests load error: {e}")
+
+    notifications_list = []
+    for p in purchases:
+        if p.get("title"):
+            notifications_list.append(f"Purchase '{p['title']}' status: {p.get('status', '-')}")
+    for d in donations:
+        if d.get("title"):
+            notifications_list.append(f"Donation '{d['title']}' status: {d.get('status', '-')}")
+
+    def handle_logout(e):
+        for key in ["idPengguna", "idPembeli", "idPenjual", "idDonatur"]:
+            page.client_storage.set(key, "")
+        page.go("/login")
 
     #row information
     def create_info_row(label, value):
@@ -176,11 +319,11 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                     padding=ft.padding.only(left=65),
                 ),
                 ft.Container(height=10),
-                create_info_row("Name", CURRENT_USER["name"]),
-                create_info_row("Email", CURRENT_USER["email"]),
-                create_info_row("Phone Number", CURRENT_USER["phone"]),
-                create_info_row("City / District", CURRENT_USER["city"]),
-                create_info_row("Address", CURRENT_USER["address"]),
+                create_info_row("Name", user_info["name"]),
+                create_info_row("Email", user_info["email"]),
+                create_info_row("Phone Number", user_info["phone"]),
+                # create_info_row("City / District", user_info["city"]),
+                create_info_row("Address", user_info["address"]),
             ],
         )
     elif active_tab == "security":
@@ -198,7 +341,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                     padding=ft.padding.only(left=65),
                 ),
                 ft.Container(height=20),
-                create_info_row("Name", CURRENT_USER["email"]),
+                create_info_row("Name", user_info["email"]),
                 ft.Row(
                     controls=[
                         ft.Container(
@@ -213,7 +356,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                             ),
                             padding=ft.padding.only(right=57),
                         ),
-                        create_password_display("yourpassword123"),
+                        create_password_display(user_info["password"]),
                     ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -225,7 +368,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                             padding=ft.padding.symmetric(horizontal=40, vertical=18),
                             bgcolor="#000000",
                             border_radius=35,
-                            on_click=lambda e: page.go("/register"),
+                            on_click=handle_logout,
                             content=ft.Text(
                                 "Log out",
                                 size=20,
@@ -242,8 +385,10 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     elif active_tab == "orders-activity":
         
             #item car 
-            def create_item_card(title, subtitle, price, status):
+            def create_item_card(title, subtitle, price, status, route=None):
                 return ft.Container(
+                    ink=True,
+                    on_click=(lambda e, r=route: page.go(r)) if route else None,
                     content=ft.Row(
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -251,12 +396,6 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                             ft.Row(
                                 spacing=20,
                                 controls=[
-                                    ft.Container(
-                                        width=80,
-                                        height=80,
-                                        bgcolor="#F0F0F0",
-                                        border_radius=15,
-                                    ),
                                     ft.Column(
                                         spacing=5,
                                         alignment=ft.MainAxisAlignment.CENTER,
@@ -289,30 +428,12 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                                         color="#000000",
                                         font_family="SFPro",
                                     ),
-                                    ft.Row(
-                                        controls=[
-                                            ft.Text(
-                                                "Status :",
-                                                size=14,
-                                                font_family="SFPro",
-                                                color="#000000",
-                                                weight=ft.FontWeight.W_600,
-                                            ),
-                                            ft.Text(
-                                                status,
-                                                size=14,
-                                                color="#0367FD",
-                                                font_family="SFPro",
-                                                weight=ft.FontWeight.W_600,
-                                            ),
-                                        ],
-                                    ),
                                 ],
                             ),
                         ],
                     ),
                     padding=ft.padding.symmetric(horizontal=20, vertical=10),
-                    margin=ft.margin.only(left=220),
+                    margin=ft.margin.only(left=40, right=40),
                 )
 
             #section yang bisa didropdown
@@ -374,7 +495,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                             ft.Container(
                                 height=1,
                                 bgcolor="#E0E0E0",
-                                margin=ft.margin.only(top=15, bottom=15, left=240),
+                                margin=ft.margin.only(top=15, bottom=15, left=40, right=40),
                             ),
                             ft.Container(
                                 content=items,
@@ -386,67 +507,72 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                             ft.Container(
                                 height=1,
                                 bgcolor="#E0E0E0",
-                                margin=ft.margin.only(top=15, bottom=15, left=240),
+                                margin=ft.margin.only(top=15, bottom=15, left=40, right=40),
                             ),
                         ],
                     ),
                     padding=ft.padding.symmetric(horizontal=40),
                 )
 
-            #dummy notification
+            # notifications
+            notification_controls = (
+                [ft.Text(f"- {n}", size=16, color="#000000", font_family="SFPro") for n in notifications_list]
+                if notifications_list else [ft.Text("No notifications yet.", size=16, color="#666666", font_family="SFPro")]
+            )
             notification_items = ft.Container(
                 content=ft.Column(
                     spacing=12,
-                    controls=[
-                        ft.Text("• Your donation at Konaan has Doa Tiga Erand Lima Chain in being received", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• Your order has been shipped", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• HAPPY YEAR ACTION: Event auction isambor than klik tersmbut mulls that ini", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• inadu at sittin compelent", 
-                            size=16, color="#000000", font_family="SFPro"),
-                        ft.Text("• Tracking of ittin yasnilah, receipr", 
-                            size=16, color="#000000", font_family="SFPro"),
-                    ],
+                    controls=notification_controls,
                 ),
                 margin=ft.margin.only(left=280, top=35, bottom=35),
             )
 
-            #dummy purchase items
-            purchase_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR699,000", "Delivered"),
-                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR689,000", "Pending"),
-                ],
+            # purchases
+            purchase_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"], p.get("route"))
+                        for p in purchases
+                    ] or [ft.Text("No purchases yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=40, right=40, top=35, bottom=35),
             )
 
-            #dummy shop items
-            shop_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card("Lorem FH, Ipsvon with\nDindul Product", "", "IDR699,000", "Active"),
-                    create_item_card("Phenir dulcim Omega n\nKDH tese CS", "", "IDR649,000", "Sold"),
-                ],
+            # shop items
+            shop_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"], p.get("route"))
+                        for p in shop_list
+                    ] or [ft.Text("No shop items yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=40, right=40, top=35, bottom=35),
             )
 
-            #dummy donation 
-            donation_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card("Innovatkan Doa Tiga\nErand Lima chain", "", "Goods Donation", "Awaiting Review"),
-                    create_item_card("Lorem ipsum dolor\nhandicr Javathon", "", "Funds Donation", "Completed"),
-                ],
+            # donations 
+            donation_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"], p.get("route"))
+                        for p in donations
+                    ] or [ft.Text("No donations yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=40, right=40, top=35, bottom=35),
             )
 
-            #dummy donation request
-            donation_request_items = ft.Column(
-                spacing=10,
-                controls=[
-                    create_item_card("Karnatharia Dua Tiga\nErand Lima chain", "", "", "Closed"),
-                    create_item_card("Lorem ipsum dolor", "", "", "Published"),
-                ],
+            # donation request
+            donation_request_items = ft.Container(
+                content=ft.Column(
+                    spacing=10,
+                    controls=[
+                        create_item_card(p["title"], p["subtitle"], p["price"], p["status"], p.get("route"))
+                        for p in donation_requests
+                    ] or [ft.Text("No donation requests yet.", size=16, color="#666666", font_family="SFPro")],
+                ),
+                margin=ft.margin.only(left=40, right=40, top=35, bottom=35),
             )
 
             tab_content = ft.Column(
@@ -490,14 +616,14 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                                 alignment=ft.MainAxisAlignment.CENTER,
                                 controls=[
                                     ft.Text(
-                                        CURRENT_USER["name"],
+                                        user_info["name"],
                                         size=54,
                                         weight="bold",
                                         color="#000000",
                                         font_family="SFPro",
                                     ),
                                     ft.Text(
-                                        CURRENT_USER["email"],
+                                        user_info["email"],
                                         size=22,
                                         color="#000000",
                                         font_family="SFPro",
@@ -559,8 +685,11 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
         expand=True,
     )
 
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active=f"/profile/{active_tab}", page=page)
+
     return ft.View(
         route="/profile",
+        appbar=nav_bar,
         controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#161616",
         padding=0,

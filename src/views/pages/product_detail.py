@@ -3,88 +3,30 @@ import os
 import time
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
+from controllers.BarangManager import BarangManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
 
-#dummies dulu
-DUMMY_PRODUCTS_DETAIL = [
-    {
-        "id": 1,
-        "name": "Loose Fit Jacket with Detail Pocket",
-        "price": 699000,
-        "category": "Jacket",
-        "seller": "Jason Edward",
-        "images": ["placeholder1", "placeholder2", "placeholder3"],
-        "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus ac accumsan quam. Praesent tincidunt molestie tellus, vitae vestibulum nibh molestie ac. Morbi sodales posuere justo, sed consectetur risus faucibus sed. Nullam id velit vel lacus aliquet porttitor euis et nulla. Aliquam volutpat ut augue ac ultrices. In et tempor mauris, sit amet vulputate dolor. Quisque porttitor ex nec porttitor ultum corporet.",
-        "shipping_info": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus ac accumsan quam. Praesent tincidunt molestie tellus, vitae vestibulum nibh molestie ac. Morbi sodales posuere justo, sed consectetur risus faucibus sed. Nullam id velit vel lacus aliquet porttitor euis et nulla. Aliquam volutpat ut augue ac ultrices. In et tempor mauris, sit amet vulputate dolor. Quisque porttitor ex nec porttitor ultum corporet."
-    },
-    {
-        "id": 2,
-        "name": "Jacket Holder lorem ipsum bla bla",
-        "price": 49000,
-        "category": "Laptop",
-        "seller": "Sarah Mitchell",
-        "images": ["placeholder1", "placeholder2", "placeholder3"],
-        "description": "High-quality laptop holder with ergonomic design. Perfect for your workspace setup. Durable materials ensure long-lasting use.",
-        "shipping_info": "Free shipping for orders over IDR100.000. Standard delivery takes 3-5 business days. Express shipping available at checkout."
-    },
-    {
-        "id": 3,
-        "name": "Phone Holder lorem ipsum bla bla",
-        "price": 49000,
-        "category": "Shoes",
-        "seller": "Michael Chen",
-        "images": ["placeholder1", "placeholder2", "placeholder3"],
-        "description": "Comfortable and stylish shoes for everyday wear. Made with premium materials. Available in multiple sizes.",
-        "shipping_info": "Ships within 24 hours. Free returns within 30 days. International shipping available."
-    },
-    {
-        "id": 4,
-        "name": "Phone Holder lorem ipsum bla bla",
-        "price": 49000,
-        "category": "Book",
-        "seller": "Emma Johnson",
-        "images": ["placeholder1", "placeholder2", "placeholder3"],
-        "description": "A fascinating book that will keep you engaged from start to finish. Well-preserved condition, perfect for collectors and readers alike.",
-        "shipping_info": "Careful packaging to ensure book arrives in perfect condition. Delivery within 5-7 business days."
-    },
-    {
-        "id": 5,
-        "name": "Phone Holder lorem ipsum bla bla",
-        "price": 49000,
-        "category": "Pants",
-        "seller": "David Wilson",
-        "images": ["placeholder1", "placeholder2", "placeholder3"],
-        "description": "Comfortable pants with modern fit. Suitable for casual and semi-formal occasions. Easy to care for and maintain.",
-        "shipping_info": "Standard shipping included. Try at home with our 14-day return policy."
-    },
-]
-
-# Extend with more products for recommendations
-for i in range(6, 22):
-    DUMMY_PRODUCTS_DETAIL.append({
-        "id": i,
-        "name": f"Product {i} lorem ipsum bla bla",
-        "price": 49000,
-        "category": ["Jacket", "Laptop", "Shoes", "Book", "Pants"][i % 5],
-        "seller": ["Jason Edward", "Sarah Mitchell", "Michael Chen", "Emma Johnson", "David Wilson"][i % 5],
-        "images": ["placeholder1", "placeholder2", "placeholder3"],
-        "description": f"Quality product number {i}. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Great condition and ready to use.",
-        "shipping_info": "Fast and reliable shipping. Free delivery for orders above IDR100.000."
-    })
-
 
 def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_category: str = "All") -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
-    #cari produk dari id
-    product = next((p for p in DUMMY_PRODUCTS_DETAIL if p["id"] == product_id), None)
+
+    product = BarangManager.get_product(product_id)
     
     if not product:
         page.go("/shop")
         return
+
+    seller = None
+    if product.idPenjual:
+        seller = BarangManager.get_seller(product.idPenjual)
+
+    product_images = []
+    if getattr(product, "foto", None):
+        product_images.append(product.foto)
     
     # state management
     current_image_index = ft.Ref[int]()
@@ -97,6 +39,18 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     carousel_interval = 3.5
 
     def create_main_image():
+        if product_images:
+            return ft.Container(
+                content=ft.Image(
+                    src_base64=product_images[current_image_index.current % len(product_images)],
+                    fit=ft.ImageFit.CONTAIN,
+                ),
+                width=400,
+                height=480,
+                bgcolor="#E8E8E8",
+                border_radius=54,
+                alignment=ft.alignment.center,
+            )
         return ft.Container(
             content=ft.Icon(
                 name=ft.Icons.IMAGE_OUTLINED,
@@ -114,12 +68,18 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     
     def create_thumbnail(index):
         is_active = current_image_index.current == index
+        thumbnail = ft.Icon(
+            name=ft.Icons.IMAGE_OUTLINED,
+            size=30,
+            color="#999999" if is_active else "#CCCCCC",
+        )
+        if index < len(product_images):
+            thumbnail = ft.Image(
+                src_base64=product_images[index],
+                fit=ft.ImageFit.COVER,
+            )
         return ft.Container(
-            content=ft.Icon(
-                name=ft.Icons.IMAGE_OUTLINED,
-                size=30,
-                color="#999999" if is_active else "#CCCCCC",
-            ),
+            content=thumbnail,
             width=100,
             height=100,
             bgcolor="#F5F5F5" if is_active else "#E8E8E8",
@@ -134,21 +94,27 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     
     def change_image(index):
         current_image_index.current = index
+        if main_image.current:
+            main_image.current.content = create_main_image()
         update_thumbnails()
         page.update()
     
     def update_thumbnails():
         thumbnails_row.current.controls = [
-            create_thumbnail(i) for i in range(len(product["images"]))
+            create_thumbnail(i) for i in range(len(product_images) or 1)
         ]
     
-    def auto_carousel(e):
+    def auto_carousel():
+        if len(product_images) < 2:
+            return
         while True:
             time.sleep(carousel_interval)
-            if current_image_index.current < len(product["images"]) - 1:
+            if current_image_index.current < len(product_images) - 1:
                 current_image_index.current += 1
             else:
                 current_image_index.current = 0
+            if main_image.current:
+                main_image.current.content = create_main_image()
             update_thumbnails()
             page.update()
     
@@ -166,13 +132,14 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ft.Container(height=15),
             ft.Row(
                 ref=thumbnails_row,
-                controls=[create_thumbnail(i) for i in range(len(product["images"]))],
+                controls=[create_thumbnail(i) for i in range(len(product_images) or 1)],
                 spacing=10,
             ),
         ],
         spacing=0,
     )
     
+
     # PRODUCT INFO SECTION
     product_info = ft.Column(
         controls=[
@@ -180,7 +147,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ft.Container(height=30),
             ft.Container(
                 content=ft.Text(
-                    product["category"],
+                    product.kategori or "-",
                     size=14,
                     weight=ft.FontWeight.W_600,
                     color="#000000",
@@ -192,7 +159,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ),
             # product name
             ft.Text(
-                product["name"],
+                getattr(product, "namaBarang", "-"),
                 size=42,
                 weight=ft.FontWeight.W_700,
                 font_family="SFPro",
@@ -202,7 +169,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ft.Container(height=10),
             #seller info
             ft.Text(
-                f"by {product['seller']}",
+                f"by {seller.nama}" if seller else "",
                 size=14,
                 weight=ft.FontWeight.W_400,
                 font_family="SFPro",
@@ -211,7 +178,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ft.Container(height=20),
             # price
             ft.Text(
-                f"IDR{product['price']:,}".replace(',', '.'),
+                f"IDR{int(product.harga or 0):,}".replace(',', '.'),
                 size=32,
                 weight=ft.FontWeight.W_700,
                 font_family="SFPro",
@@ -221,21 +188,6 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             # action buttons
             ft.Row(
                 controls=[
-                    ft.OutlinedButton(
-                        content=ft.Text(
-                            "Add to Cart",
-                            size=14,
-                            weight=ft.FontWeight.W_500,
-                            color="#161616",
-                        ),
-                        width=170,
-                        height=40,
-                        style=ft.ButtonStyle(
-                            shape=ft.RoundedRectangleBorder(radius=54),
-                            side=ft.BorderSide(1.5, "#000000"),
-                        ),
-                        on_click=lambda e: print(f"Add to cart: {product['name']}"),
-                    ),
                     ft.OutlinedButton(
                         content=ft.Text(
                             "Trade In",
@@ -249,7 +201,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                             shape=ft.RoundedRectangleBorder(radius=54),
                             side=ft.BorderSide(1.5, "#000000"),
                         ),
-                        on_click=lambda e: print(f"Trade in: {product['name']}"),
+                        on_click=lambda e: page.go(f"/product_tradein?product_id={product.idBarang}"),
                     ),
                 ],
                 spacing=15,
@@ -268,7 +220,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 style=ft.ButtonStyle(
                     shape=ft.RoundedRectangleBorder(radius=54),
                 ),
-                on_click=lambda e: page.go("/checkout"),
+                on_click=lambda e: page.go(f"/checkout?product_id={product.idBarang}"),
             ),
         ],
         spacing=0,
@@ -329,7 +281,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     content=ft.Column(
                         controls=[
                             ft.Text(
-                                product["description"],
+                                getattr(product, "deskripsi", "-"),
                                 size=14,
                                 weight=ft.FontWeight.W_400,
                                 font_family="SFPro",
@@ -383,14 +335,45 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     content=ft.Column(
                         controls=[
                             ft.Text(
-                                product["shipping_info"],
+                                "Shipping address (seller):",
+                                size=14,
+                                weight=ft.FontWeight.W_600,
+                                font_family="SFPro",
+                                color="#161616",
+                            ),
+                            ft.Text(
+                                getattr(seller, "alamat", "") or "Not provided",
                                 size=14,
                                 weight=ft.FontWeight.W_400,
                                 font_family="SFPro",
                                 color="#666666",
                             ),
+                            ft.Container(height=8),
+                            ft.Text(
+                                "Contact:",
+                                size=14,
+                                weight=ft.FontWeight.W_600,
+                                font_family="SFPro",
+                                color="#161616",
+                            ),
+                            ft.Text(
+                                f"Phone: {getattr(seller, 'nomorTelepon', '') or '-'}",
+                                size=14,
+                                weight=ft.FontWeight.W_400,
+                                font_family="SFPro",
+                                color="#666666",
+                                selectable=True,
+                            ),
+                            ft.Text(
+                                f"Email: {getattr(seller, 'email', '') or '-'}",
+                                size=14,
+                                weight=ft.FontWeight.W_400,
+                                font_family="SFPro",
+                                color="#666666",
+                                selectable=True,
+                            ),
                         ],
-                        spacing=0,
+                        spacing=4,
                     ),
                     padding=ft.padding.only(left=20, right=20, bottom=20),
                     height=0,
@@ -405,30 +388,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     
     # RECOMMENDATIONS
     def get_recommendations():
-        same_category = [p for p in DUMMY_PRODUCTS_DETAIL 
-                        if p["category"] == product["category"] and p["id"] != product_id]
-        
-        if len(same_category) >= 4:
-            return same_category[:4]
-        
-        recommendations = same_category.copy()
-        product_words = set(product["name"].lower().split())
-        
-        similar_products = []
-        for p in DUMMY_PRODUCTS_DETAIL:
-            if p["id"] != product_id and p not in recommendations:
-                p_words = set(p["name"].lower().split())
-                if product_words & p_words:
-                    similar_products.append(p)
-        
-        recommendations.extend(similar_products[:4 - len(recommendations)])
-        
-        if len(recommendations) < 4:
-            other_products = [p for p in DUMMY_PRODUCTS_DETAIL 
-                            if p["id"] != product_id and p not in recommendations]
-            recommendations.extend(other_products[:4 - len(recommendations)])
-        
-        return recommendations[:4]
+        return BarangManager.get_recommendations(product)
     
     def create_recommendation_card(rec_product):
         return ft.Container(
@@ -440,6 +400,9 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                             name=ft.Icons.IMAGE_OUTLINED,
                             size=60,
                             color="#CCCCCC",
+                        ) if not getattr(rec_product, "foto", None) else ft.Image(
+                            src_base64=rec_product.foto,
+                            fit=ft.ImageFit.COVER,
                         ),
                         width=250,
                         height=200,
@@ -447,13 +410,13 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                         border_radius=15,
                         alignment=ft.alignment.center,
                         ink=True,
-                        on_click=lambda e, p=rec_product: page.go(f"/product/{p['id']}"),
+                        on_click=lambda e, p=rec_product: page.go(f"/product/{p.idBarang}"),
                     ),
                     ft.Container(height=12),
                     #product name
                     ft.Container(
                         content=ft.Text(
-                            rec_product["name"],
+                            getattr(rec_product, "namaBarang", "-"),
                             size=16,
                             weight=ft.FontWeight.W_600,
                             font_family="SFPro",
@@ -462,12 +425,12 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
                         ink=True,
-                        on_click=lambda e, p=rec_product: page.go(f"/product/{p['id']}"),
+                        on_click=lambda e, p=rec_product: page.go(f"/product/{p.idBarang}"),
                     ),
                     ft.Container(height=4),
                     #price
                     ft.Text(
-                        f"IDR{rec_product['price']:,}".replace(',', '.'),
+                        f"IDR{int(rec_product.harga or 0):,}".replace(',', '.'),
                         size=18,
                         weight=ft.FontWeight.W_700,
                         font_family="SFPro",
@@ -477,21 +440,6 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     #nuttons
                     ft.Row(
                         controls=[
-                            ft.OutlinedButton(
-                                content=ft.Text(
-                                    "Add to Cart",
-                                    size=12,
-                                    weight=ft.FontWeight.W_500,
-                                    color="#161616",
-                                ),
-                                width=115,
-                                style=ft.ButtonStyle(
-                                    shape=ft.RoundedRectangleBorder(radius=15),
-                                    side=ft.BorderSide(1, "#000000"),
-                                    padding=ft.padding.symmetric(horizontal=8, vertical=10),
-                                ),
-                                on_click=lambda e, p=rec_product: print(f"Add to cart: {p['name']}"),
-                            ),
                             ft.ElevatedButton(
                                 content=ft.Text(
                                     "Checkout",
@@ -505,7 +453,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                                     shape=ft.RoundedRectangleBorder(radius=15),
                                     padding=ft.padding.symmetric(horizontal=8, vertical=10),
                                 ),
-                                on_click=lambda e: page.go("/checkout"),
+                                on_click=lambda e, p=rec_product: page.go(f"/checkout?product_id={p.idBarang}"),
                             ),
                         ],
                         spacing=10,
@@ -558,7 +506,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     )
     
     footer = Footer_black()
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop", page=page)
     
     product_detail_section = ft.Container(
         content=ft.Row(

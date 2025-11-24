@@ -1,30 +1,32 @@
-import flet as ft
 import os
+import sys
+import flet as ft
+
+# fix untuk import diluar pages
+current_path = os.path.dirname(os.path.abspath(__file__))
+src = os.path.abspath(os.path.join(current_path, ".."))
+if src not in sys.path:
+    sys.path.append(src)
+
+from database.connection import create_db_and_tables
 
 from pages.home import HomePage
 from pages.donate_funds import DonateFundsPage
 from pages.donate_goods import DonateGoodsPage
-
 from pages.shop import ShopPage
 from pages.product_detail import ProductDetailPage
+from pages.product_tradein import ProductTradeInPage
 from pages.sell import SellPage
 from pages.checkout import CheckoutPage
-
-
 from pages.login import LoginPage
 from pages.register import RegisterPage
-
 from pages.profile import ProfilePage
-from components.layout import Layout
 from pages.donation import DonationPage
-#constants
-# ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
-# ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
-# APP_ICON_PATH = os.path.join(ASSETS_UI, "app_icon.png")
-
-icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
 from pages.donation_request import DonationRequestPage
 from pages.donation_recipient_detail import DonationRecipientDetailPage
+
+icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
+
 def main(page: ft.Page):
 
     # PAGE CONFIGURATION
@@ -61,6 +63,13 @@ def main(page: ft.Page):
         )
     )
 
+    # Init DB and session
+    create_db_and_tables()
+    session = ['idPengguna', 'idPembeli', 'idPenjual', 'idDonatur']
+    for i in session:
+        if page.client_storage.get(i) is None:
+            page.client_storage.set(i, "")
+
     # ROUTING
     def route_change(e):
         try:
@@ -91,32 +100,47 @@ def main(page: ft.Page):
                 except (ValueError, IndexError) as e:
                     print(f"Invalid product ID: {e}")
                     page.go("/shop")
+            elif page.route.startswith("/product_tradein"):
+                product_id = None
+                try:
+                    if "?" in page.route:
+                        params = dict(
+                            param.split("=")
+                            for param in page.route.split("?")[1].split("&")
+                            if "=" in param
+                        )
+                        product_id = int(params.get("product_id", 0))
+                    elif "/" in page.route[16:]:
+                        product_id = int(page.route.split("/")[-1])
+                except (ValueError, IndexError) as e:
+                    print(f"Invalid product ID for trade in: {e}")
+                    product_id = None
+                page.views.append(ProductTradeInPage(page, product_id))
             
             # I-02B - Sell
             elif page.route == "/sell":
                 page.views.append(SellPage(page))
             
             # I-02C - Checkout
-            elif page.route == "/checkout":
-                page.views.append(CheckoutPage(page))
-            # elif page.route.startswith("/checkout"):
-            #     product_id = None
-                    
-            #     if "/" in page.route[10:]:  # /checkout/123
-            #             try:
-            #                 product_id = int(page.route.split("/")[-1])
-            #             except:
-            #                 pass
-            #     elif "?" in page.route:  # /checkout?product_id=123
-            #             try:
-            #                 params = dict(param.split("=") for param in page.route.split("?")[1].split("&"))
-            #                 product_id = int(params.get("product_id", 0))
-            #             except:
-            #                 pass
-                    
-            #     page.views.append(CheckoutPage(page, product_id=product_id))
-            #     page.update()
+            elif page.route.startswith("/checkout"):
+                product_id = None
+                try:
+                    if "?" in page.route:
+                        params = dict(
+                            param.split("=")
+                            for param in page.route.split("?")[1].split("&")
+                            if "=" in param
+                        )
+                        if "product_id" in params:
+                            product_id = int(params.get("product_id", 0))
+                    elif "/" in page.route[10:]:  # /checkout/xxx
+                        product_id = int(page.route.split("/")[-1])
+                except (ValueError, IndexError) as e:
+                    print(f"Invalid product ID: {e}")
+                    product_id = None
 
+                page.views.append(CheckoutPage(page, product_id=product_id))
+            
             # I-03 - Donation
             elif page.route == "/donation":
                 page.views.append(DonationPage(page))
@@ -126,6 +150,30 @@ def main(page: ft.Page):
 
             elif page.route == "/donation/goods":
                 page.views.append(DonateGoodsPage(page))
+
+            elif page.route == "/donation_request":
+                page.views.append(DonationRequestPage(page))
+
+            elif page.route.startswith("/donation_recipient_detail"):
+                penerima_id = None
+                try:
+                    if "?" in page.route:
+                        params = dict(
+                            param.split("=")
+                            for param in page.route.split("?")[1].split("&")
+                            if "=" in param
+                        )
+                        penerima_id = int(params.get("idPenerima", 0))
+                    else:
+                        # support /donation_recipient_detail/<id>
+                        parts = [p for p in page.route.split("/") if p]
+                        if len(parts) >= 2 and parts[-2] == "donation_recipient_detail":
+                            penerima_id = int(parts[-1])
+                except (ValueError, IndexError) as e:
+                    print(f"Invalid penerima ID: {e}")
+                    penerima_id = None
+
+                page.views.append(DonationRecipientDetailPage(page, penerima_id))
 
             elif page.route == "/profile/general-info":
                 page.views.append(ProfilePage(page, active_tab="general-info"))
