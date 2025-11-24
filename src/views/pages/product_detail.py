@@ -34,15 +34,21 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 return int(str(value))
             except (TypeError, ValueError):
                 return None
-
-    current_seller_id = get_id(page.client_storage.get("idPenjual"))
-    is_self_product = bool(
-        product and getattr(product, "idPenjual", None) and current_seller_id and getattr(product, "idPenjual") == current_seller_id
-    )
+    is_sold_out = bool(getattr(product, "isSold", False))
 
     def handle_checkout_click(e):
-        latest_seller_id = get_id(page.client_storage.get("idPenjual"))
-        if is_self_product:
+        seller_id = get_id(page.client_storage.get("idPenjual"))
+        is_self = bool(
+            product and getattr(product, "idPenjual", None) and seller_id and getattr(product, "idPenjual") == seller_id
+        )
+        if is_sold_out:
+            page.open(ft.SnackBar(
+                content=ft.Text("This product has been sold out."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
+        if is_self:
             page.open(ft.SnackBar(
                 content=ft.Text("You cannot checkout your own product."),
                 bgcolor="#FFAA00",
@@ -236,18 +242,19 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ft.Container(height=15),
             ft.ElevatedButton(
                 content=ft.Text(
-                    "Checkout",
+                    "Sold Out" if is_sold_out else "Checkout",
                     size=14,
                     weight=ft.FontWeight.W_600,
                     color="#FFFFFF",
                 ),
                 width=355,
                 height=40,
-                bgcolor="#161616",
+                bgcolor="#555555" if is_sold_out else "#161616",
+                disabled=is_sold_out,
                 style=ft.ButtonStyle(
                     shape=ft.RoundedRectangleBorder(radius=54),
                 ),
-                on_click=handle_checkout_click,
+                on_click=None if is_sold_out else handle_checkout_click,
             ),
         ],
         spacing=0,

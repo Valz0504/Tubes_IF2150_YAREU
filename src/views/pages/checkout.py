@@ -4,6 +4,7 @@ import re
 from components.footer_black import Footer_black
 from components.navigation_bar import NavigationBar
 from controllers.BarangManager import BarangManager
+from database.query.barang import UpdateBarang
 from controllers.PengirimanManager import PengirimanManager
 from controllers.PenjualanManager import PenjualanManager
 from controllers.FullPaymentManager import FullPaymentManager
@@ -55,6 +56,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     except (TypeError, ValueError):
         current_seller_id = None
     is_self_purchase = bool(barang and getattr(barang, "idPenjual", None) and current_seller_id and getattr(barang, "idPenjual") == current_seller_id)
+    is_sold_out = bool(getattr(barang, "isSold", False))
     shipping_cost_data = {"cost": 24000, "distance": 0} 
 
     # Fungsi validasi
@@ -135,7 +137,8 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             validation_errors["email"] == "" and
             validation_errors["phone"] == "" and
             validation_errors["address"] == "" and
-            not is_self_purchase
+            not is_self_purchase and
+            not is_sold_out
         )
         
         checkout_button.disabled = not all_filled
@@ -559,6 +562,10 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     pembeli_id = page.client_storage.get("idPembeli")
     
     def handle_checkout(e):
+        if is_sold_out:
+            page.open(ft.SnackBar(ft.Text("This product is already sold out."), bgcolor="#FFAA00"))
+            return
+
         if not pembeli_id:
             page.open(ft.SnackBar(ft.Text("Please log in as a buyer first."), bgcolor="#FF4444"))
             return
@@ -590,6 +597,12 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                 penjualan.idTransaksi, 
                 form_data["payment_method"]
             )
+
+            try:
+                UpdateBarang(barang.idBarang, {"isSold": True})
+                barang.isSold = True
+            except Exception as update_err:
+                print(f"Failed to mark product as sold: {update_err}")
             
             page.open(ft.SnackBar(
                 content=ft.Text("Checkout successful! Order is being processed."),
@@ -617,7 +630,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         disabled=True,
         on_click=handle_checkout,
     )
-    if is_self_purchase:
+    if is_self_purchase or is_sold_out:
         checkout_button.disabled = True
         checkout_button.bgcolor = "#CCCCCC"
 

@@ -6,7 +6,7 @@ import base64
 from utils.helper import upload_image, is_format_allowed
 from components.footer_black import Footer_black
 from components.navigation_bar import NavigationBar
-from database.query.penjual import GetPenjualByEmail, InsertPenjual, UpdatePenjual
+from database.query.penjual import GetPenjualByEmail, InsertPenjual, UpdatePenjual, GetPenjualById
 from database.query.barang import InsertBarang
 from controllers.UserManager import UserManager
 
@@ -446,13 +446,26 @@ def SellPage(page: ft.Page) -> ft.View:
             # ensure seller exists
             seller = None
             try:
-                seller = GetPenjualByEmail(form_data["email"])
-            except Exception as ex:
-                print(f"GetPenjualByEmail error: {ex}")
+                current_penjual_id = int(str(page.client_storage.get("idPenjual")))
+            except (TypeError, ValueError):
+                current_penjual_id = None
             try:
                 current_user_id = int(str(page.client_storage.get("idPengguna")))
             except (TypeError, ValueError):
                 current_user_id = None
+
+            if current_penjual_id:
+                try:
+                    seller = GetPenjualById(current_penjual_id)
+                except Exception as ex:
+                    print(f"GetPenjualById error: {ex}")
+
+            if seller is None:
+                try:
+                    seller = GetPenjualByEmail(form_data["email"])
+                except Exception as ex:
+                    print(f"GetPenjualByEmail error: {ex}")
+
             seller_name = form_data["product_name"] or "Seller"
             if current_user_id:
                 resolved_name = UserManager.get_username(current_user_id)
@@ -484,10 +497,11 @@ def SellPage(page: ft.Page) -> ft.View:
                     seller = GetPenjualByEmail(form_data["email"])
                 except Exception as ex:
                     print(f"Failed to update seller info: {ex}")
-            try:
-                page.client_storage.set("idPenjual", getattr(seller, "idPenjual", "") or "")
-            except Exception:
-                pass
+            if getattr(seller, "idPenjual", None):
+                try:
+                    page.client_storage.set("idPenjual", seller.idPenjual)
+                except Exception:
+                    pass
 
             # encode first image to base64 for foto
             foto_base64 = None

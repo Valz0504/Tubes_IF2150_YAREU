@@ -280,24 +280,6 @@ def LoginPage(page: ft.Page) -> ft.View:
                     ),
                 ),
                 ft.Container(height=16),
-                # sign In with Google button
-                ft.OutlinedButton(
-                    content=ft.Text(
-                        "Sign In with Google",
-                        size=16,
-                        weight=ft.FontWeight.W_600,
-                        font_family="SFPro",
-                        color="#FFFFFF",
-                    ),
-                    on_click=handle_google_sign_in,
-                    width=float('inf'),
-                    height=50,
-                    style=ft.ButtonStyle(
-                        shape=ft.RoundedRectangleBorder(radius=28),
-                        side=ft.BorderSide(1, "#FFFFFF"),
-                        bgcolor="#161616",
-                    ),
-                ),
                 ft.Container(height=24),
                 # sign Up link
                 ft.Row(
