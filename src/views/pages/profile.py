@@ -52,9 +52,9 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
         "password": pengguna.password if pengguna else "",
     }
 
-    penjualan_manager = PenjualanManager()
-    barang_manager = BarangManager()
-    donasi_barang_manager = DonasiBarangManager()
+    penjualan_manager = PenjualanManager
+    barang_manager = BarangManager
+    donasi_barang_manager = DonasiBarangManager
 
     purchases = []
     if pembeli_id:
