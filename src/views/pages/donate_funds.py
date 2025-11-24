@@ -2,6 +2,7 @@ import flet as ft
 import os
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
+from database.query.penerima_donasi import GetPenerimaById
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -11,7 +12,18 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
-def DonateFundsPage(page: ft.Page) -> ft.View:
+def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
+
+    recipient_name = "Recipient"
+    recipient_address = ""
+    if idPenerima:
+        try:
+            rec = GetPenerimaById(idPenerima)
+            if rec:
+                recipient_name = getattr(rec, "nama", recipient_name)
+                recipient_address = getattr(rec, "alamat", "") or ""
+        except Exception as ex:
+            print(f"DonateFunds recipient load error: {ex}")
 
     # Header with back button and title
     header_section = ft.Container(
@@ -78,6 +90,25 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
     selected.current = "Gopay"
     chipRefs = []
 
+    def handle_donate_click(e):
+        try:
+            my_recipient_id = int(str(page.client_storage.get("idPenerima")))
+        except (TypeError, ValueError):
+            my_recipient_id = None
+        if my_recipient_id and idPenerima and my_recipient_id == idPenerima:
+            page.open(ft.SnackBar(
+                ft.Text("You cannot donate to your own request."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
+        # Placeholder for actual donation flow
+        page.open(ft.SnackBar(
+            ft.Text("Donation submitted."),
+            bgcolor="#0066FF",
+        ))
+        page.update()
+
     def refreshChip():
         for label, chipRef, tRef in chipRefs:
             is_selected = selected.current == label
@@ -127,7 +158,7 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
                     content=ft.Column(
                         controls=[
                             info_card(
-                                "01 General Information",
+                                f"01 General Information\n(Recipient: {recipient_name})",
                                 [
                                     ft.Text(
                                         "Name*",
@@ -188,17 +219,19 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
                                             height=90,
                                             bgcolor="#F0F0F0",
                                             border_radius=25,
+                                            alignment=ft.alignment.center,
+                                            content=ft.Icon(ft.Icons.VOLUNTEER_ACTIVISM, size=36, color="#8A8A8A"),
                                         ),
                                         ft.Column(
                                             controls=[
                                                 ft.Text(
-                                                    "Komunitas Dua\nTiga Empat Lima\nEnam",
+                                                    recipient_name,
                                                     size=18,
                                                     weight=ft.FontWeight.W_600,
                                                     color='#000000'
                                                 ),
                                                 ft.Text(
-                                                    "Jakarta Selatan",
+                                                    recipient_address or "City not specified",
                                                     size=14,
                                                     color="#8A8A8A",
                                                 ),
@@ -300,6 +333,7 @@ def DonateFundsPage(page: ft.Page) -> ft.View:
                                             style=ft.ButtonStyle(
                                                 shape=ft.RoundedRectangleBorder(radius=40),
                                             ),
+                                            on_click=handle_donate_click,
                                         ),
                                     ],
                                     spacing=20,

@@ -8,6 +8,7 @@ from components.footer_black import Footer_black
 from components.navigation_bar import NavigationBar
 from database.query.penjual import GetPenjualByEmail, InsertPenjual, UpdatePenjual
 from database.query.barang import InsertBarang
+from controllers.UserManager import UserManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -189,13 +190,13 @@ def SellPage(page: ft.Page) -> ft.View:
     #                     })
     #                 except Exception as ex:
     #                     print(f"Error reading file: {ex}")
-    #                     page.snack_bar = ft.SnackBar(
+    #                     page.open(ft.SnackBar(
     #                         content=ft.Text(f"Error uploading {file.name}"),
     #                         bgcolor="#FF0000",
     #                     )
     #                     page.snack_bar.open = True
     #             else:
-    #                 page.snack_bar = ft.SnackBar(
+    #                 page.open(ft.SnackBar(
     #                     content=ft.Text("Please upload PNG, JPG, JPEG, or HEIC files only."),
     #                     bgcolor="#FF0000",
     #                 )
@@ -213,11 +214,10 @@ def SellPage(page: ft.Page) -> ft.View:
                 for idx, file in enumerate(e.files[:remaining_slots]):
                     try:
                         if not is_format_allowed(file.name):
-                            page.snack_bar = ft.SnackBar(
+                            page.open(ft.SnackBar(
                                 content=ft.Text("Please upload PNG, JPG, JPEG, WEBP, HEIC, or GIF files only."),
                                 bgcolor="#FF0000",
-                            )
-                            page.snack_bar.open = True
+                            ))
                             page.update()
                             continue
 
@@ -231,11 +231,10 @@ def SellPage(page: ft.Page) -> ft.View:
                         import traceback
                         traceback.print_exc()
                         
-                        page.snack_bar = ft.SnackBar(
+                        page.open(ft.SnackBar(
                             content=ft.Text(f"Error uploading {file.name}: {str(ex)}"),
                             bgcolor="#FF0000",
-                        )
-                        page.snack_bar.open = True
+                        ))
                         page.update()
 
                 update_media_section()
@@ -254,11 +253,10 @@ def SellPage(page: ft.Page) -> ft.View:
                 allowed_extensions=["png", "jpg", "jpeg", "heic", "webp", "gif"]
             )
         else:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text("You cannot upload more than three images."),
                 bgcolor="#FFAA00",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
 
     def update_media_section():
@@ -451,11 +449,21 @@ def SellPage(page: ft.Page) -> ft.View:
                 seller = GetPenjualByEmail(form_data["email"])
             except Exception as ex:
                 print(f"GetPenjualByEmail error: {ex}")
+            try:
+                current_user_id = int(str(page.client_storage.get("idPengguna")))
+            except (TypeError, ValueError):
+                current_user_id = None
+            seller_name = form_data["product_name"] or "Seller"
+            if current_user_id:
+                resolved_name = UserManager.get_username(current_user_id)
+                if resolved_name:
+                    seller_name = resolved_name
+
             if seller is None:
                 try:
                     seller = InsertPenjual(
                         {
-                            "nama": form_data["product_name"] or "Seller",
+                            "nama": seller_name,
                             "email": form_data["email"],
                             "nomorTelepon": form_data["phone"],
                             "alamat": form_data["address"],
@@ -476,6 +484,10 @@ def SellPage(page: ft.Page) -> ft.View:
                     seller = GetPenjualByEmail(form_data["email"])
                 except Exception as ex:
                     print(f"Failed to update seller info: {ex}")
+            try:
+                page.client_storage.set("idPenjual", getattr(seller, "idPenjual", "") or "")
+            except Exception:
+                pass
 
             # encode first image to base64 for foto
             foto_base64 = None
@@ -498,20 +510,18 @@ def SellPage(page: ft.Page) -> ft.View:
             }
 
             barang = InsertBarang(payload)
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text("Product submitted successfully!"),
                 bgcolor="#00AA00",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
             if getattr(barang, "idBarang", None):
                 page.go(f"/product/{barang.idBarang}")
         except Exception as ex:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text(f"Failed to submit product: {ex}"),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
 
     submit_button = ft.Container(

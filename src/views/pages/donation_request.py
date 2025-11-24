@@ -292,11 +292,10 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             for file in e.files[:remaining_slots]:
                 try:
                     if not is_format_allowed(file.name):
-                        page.snack_bar = ft.SnackBar(
+                        page.open(ft.SnackBar(
                             content=ft.Text("Please upload PNG, JPG, JPEG, WEBP, HEIC, or GIF files only."),
                             bgcolor="#FF0000",
-                        )
-                        page.snack_bar.open = True
+                        ))
                         page.update()
                         continue
 
@@ -311,11 +310,10 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
                 except Exception as ex:
                     import traceback
                     traceback.print_exc()
-                    page.snack_bar = ft.SnackBar(
+                    page.open(ft.SnackBar(
                         content=ft.Text(f"Error uploading {file.name}: {str(ex)}"),
                         bgcolor="#FF0000",
-                    )
-                    page.snack_bar.open = True
+                    ))
                     page.update()
             update_media_section()
             check_form()
@@ -327,11 +325,10 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
                 allowed_extensions=["png", "jpg", "jpeg", "webp", "heic", "gif"],
             )
         else:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text("You can upload only 1 image."),
                 bgcolor="#FFAA00",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
 
     file_picker = ft.FilePicker(on_result=on_file_picked)
@@ -485,14 +482,14 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     )
 
     def submit_form(e=None):
-        data = {k: (v or "").strip() for k, v in form_data.items()}
+        # Normalize string fields; keep non-string (e.g., coordinates tuple) as-is
+        data = {k: ((v or "").strip() if isinstance(v, str) else v) for k, v in form_data.items()}
         required = ["title", "description", "address", "email", "phone", "needed"]
-        if not all(data.get(k, "") for k in required) or len(images) == 0:
-            page.snack_bar = ft.SnackBar(
+        if not all((data.get(k) or "").strip() for k in required) or len(images) == 0:
+            page.open(ft.SnackBar(
                 content=ft.Text("Please fill all required fields and upload at least one image."),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
             return
 
@@ -529,11 +526,10 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
                 raise ValueError("Recipient could not be created.")
 
             page.client_storage.set("idPenerima", penerima.idPenerima)
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text("Donation request submitted. Recipient profile is ready for donations."),
                 bgcolor="#00AA00",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
 
             form_data.update({k: "" for k in form_data})
@@ -551,11 +547,10 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             page.update()
             page.go("/profile/orders-activity")
         except Exception as e:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text(f"Failed to submit donation request: {e}"),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
 
     submit_button = ft.Container(

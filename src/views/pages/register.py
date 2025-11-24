@@ -115,11 +115,10 @@ def RegisterPage(page: ft.Page) -> ft.View:
                 errors.append("Password does not meet requirements")
         
         if errors:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text(" | ".join(errors)),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
             return
         
@@ -143,32 +142,24 @@ def RegisterPage(page: ft.Page) -> ft.View:
             page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
             page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)
 
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text("Registration successful. Please sign in."),
                 bgcolor="#00AA00",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
             page.go("/login")
         except ValueError as ex:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text(str(ex)),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
         except Exception as ex:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text(f"Registration failed: {ex}"),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
-        
-    
-    def handle_google_sign_up(e):
-        # TODO: connect to Google OAuth
-        pass
     
     def handle_sign_in(e):
         page.go("/login")
@@ -246,37 +237,7 @@ def RegisterPage(page: ft.Page) -> ft.View:
                     color="#BDBDBD",
                 ),
                 ft.Container(height=32),
-                #google sign up button
-                ft.OutlinedButton(
-                    content=ft.Text(
-                        "Google",
-                        size=16,
-                        weight=ft.FontWeight.W_600,
-                        font_family="SFPro",
-                        color="#FFFFFF",
-                    ),
-                    on_click=handle_google_sign_up,
-                    width=float('inf'),
-                    height=50,
-                    style=ft.ButtonStyle(
-                        shape=ft.RoundedRectangleBorder(radius=28),
-                        side=ft.BorderSide(1, "#FFFFFF"),
-                        bgcolor="#161616",
-                    ),
-                ),
-                ft.Container(height=16),
-                # "or" divider
-                ft.Container(
-                    content=ft.Text(
-                        "or",
-                        size=14,
-                        weight=ft.FontWeight.W_400,
-                        font_family="SFPro",
-                        color="#BDBDBD",
-                        text_align=ft.TextAlign.CENTER,
-                    ),
-                    alignment=ft.alignment.center,
-                ),
+               ft.Container(height=16),
                 ft.Container(height=16),
                 # name field
                 ft.Column(

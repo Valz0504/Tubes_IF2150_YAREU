@@ -72,6 +72,20 @@ def main(page: ft.Page):
 
     # ROUTING
     def route_change(e):
+        def parse_query(route: str):
+            qs = ""
+            if "?" in route:
+                qs = route.split("?")[1]
+            elif getattr(page, "query", None):
+                qs = page.query.lstrip("?")
+            if not qs:
+                return {}
+            return {
+                param.split("=")[0]: param.split("=")[1]
+                for param in qs.split("&")
+                if "=" in param
+            }
+
         try:
             page.views.clear()
 
@@ -145,11 +159,25 @@ def main(page: ft.Page):
             elif page.route == "/donation":
                 page.views.append(DonationPage(page))
 
-            elif page.route == "/donation/funds":
-                page.views.append(DonateFundsPage(page))
+            elif page.route == "/donation/funds" or page.route.startswith("/donation/funds"):
+                penerima_id = None
+                try:
+                    params = parse_query(page.route)
+                    if params:
+                        penerima_id = int(params.get("idPenerima", 0))
+                except (ValueError, IndexError):
+                    penerima_id = None
+                page.views.append(DonateFundsPage(page, penerima_id))
 
-            elif page.route == "/donation/goods":
-                page.views.append(DonateGoodsPage(page))
+            elif page.route == "/donation/goods" or page.route.startswith("/donation/goods"):
+                penerima_id = None
+                try:
+                    params = parse_query(page.route)
+                    if params:
+                        penerima_id = int(params.get("idPenerima", 0))
+                except (ValueError, IndexError):
+                    penerima_id = None
+                page.views.append(DonateGoodsPage(page, penerima_id))
 
             elif page.route == "/donation_request":
                 page.views.append(DonationRequestPage(page))
@@ -157,15 +185,10 @@ def main(page: ft.Page):
             elif page.route.startswith("/donation_recipient_detail"):
                 penerima_id = None
                 try:
-                    if "?" in page.route:
-                        params = dict(
-                            param.split("=")
-                            for param in page.route.split("?")[1].split("&")
-                            if "=" in param
-                        )
+                    params = parse_query(page.route)
+                    if params and "idPenerima" in params:
                         penerima_id = int(params.get("idPenerima", 0))
                     else:
-                        # support /donation_recipient_detail/<id>
                         parts = [p for p in page.route.split("/") if p]
                         if len(parts) >= 2 and parts[-2] == "donation_recipient_detail":
                             penerima_id = int(parts[-1])
