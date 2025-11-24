@@ -192,7 +192,7 @@ def ShopPage(page: ft.Page) -> ft.View:
                     # product name
                     ft.Container(
                         content=ft.Text(
-                            getattr(product, "namaBarang", "Unnamed"),
+                            getattr(product, "namaBarang", "-"),
                             size=16,
                             weight=ft.FontWeight.W_600,
                             font_family="SFPro",
@@ -218,7 +218,7 @@ def ShopPage(page: ft.Page) -> ft.View:
                         controls=[
                             ft.ElevatedButton(
                                 content=ft.Text(
-                                    "Checkout",
+                                    "View details",
                                     size=12,
                                     weight=ft.FontWeight.W_600,
                                     color="#FFFFFF",
@@ -229,7 +229,7 @@ def ShopPage(page: ft.Page) -> ft.View:
                                     shape=ft.RoundedRectangleBorder(radius=15),
                                     padding=ft.padding.symmetric(horizontal=8, vertical=10),
                                 ),
-                                on_click=lambda e, p=product: page.go(f"/checkout?product_id={p.idBarang}"),
+                                on_click=lambda e, p=product: page.go(f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"),
                             ),
                         ],
                         spacing=10,
