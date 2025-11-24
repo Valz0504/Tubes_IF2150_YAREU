@@ -3,19 +3,19 @@ from database.query.pengiriman import InsertPengiriman, GetPengirimanById, Updat
 # C-27
 class PengirimanManager:
     # idTransaksi, alamat, detailAlamat, kota, metodePengiriman
-    def buatPengiriman(self, data: dict):
+    def buatPengiriman(data: dict):
         data["status"] = "pending"
         return InsertPengiriman(data)
 
-    def pilihJenisPengiriman(self, jenis: str):
+    def pilihJenisPengiriman(jenis: str):
         return jenis
 
-    def validasiDataPengiriman(self, data: dict):
+    def validasiDataPengiriman(data: dict):
         return True
 
-    def simpanPengiriman(self, data: dict):
+    def simpanPengiriman(data: dict):
         data["status"] = "pending"
         return InsertPengiriman(data)
 
-    def batalPengiriman(self, idPengiriman: int):
+    def batalPengiriman(idPengiriman: int):
         return UpdatePengiriman(idPengiriman, {"status": "cancelled"})

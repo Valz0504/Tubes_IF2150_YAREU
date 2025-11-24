@@ -8,7 +8,7 @@ from datetime import datetime
 
 # C-09
 class DonasiUangManager:
-    def addDonasiUang(self, data: dict):
+    def addDonasiUang(data: dict):
         # idDonatur, idPenerima, jumlah, metodePembayaran
         if GetDonaturById(data["idDonatur"]) is None:
             raise ValueError("Donatur tidak ditemukan.")
@@ -22,7 +22,7 @@ class DonasiUangManager:
         data["kuantitas"] = None
         return InsertTransaksi(data)
     
-    def deleteDonasiUang(self, idTransaksi: int):
+    def deleteDonasiUang(idTransaksi: int):
         transaksi = GetTransaksiById(idTransaksi)
         if transaksi is None:
             return None
@@ -30,7 +30,7 @@ class DonasiUangManager:
         transaksi.status = 'deleted'
         return UpdateTransaksi(idTransaksi, {'status': 'deleted'})
     
-    def copyInfoDonasiUang(self, idTransaksi: int):
+    def copyInfoDonasiUang(idTransaksi: int):
         transaksi = GetTransaksiById(idTransaksi)
         if transaksi is None:
             return None
@@ -44,10 +44,10 @@ class DonasiUangManager:
             "tanggal": transaksi.tanggal
         }
 
-    def updateStatus(self, idTransaksi: int, status: str):
+    def updateStatus(idTransaksi: int, status: str):
         return UpdateTransaksi(idTransaksi, {"status": status})
 
-    def bayarDonasiUang(self, idTransaksi: int, metodePembayaran: str):
+    def bayarDonasiUang(idTransaksi: int, metodePembayaran: str):
         return UpdateTransaksi(idTransaksi, {"status": "dibayar", "metodePembayaran": metodePembayaran})
 
     def listDonasiUang(self):
