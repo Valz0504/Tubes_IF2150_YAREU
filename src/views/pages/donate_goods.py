@@ -2,6 +2,7 @@ import flet as ft
 import os
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
+from database.query.penerima_donasi import GetPenerimaById
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -11,8 +12,18 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
-def DonateGoodsPage(page: ft.Page) -> ft.View:
+def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
     
+    recipient_name = "Recipient"
+    recipient_address = ""
+    if idPenerima:
+        try:
+            rec = GetPenerimaById(idPenerima)
+            if rec:
+                recipient_name = getattr(rec, "nama", recipient_name)
+                recipient_address = getattr(rec, "alamat", "") or ""
+        except Exception as ex:
+            print(f"DonateGoods recipient load error: {ex}")
 
     # Header with back button and title
     header_section = ft.Container(
@@ -135,20 +146,30 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
             "email": email_field.value.strip(),
             "phone": phone_field.value.strip(),
             "address": address_field.value.strip(),
+            "idPenerima": idPenerima,
         }
 
     def submit(payload: dict):
+        try:
+            my_recipient_id = int(str(page.client_storage.get("idPenerima")))
+        except (TypeError, ValueError):
+            my_recipient_id = None
+        if my_recipient_id and idPenerima and my_recipient_id == idPenerima:
+            page.open(ft.SnackBar(
+                ft.Text("You cannot donate to your own request."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
         print(payload)
-        # Panggil controller ntar
 
     def handle_submit(e):
         data = form_data()
         submit(data)
-        page.snack_bar = ft.SnackBar(
+        page.open(ft.SnackBar(
             ft.Text("Goods submission prepared. Ready to send to controller."),
             bgcolor="#1A1A1A",
-        )
-        page.snack_bar.open = True
+        ))
         page.update()
 
     nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
@@ -160,16 +181,21 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                     columns=12,
                     spacing=30,
                     controls=[
-                        ft.Container(
-                            col={"xs": 12, "md": 7},
-                            content=info_card(
-                                "General Information",
-                                [
-                                    form_field("Product Name", product_name_field),
-                                    form_field("Description", description_field),
-                                    form_field("Category", category_field),
-                                ],
+                ft.Container(
+                    col={"xs": 12, "md": 7},
+                    content=info_card(
+                        f"General Information\n(Recipient: {recipient_name})",
+                        [
+                            form_field("Product Name", product_name_field),
+                            form_field("Description", description_field),
+                            form_field("Category", category_field),
+                            ft.Text(
+                                f"Deliver to: {recipient_address or 'Recipient address will be shared after confirmation.'}",
+                                size=13,
+                                color="#555555",
                             ),
+                        ],
+                    ),
                             border_radius=ft.border_radius.all(50),
                         ),
                         ft.Container(

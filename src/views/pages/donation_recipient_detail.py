@@ -58,6 +58,20 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
     deliverable = getattr(recipient, "nomorTelepon", "") or "Contact not provided."
     main_img_src = resolve(getattr(recipient, "foto", None))
 
+    def handle_donate(e, route: str):
+        try:
+            my_recipient_id = int(str(page.client_storage.get("idPenerima")))
+        except (TypeError, ValueError):
+            my_recipient_id = None
+        if my_recipient_id and idPenerima and my_recipient_id == idPenerima:
+            page.open(ft.SnackBar(
+                content=ft.Text("You cannot donate to your own request."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
+        page.go(route)
+
     # MAIN PHOTO (big)
     main_photo = ft.Container(
         width=380,
@@ -111,7 +125,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 border_radius=25,
                 alignment=ft.alignment.center,
                 ink=True,
-                on_click=lambda e, pid=idPenerima: page.go(f"/donation/funds?idPenerima={pid or 0}"),
+                on_click=lambda e, pid=idPenerima: handle_donate(e, f"/donation/funds?idPenerima={pid or 0}"),
                 content=ft.Text("Donate Funds", color="white", weight=ft.FontWeight.W_600),
             ),
             ft.Container(height=10),
@@ -124,7 +138,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 border_radius=25,
                 alignment=ft.alignment.center,
                 ink=True,
-                on_click=lambda e, pid=idPenerima: page.go(f"/donation/goods?idPenerima={pid or 0}"),
+                on_click=lambda e, pid=idPenerima: handle_donate(e, f"/donation/goods?idPenerima={pid or 0}"),
                 content=ft.Text("Donate Goods", color="white", weight=ft.FontWeight.W_600),
             ),
         ],

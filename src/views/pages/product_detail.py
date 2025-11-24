@@ -24,6 +24,33 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     if product.idPenjual:
         seller = BarangManager.get_seller(product.idPenjual)
 
+    def get_id(value):
+        if value in (None, "", "None"):
+            return None
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            try:
+                return int(str(value))
+            except (TypeError, ValueError):
+                return None
+
+    current_seller_id = get_id(page.client_storage.get("idPenjual"))
+    is_self_product = bool(
+        product and getattr(product, "idPenjual", None) and current_seller_id and getattr(product, "idPenjual") == current_seller_id
+    )
+
+    def handle_checkout_click(e):
+        latest_seller_id = get_id(page.client_storage.get("idPenjual"))
+        if is_self_product:
+            page.open(ft.SnackBar(
+                content=ft.Text("You cannot checkout your own product."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
+        page.go(f"/checkout?product_id={product.idBarang}")
+
     product_images = []
     if getattr(product, "foto", None):
         product_images.append(product.foto)
@@ -220,7 +247,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 style=ft.ButtonStyle(
                     shape=ft.RoundedRectangleBorder(radius=54),
                 ),
-                on_click=lambda e: page.go(f"/checkout?product_id={product.idBarang}"),
+                on_click=handle_checkout_click,
             ),
         ],
         spacing=0,

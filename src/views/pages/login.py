@@ -24,22 +24,20 @@ def LoginPage(page: ft.Page) -> ft.View:
         password = (password_field.current.value or "").strip() if password_field.current else ""
 
         if not email or not password:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text("Email and password are required."),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
             return
 
         try:
             auth_result = UserManager.authenticate(email, password)
             if auth_result is None:
-                page.snack_bar = ft.SnackBar(
+                page.open(ft.SnackBar(
                     content=ft.Text("Invalid email or password."),
                     bgcolor="#FF5252",
-                )
-                page.snack_bar.open = True
+                ))
                 page.update()
                 return
 
@@ -53,19 +51,17 @@ def LoginPage(page: ft.Page) -> ft.View:
             page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
             page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)
 
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text("Login successful."),
                 bgcolor="#00AA00",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
             page.go("/profile/general-info")
         except Exception as ex:
-            page.snack_bar = ft.SnackBar(
+            page.open(ft.SnackBar(
                 content=ft.Text(f"Login failed: {ex}"),
                 bgcolor="#FF5252",
-            )
-            page.snack_bar.open = True
+            ))
             page.update()
     
     def handle_google_sign_in(e):

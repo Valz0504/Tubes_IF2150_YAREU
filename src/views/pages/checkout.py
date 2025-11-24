@@ -50,6 +50,11 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     }
 
     barang = BarangManager.get_product(product_id)
+    try:
+        current_seller_id = int(str(page.client_storage.get("idPenjual")))
+    except (TypeError, ValueError):
+        current_seller_id = None
+    is_self_purchase = bool(barang and getattr(barang, "idPenjual", None) and current_seller_id and getattr(barang, "idPenjual") == current_seller_id)
     shipping_cost_data = {"cost": 24000, "distance": 0} 
 
     # Fungsi validasi
@@ -129,7 +134,8 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             validation_errors["name"] == "" and
             validation_errors["email"] == "" and
             validation_errors["phone"] == "" and
-            validation_errors["address"] == ""
+            validation_errors["address"] == "" and
+            not is_self_purchase
         )
         
         checkout_button.disabled = not all_filled
@@ -604,15 +610,16 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         text="Complete Checkout",
         bgcolor="#CCCCCC",
         color="#FFFFFF",
-        padding=ft.padding.symmetric(horizontal=50, vertical=15),
-        border_radius=ft.BorderRadius(
-            top_left=0, top_right=54,
-            bottom_left=54, bottom_right=54,
+        style=ft.ButtonStyle(
+            shape=ft.RoundedRectangleBorder(radius=54),
+            padding=ft.padding.symmetric(horizontal=50, vertical=15),
         ),
         disabled=True,
-        alignment=ft.alignment.center,
         on_click=handle_checkout,
     )
+    if is_self_purchase:
+        checkout_button.disabled = True
+        checkout_button.bgcolor = "#CCCCCC"
 
     # Header section
     header_section = ft.Container(
