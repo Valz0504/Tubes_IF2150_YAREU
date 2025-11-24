@@ -104,7 +104,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             create_thumbnail(i) for i in range(len(product_images) or 1)
         ]
     
-    def auto_carousel(e):
+    def auto_carousel():
         if len(product_images) < 2:
             return
         while True:

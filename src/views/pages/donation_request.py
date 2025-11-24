@@ -28,6 +28,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         border_radius=30,
         height=48,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -40,6 +42,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         min_lines=5,
         max_lines=8,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -51,6 +55,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         prefix_icon=ft.Icons.SEARCH,
         height=48,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -61,6 +67,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         border_radius=30,
         height=48,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -71,6 +79,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         border_radius=30,
         height=48,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -81,6 +91,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         border_radius=30,
         height=48,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -91,6 +103,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         border_radius=30,
         height=48,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -101,6 +115,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         border_radius=30,
         height=48,
         text_size=14,
+        text_style=ft.TextStyle(color="#161616"),
+        hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
     )
 
@@ -141,35 +157,45 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
 
     # ---------------------- MAIN CARDS -------------------------
     top_bar = ft.Container(
-        bgcolor="#161616",
-        height=80,
-        alignment=ft.alignment.center_left,
-        padding=ft.padding.symmetric(horizontal=20),
         content=ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             controls=[
-                ft.Icon(ft.Icons.ARROW_BACK, color="white", size=32),
-                ft.Container(expand=True),
-                ft.Text(
-                    "Request Donation",
-                    color="white",
-                    size=32,
-                    weight=ft.FontWeight.W_700,
+                ft.Container(
+                    content=ft.IconButton(
+                        icon=ft.Icons.ARROW_BACK_IOS,
+                        icon_size=50,
+                        icon_color="#FFFFFF",
+                        on_click=lambda e: page.go("/donation"),
+                    ),
+                    padding=ft.padding.only(left=61, top=166),
+                ),
+                ft.Container(
+                    content=ft.Text(
+                        "Request Donation",
+                        size=48,
+                        weight="bold",
+                        color="#FFFFFF",
+                        font_family="SFPro",
+                    ),
+                    padding=ft.padding.only(right=61, top=166),
                 ),
             ],
-            spacing=10,
-            vertical_alignment=ft.CrossAxisAlignment.CENTER,
         ),
-        ink=True,
-        on_click=lambda e: page.go("/donation"),
+        padding=ft.padding.only(top=20, bottom=60),
     )
     general_info_card = ft.Container(
         bgcolor="#F8F8F8",
-        border_radius=30,
-        padding=30,
+        border_radius=ft.BorderRadius(
+            top_left=54,
+            top_right=54,
+            bottom_left=54,
+            bottom_right=0,
+        ),
+        padding=ft.padding.all(40),
         expand=True,
         content=ft.Column(
             controls=[
-                ft.Text("General Information", size=24,color="#161616", weight=ft.FontWeight.W_700),
+                ft.Text("General Information", size=24, color="#161616", weight=ft.FontWeight.W_700),
                 ft.Text("Title", size=14,color="#161616", weight=ft.FontWeight.W_600),
                 title_field,
                 ft.Container(height=20),
@@ -181,8 +207,13 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     )
     media_upload_card = ft.Container(
         bgcolor="#F8F8F8",
-        border_radius=30,
-        padding=30,
+        border_radius=ft.BorderRadius(
+            top_left=54,
+            top_right=54,
+            bottom_left=0,
+            bottom_right=54,
+        ),
+        padding=ft.padding.all(40),
         expand=True,
         content=ft.Column(
             controls=[
@@ -204,8 +235,13 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
 
     detail_info_card = ft.Container(
         bgcolor="#F8F8F8",
-        border_radius=30,
-        padding=30,
+        border_radius=ft.BorderRadius(
+            top_left=54,
+            top_right=0,
+            bottom_left=54,
+            bottom_right=54,
+        ),
+        padding=ft.padding.all(40),
         expand=True,
         content=ft.Column(
             controls=[
@@ -218,7 +254,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
                 ft.Text("Additional Detail", size=14,color="#161616", weight=ft.FontWeight.W_600),
                 additional_detail_field,
                 ft.Text("Enter Contact Info", size=14,color="#161616", weight=ft.FontWeight.W_600),
-                ft.Row(
+                ft.Column(
                     controls=[email_field, phone_field],
                 ),
             ],
@@ -228,54 +264,78 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
 
     needed_items_card = ft.Container(
         bgcolor="#F8F8F8",
-        border_radius=30,
-        padding=30,
+        border_radius=ft.BorderRadius(
+            top_left=0,
+            top_right=54,
+            bottom_left=0,
+            bottom_right=54,
+        ),
+        padding=ft.padding.all(40),
         expand=True,
         content=ft.Column(
             controls=[
                 ft.Text("Needed Items or Amount", size=24,color="#161616", weight=ft.FontWeight.W_700),
                 ft.Text("What you need", size=14,color="#161616", weight=ft.FontWeight.W_600),
                 needed_field,
-                ft.Container(height=20),
-                ft.Container(
-                    width=200,
-                    height=42,
-                    bgcolor="black",
-                    border_radius=30,
-                    alignment=ft.alignment.center,
-                    content=ft.Text("Submit", color="white"),
-                    ink=True,
-                    on_click=submit_form,
-                ),
             ],
             spacing=12,
         ),
     )
 
+    submit_button = ft.Container(
+        bgcolor="#8F8F8F",
+        border_radius=ft.BorderRadius(
+            top_left=0,
+            top_right=54,
+            bottom_left=54,
+            bottom_right=54,
+        ),
+        padding=ft.padding.symmetric(horizontal=50, vertical=12),
+        alignment=ft.alignment.center,
+        content=ft.Text(
+            "Submit",
+            color="#FFFFFF",
+            size=18,
+            weight="bold",
+            font_family="SFPro",
+        ),
+        ink=True,
+        on_click=submit_form,
+    )
+
     # ---------------------- MAIN LAYOUT -------------------------
     footer = Footer_black()
-    nav_bar = NavigationBar(on_nav=lambda r: page.go(r), page=page)
-    body_grid = ft.Column(
-        controls=[
-            ft.Row([general_info_card, media_upload_card], 
-                spacing=20,
-                alignment=ft.MainAxisAlignment.START,
-                vertical_alignment=ft.CrossAxisAlignment.START,
-            ),
-            ft.Container(height=20),
-            ft.Row(
-                [detail_info_card, needed_items_card],
-                spacing=20,
-                alignment=ft.MainAxisAlignment.START,
-                vertical_alignment=ft.CrossAxisAlignment.START
-            ),
-            ft.Container(height=40),
-        ],
-        spacing=0,
+    nav_bar = NavigationBar(on_nav=lambda r: page.go(r), active="/donation", page=page)
+    left_column = ft.Column(
+        controls=[general_info_card, detail_info_card],
+        spacing=40,
+        expand=True,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    )
+
+    right_column = ft.Column(
+        controls=[media_upload_card, needed_items_card, submit_button],
+        spacing=40,
+        expand=True,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    )
+
+    main_body = ft.Container(
+        content=ft.Row(
+            controls=[left_column, right_column],
+            spacing=40,
+            alignment=ft.MainAxisAlignment.START,
+            vertical_alignment=ft.CrossAxisAlignment.START,
+        ),
+        padding=ft.padding.symmetric(horizontal=61, vertical=60),
     )
     white_container = ft.Container(
-        content=body_grid,
-        padding=ft.padding.all(32),
+        content=ft.Column(
+            controls=[
+                main_body,
+            ],
+            spacing=0,
+        ),
         margin=ft.margin.only(top=30),
         bgcolor="#FFFFFF",
         border_radius=ft.border_radius.only(top_left=99, top_right=99),
@@ -304,7 +364,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
 
 
     return ft.View(
-        route="/donation_request",
+        route="/donation/request",
         appbar=nav_bar, 
         controls=[
             ft.SafeArea(
@@ -321,6 +381,5 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         padding=0,
         scroll=ft.ScrollMode.AUTO,
     )
-
 
 

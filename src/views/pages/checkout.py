@@ -393,6 +393,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                 content=ft.Text("Checkout successful! Order is being processed."),
                 bgcolor="#00AA00",
             ))
+            page.go("/profile/general-info")
         except Exception as e:
                 page.open(ft.SnackBar(ft.Text(f"Checkout failed: {e}"), bgcolor="#FF4444"))
 

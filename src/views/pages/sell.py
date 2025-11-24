@@ -54,7 +54,6 @@ def SellPage(page: ft.Page) -> ft.View:
         "custom_category": "",
         "email": "",
         "phone": "",
-        "city": "",
         "address": "",
         "price": "",
     }
@@ -108,7 +107,6 @@ def SellPage(page: ft.Page) -> ft.View:
             is_valid_email(form_data["email"]) and
             form_data["phone"].strip() != "" and
             is_valid_phone(form_data["phone"]) and
-            form_data["city"].strip() != "" and
             form_data["address"].strip() != "" and
             form_data["price"].strip() != "" and
             len(uploaded_images) > 0 and
@@ -433,20 +431,6 @@ def SellPage(page: ft.Page) -> ft.View:
         visible=False,
     )
 
-    city_field = ft.TextField(
-        hint_text="Bandung",
-        border_color="#000000",
-        focused_border_color="#000000",
-        border_radius=35,
-        content_padding=ft.padding.symmetric(horizontal=30, vertical=10),
-        # text_style=ft.TextStyle(font_family="SFPro", size=16),
-        text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
-        on_change=lambda e: (
-            form_data.update({"city": e.control.value}),
-            check_form_completion()
-        ),
-    )
-
     address_field = ft.TextField(
         hint_text="Jl. Lorem Ipsum",
         border_color="#000000",
@@ -492,7 +476,6 @@ def SellPage(page: ft.Page) -> ft.View:
         print(f"Category: {actual_category}")
         print(f"Email: {form_data['email']}")
         print(f"Phone: {form_data['phone']}")
-        print(f"City: {form_data['city']}")
         print(f"Address: {form_data['address']}")
         print(f"Price: {form_data['price']}")
         print(f"Images: {len(uploaded_images)} files")
@@ -748,19 +731,6 @@ def SellPage(page: ft.Page) -> ft.View:
                                                         spacing=15,
                                                         controls=[
                                                             ft.Text(
-                                                                "City",
-                                                                size=16,
-                                                                weight="w500",
-                                                                color="#000000",
-                                                                font_family="SFPro",
-                                                            ),
-                                                            city_field,
-                                                        ],
-                                                    ),
-                                                    ft.Column(
-                                                        spacing=15,
-                                                        controls=[
-                                                            ft.Text(
                                                                 "Address",
                                                                 size=16,
                                                                 weight="w500",
@@ -886,7 +856,7 @@ def SellPage(page: ft.Page) -> ft.View:
         expand=True,
     )
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/sell", page=page)
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop", page=page)
 
     return ft.View(
         route="/sell",

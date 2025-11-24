@@ -123,9 +123,6 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
     phone_field = text_field(
         hint_text="Enter phone number",
     )
-    city_field = text_field(
-        hint_text="Enter city",
-    )
     address_field = text_field(
         hint_text="Enter full address",
     )
@@ -137,7 +134,6 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
             "category": category_field.value.strip(),
             "email": email_field.value.strip(),
             "phone": phone_field.value.strip(),
-            "city": city_field.value.strip(),
             "address": address_field.value.strip(),
         }
 
@@ -242,7 +238,6 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                 info_card(
                     "Shipping & Delivery",
                     [
-                        form_field("City", city_field),
                         form_field("Address", address_field),
                     ],
                     border_radius=ft.border_radius.all(99),
