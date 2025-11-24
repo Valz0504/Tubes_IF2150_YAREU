@@ -1,28 +1,62 @@
 import flet as ft
 import os
+from pathlib import Path
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
+from controllers.DonasiBarangManager import DonasiBarangManager
+from database.query.penerima_donasi import GetPenerimaById, GetAllPenerima
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
+ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
+DEFAULT_IMG = os.path.join(ASSETS_UI, "product_sample.jpg")
+BASE_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = Path(__file__).resolve().parents[3]
+
+
+def resolve(path: str | None):
+    if not path:
+        return Path(DEFAULT_IMG).resolve().as_posix()
+    def as_path(p):
+        try:
+            return Path(p)
+        except Exception:
+            return None
+    candidates = []
+    p = as_path(path)
+    if p:
+        candidates.append(p)
+        if not p.is_absolute():
+            candidates.append(BASE_DIR / p)
+            candidates.append(ROOT_DIR / p)
+    for c in candidates:
+        if c and c.exists():
+            return c.resolve().as_posix()
+    return Path(DEFAULT_IMG).resolve().as_posix()
 
 
 def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
 
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-    # Dummy data
-    recipient_name = "Komunitas Dua Tiga Empat Lima Enam"
-    dummy_desc = (
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus ac accumsan quam. "
-        "Praesent tincidunt molestie tellus, vitae vestibulum nibh molestie a. "
-        "Morbi sodales posuere lacus, sed consectetur lorem sagittis ac."
-    )
+    manager = DonasiBarangManager()
+    recipient = None
+    if idPenerima:
+        try:
+            recipient = GetPenerimaById(idPenerima)
+        except Exception as e:
+            print(f"Recipient detail load error: {e}")
+    if recipient is None:
+        try:
+            all_rec = GetAllPenerima() or []
+            recipient = all_rec[0] if all_rec else None
+        except Exception as e:
+            print(f"Recipient fallback load error: {e}")
 
-    dummy_deliv = (
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus ac accumsan quam. "
-        "Praesent pellentesque leo tellus, vitae vestibulum nibh molestie sit amet."
-    )
+    recipient_name = getattr(recipient, "nama", "Recipient")
+    desc = getattr(recipient, "alamat", "") or "No address provided."
+    deliverable = getattr(recipient, "nomorTelepon", "") or "Contact not provided."
+    main_img_src = resolve(getattr(recipient, "foto", None))
 
     # MAIN PHOTO (big)
     main_photo = ft.Container(
@@ -31,10 +65,16 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         bgcolor="#EDEDED",
         border_radius=25,
         alignment=ft.alignment.center,
-        content=ft.Icon(ft.Icons.IMAGE, size=60, color="#CFCFCF"),
+        clip_behavior=ft.ClipBehavior.HARD_EDGE,
+        content=ft.Image(
+            src=main_img_src,
+            fit=ft.ImageFit.COVER,
+            width=380,
+            height=300,
+        ),
     )
 
-    # 3 SUB PHOTOS
+    # SUB PHOTOS (reuse main or placeholders)
     sub_photos = ft.Row(
         controls=[
             ft.Container(
@@ -43,7 +83,8 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 bgcolor="#EDEDED",
                 border_radius=20,
                 alignment=ft.alignment.center,
-                content=ft.Icon(ft.Icons.IMAGE, size=40, color="#CFCFCF"),
+                clip_behavior=ft.ClipBehavior.HARD_EDGE,
+                content=ft.Image(src=main_img_src, fit=ft.ImageFit.COVER),
             )
             for _ in range(3)
         ],
@@ -70,7 +111,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 border_radius=25,
                 alignment=ft.alignment.center,
                 ink=True,
-                on_click=lambda e: page.go("/donation/funds"),
+                on_click=lambda e, pid=idPenerima: page.go(f"/donation/funds?idPenerima={pid or 0}"),
                 content=ft.Text("Donate Funds", color="white", weight=ft.FontWeight.W_600),
             ),
             ft.Container(height=10),
@@ -83,7 +124,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 border_radius=25,
                 alignment=ft.alignment.center,
                 ink=True,
-                on_click=lambda e: page.go("/donation/goods"),
+                on_click=lambda e, pid=idPenerima: page.go(f"/donation/goods?idPenerima={pid or 0}"),
                 content=ft.Text("Donate Goods", color="white", weight=ft.FontWeight.W_600),
             ),
         ],
@@ -99,7 +140,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                     icon=ft.Icons.ARROW_BACK,
                     icon_color="#161616",
                     icon_size=26,
-                    on_click=lambda e: page.go("/donation"),
+                on_click=lambda e: page.go("/donation"),
                 )
             ]
         ),
@@ -150,11 +191,14 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
             ),
         )
 
-    section_description = create_expandable("Description", dummy_desc)
-    section_deliverables = create_expandable("Deliverables", dummy_deliv)
+    section_description = create_expandable("Description", desc)
+    section_deliverables = create_expandable("Deliverables", deliverable)
 
     # RECOMMENDED ITEMS (You might also want to see)
-    def recipient_card(name="Recipient Lorem Ipsum"):
+    def recipient_card(item):
+        rid = getattr(item, "idPenerima", 0)
+        name = getattr(item, "nama", "Recipient")
+        thumb = resolve(getattr(item, "foto", None))
         return ft.Column(
             spacing=8,
             width=220,
@@ -166,9 +210,10 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                     bgcolor="#EBEBEB",
                     border_radius=15,
                     alignment=ft.alignment.center,
-                    content=ft.Icon(ft.Icons.IMAGE, size=50, color="#CFCFCF"),
+                    clip_behavior=ft.ClipBehavior.HARD_EDGE,
+                    content=ft.Image(src=thumb, fit=ft.ImageFit.COVER),
                     ink=True,
-                    on_click=lambda e: print(f"Open Recipient Detail: {name}")
+                    on_click=lambda e, pid=rid: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
                 ),
 
                 # recipient name
@@ -193,7 +238,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                             alignment=ft.alignment.center,
                             ink=True,
                             content=ft.Text("Donate", size=11, color="white"),
-                            on_click=lambda e: print(f"Donate to {name}"),
+                            on_click=lambda e, pid=rid: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
                         ),
                         ft.Container(
                             width=90,
@@ -203,7 +248,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                             alignment=ft.alignment.center,
                             ink=True,
                             content=ft.Text("View", size=11,color = "#161616"),
-                            on_click=lambda e: print(f"View {name}"),
+                            on_click=lambda e, pid=rid: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
                         ),
                     ],
                 )
@@ -211,13 +256,16 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         )
 
     # Dummy Recommendation 
+    recommended = []
+    try:
+        for r in manager.listPenerima() or []:
+            if getattr(r, "idPenerima", None) == getattr(recipient, "idPenerima", None):
+                continue
+            recommended.append(r)
+    except Exception as e:
+        print(f"Recipient recommendation load error: {e}")
     recommended_grid = ft.Row(
-        controls=[
-            recipient_card("Rumah Singgah Bahagia"),
-            recipient_card("Yayasan Generasi Mandiri"),
-            recipient_card("Komunitas Aksi Cepat"),
-            recipient_card("Panti Asuhan Damai"),
-        ],
+        controls=[recipient_card(r) for r in recommended[:4]],
         spacing=20,
         alignment=ft.MainAxisAlignment.START,
     )
