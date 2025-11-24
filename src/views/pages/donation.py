@@ -1,5 +1,6 @@
 import flet as ft
 import os
+from pathlib import Path
 
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
@@ -9,7 +10,33 @@ from controllers.DonasiBarangManager import DonasiBarangManager
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
-HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_donation.jpg")  
+HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_donation.jpg")
+DEFAULT_IMG = os.path.join(ASSETS_UI, "product_sample.jpg")
+BASE_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = Path(__file__).resolve().parents[3]
+
+def resolve(path: str | None):
+    if not path:
+        return Path(DEFAULT_IMG).resolve().as_posix()
+
+    def as_path(p):
+        try:
+            return Path(p)
+        except Exception:
+            return None
+
+    candidates = []
+    p = as_path(path)
+    if p:
+        candidates.append(p)
+        if not p.is_absolute():
+            candidates.append(BASE_DIR / p)
+            candidates.append(ROOT_DIR / p)
+
+    for c in candidates:
+        if c and c.exists():
+            return c.resolve().as_posix()
+    return Path(DEFAULT_IMG).resolve().as_posix()
 
 def DonationPage(page: ft.Page) -> ft.View:
 
@@ -28,6 +55,17 @@ def DonationPage(page: ft.Page) -> ft.View:
     barang_manager = DonasiBarangManager()
     try:
         recipients = barang_manager.listPenerima() or []
+        for r in recipients:
+            try:
+                resolved = resolve(getattr(r, "foto", None))
+                print(
+                    f"[Donation] Recipient id={getattr(r, 'idPenerima', None)} "
+                    f"name={getattr(r, 'nama', '')} "
+                    f"foto_raw={getattr(r, 'foto', None)} "
+                    f"foto_resolved={resolved}"
+                )
+            except Exception as ex:
+                print(f"[Donation] Failed to log recipient thumb: {ex}")
     except Exception as e:
         print(f"Donation page error: {e}")
 
@@ -166,6 +204,11 @@ def DonationPage(page: ft.Page) -> ft.View:
     def recipient_card(item):
         name = getattr(item, "nama", "-")
         idPenerima = getattr(item, "idPenerima", 0)
+        thumb = resolve(
+            getattr(item, "foto", None)
+            or getattr(item, "image", None)
+            or getattr(item, "thumbnail", None)
+        )
         return ft.Container(
             width=300,
             content=ft.Column(
@@ -176,7 +219,13 @@ def DonationPage(page: ft.Page) -> ft.View:
                         bgcolor="#EEEEEE",
                         border_radius=20,
                         alignment=ft.alignment.center,
-                        content=ft.Icon(ft.Icons.IMAGE_OUTLINED, size=60, color="#CCCCCC"),
+                        clip_behavior=ft.ClipBehavior.HARD_EDGE,
+                        content=ft.Image(
+                            src=thumb,
+                            fit=ft.ImageFit.COVER,
+                            width=250,
+                            height=160,
+                        ),
                     ),
                     ft.Container(height=10),
                     ft.Text(
@@ -197,7 +246,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                         alignment=ft.alignment.center,
                         border_radius=20,
                         ink=True,
-                        on_click=lambda e, pid=idPenerima: page.go(f"/donation_recipient_detail/{pid}"),
+                        on_click=lambda e, pid=idPenerima: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
                     ),
                 ],
                 spacing=0,
