@@ -20,10 +20,10 @@ def upload_image(
         raise FileNotFoundError(f"File not found: {source}")
 
     if (is_format_allowed(src.name) == False):
-        raise ValueError("Image extension not allowed")
+        raise ValueError("Image format not allowed")
 
     directory.mkdir(parents=True, exist_ok=True)
-    name = f"{filename}-{datetime.now().strftime("%Y-%m-%d")}{src.suffix.lower()}"
+    name = f"{filename}-{datetime.now().strftime('%Y-%m-%d')}{src.suffix.lower()}"
     dest = directory / name
     shutil.copyfile(src, dest)
     return str(Path("uploads") / name)

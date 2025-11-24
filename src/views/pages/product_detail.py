@@ -139,6 +139,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         spacing=0,
     )
     
+
     # PRODUCT INFO SECTION
     product_info = ft.Column(
         controls=[
@@ -187,24 +188,24 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             # action buttons
             ft.Row(
                 controls=[
-                        ft.OutlinedButton(
-                            content=ft.Text(
-                                "Trade In",
-                                size=14,
+                    ft.OutlinedButton(
+                        content=ft.Text(
+                            "Trade In",
+                            size=14,
                             weight=ft.FontWeight.W_500,
                             color="#161616",
                         ),
                         width=170,
-                            height=40,
-                            style=ft.ButtonStyle(
-                                shape=ft.RoundedRectangleBorder(radius=54),
-                                side=ft.BorderSide(1.5, "#000000"),
-                            ),
-                            on_click=lambda e: print(f"Trade in: {getattr(product, 'namaBarang', '-')}"),
+                        height=40,
+                        style=ft.ButtonStyle(
+                            shape=ft.RoundedRectangleBorder(radius=54),
+                            side=ft.BorderSide(1.5, "#000000"),
                         ),
-                    ],
-                    spacing=15,
-                ),
+                        on_click=lambda e: page.go(f"/product_tradein?product_id={product.idBarang}"),
+                    ),
+                ],
+                spacing=15,
+            ),
             ft.Container(height=15),
             ft.ElevatedButton(
                 content=ft.Text(
@@ -334,14 +335,45 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     content=ft.Column(
                         controls=[
                             ft.Text(
-                                "Informasi pengiriman akan tersedia di halaman Checkout.",
+                                "Shipping address (seller):",
+                                size=14,
+                                weight=ft.FontWeight.W_600,
+                                font_family="SFPro",
+                                color="#161616",
+                            ),
+                            ft.Text(
+                                getattr(seller, "alamat", "") or "Not provided",
                                 size=14,
                                 weight=ft.FontWeight.W_400,
                                 font_family="SFPro",
                                 color="#666666",
                             ),
+                            ft.Container(height=8),
+                            ft.Text(
+                                "Contact:",
+                                size=14,
+                                weight=ft.FontWeight.W_600,
+                                font_family="SFPro",
+                                color="#161616",
+                            ),
+                            ft.Text(
+                                f"Phone: {getattr(seller, 'nomorTelepon', '') or '-'}",
+                                size=14,
+                                weight=ft.FontWeight.W_400,
+                                font_family="SFPro",
+                                color="#666666",
+                                selectable=True,
+                            ),
+                            ft.Text(
+                                f"Email: {getattr(seller, 'email', '') or '-'}",
+                                size=14,
+                                weight=ft.FontWeight.W_400,
+                                font_family="SFPro",
+                                color="#666666",
+                                selectable=True,
+                            ),
                         ],
-                        spacing=0,
+                        spacing=4,
                     ),
                     padding=ft.padding.only(left=20, right=20, bottom=20),
                     height=0,
