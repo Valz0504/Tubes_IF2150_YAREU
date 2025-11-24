@@ -189,21 +189,6 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 controls=[
                         ft.OutlinedButton(
                             content=ft.Text(
-                                "Add to Cart",
-                                size=14,
-                                weight=ft.FontWeight.W_500,
-                                color="#161616",
-                            ),
-                            width=170,
-                            height=40,
-                            style=ft.ButtonStyle(
-                                shape=ft.RoundedRectangleBorder(radius=54),
-                                side=ft.BorderSide(1.5, "#000000"),
-                            ),
-                            on_click=lambda e: print(f"Add to cart: {getattr(product, 'namaBarang', '-')}"),
-                        ),
-                        ft.OutlinedButton(
-                            content=ft.Text(
                                 "Trade In",
                                 size=14,
                             weight=ft.FontWeight.W_500,
@@ -423,21 +408,6 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     #nuttons
                     ft.Row(
                         controls=[
-                            ft.OutlinedButton(
-                                content=ft.Text(
-                                    "Add to Cart",
-                                    size=12,
-                                    weight=ft.FontWeight.W_500,
-                                    color="#161616",
-                                ),
-                                width=115,
-                                style=ft.ButtonStyle(
-                                    shape=ft.RoundedRectangleBorder(radius=15),
-                                    side=ft.BorderSide(1, "#000000"),
-                                    padding=ft.padding.symmetric(horizontal=8, vertical=10),
-                                ),
-                                on_click=lambda e, p=rec_product: print(f"Add to cart: {getattr(p, 'namaBarang', '-')}"),
-                            ),
                             ft.ElevatedButton(
                                 content=ft.Text(
                                     "Checkout",

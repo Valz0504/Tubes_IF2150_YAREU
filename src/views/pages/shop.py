@@ -216,21 +216,6 @@ def ShopPage(page: ft.Page) -> ft.View:
                     # action buttons
                     ft.Row(
                         controls=[
-                            ft.OutlinedButton(
-                                content=ft.Text(
-                                    "Add to Cart",
-                                    size=12,
-                                    weight=ft.FontWeight.W_500,
-                                    color="#161616"
-                                ),
-                                width=115,
-                                style=ft.ButtonStyle(
-                                    shape=ft.RoundedRectangleBorder(radius=15),
-                                    side=ft.BorderSide(1, "#000000"),
-                                    padding=ft.padding.symmetric(horizontal=8, vertical=10),
-                                ),
-                                on_click=lambda e, p=product: page.go(f"/checkout?product_id={p.idBarang}"),
-                            ),
                             ft.ElevatedButton(
                                 content=ft.Text(
                                     "Checkout",
@@ -290,25 +275,25 @@ def ShopPage(page: ft.Page) -> ft.View:
                     spacing=8,
                 ),
                 ft.Container(height=10),
-                ft.TextButton(
-                    content=ft.Row(
-                        controls=[
-                            ft.Text(
-                                "See More",
-                                size=14,
-                                weight=ft.FontWeight.W_500,
-                                color="#0088ff",
-                            ),
-                            ft.Icon(
-                                name=ft.Icons.CHEVRON_RIGHT,
-                                size=16,
-                                color="#0088ff",
-                            ),
-                        ],
-                        spacing=4,
-                    ),
-                    on_click=lambda e: print("Show more categories"),
-                ),
+                # ft.TextButton(
+                #     content=ft.Row(
+                #         controls=[
+                #             ft.Text(
+                #                 "See More",
+                #                 size=14,
+                #                 weight=ft.FontWeight.W_500,
+                #                 color="#0088ff",
+                #             ),
+                #             ft.Icon(
+                #                 name=ft.Icons.CHEVRON_RIGHT,
+                #                 size=16,
+                #                 color="#0088ff",
+                #             ),
+                #         ],
+                #         spacing=4,
+                #     ),
+                #     on_click=lambda e: print("Show more categories"),
+                # ),
             ],
             spacing=0,
         ),
