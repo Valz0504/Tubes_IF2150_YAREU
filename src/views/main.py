@@ -15,6 +15,7 @@ from pages.donate_funds import DonateFundsPage
 from pages.donate_goods import DonateGoodsPage
 from pages.shop import ShopPage
 from pages.product_detail import ProductDetailPage
+from pages.product_tradein import ProductTradeInPage
 from pages.sell import SellPage
 from pages.checkout import CheckoutPage
 from pages.login import LoginPage
@@ -99,6 +100,22 @@ def main(page: ft.Page):
                 except (ValueError, IndexError) as e:
                     print(f"Invalid product ID: {e}")
                     page.go("/shop")
+            elif page.route.startswith("/product_tradein"):
+                product_id = None
+                try:
+                    if "?" in page.route:
+                        params = dict(
+                            param.split("=")
+                            for param in page.route.split("?")[1].split("&")
+                            if "=" in param
+                        )
+                        product_id = int(params.get("product_id", 0))
+                    elif "/" in page.route[16:]:
+                        product_id = int(page.route.split("/")[-1])
+                except (ValueError, IndexError) as e:
+                    print(f"Invalid product ID for trade in: {e}")
+                    product_id = None
+                page.views.append(ProductTradeInPage(page, product_id))
             
             # I-02B - Sell
             elif page.route == "/sell":
@@ -147,6 +164,11 @@ def main(page: ft.Page):
                             if "=" in param
                         )
                         penerima_id = int(params.get("idPenerima", 0))
+                    else:
+                        # support /donation_recipient_detail/<id>
+                        parts = [p for p in page.route.split("/") if p]
+                        if len(parts) >= 2 and parts[-2] == "donation_recipient_detail":
+                            penerima_id = int(parts[-1])
                 except (ValueError, IndexError) as e:
                     print(f"Invalid penerima ID: {e}")
                     penerima_id = None

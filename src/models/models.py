@@ -26,6 +26,7 @@ class PenerimaDonasiEntity(SQLModel, table=True):
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
     alamat: Optional[str] = None
+    foto: Optional[str] = None
 
 
 # C-06

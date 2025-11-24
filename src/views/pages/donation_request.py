@@ -1,8 +1,12 @@
 import flet as ft
 import os
+from pathlib import Path
+
+from database.query.penerima_donasi import InsertPenerima
+from utils.helper import upload_image, is_format_allowed
+from utils.maps_service import MapsService
 from components.navigation_bar import NavigationBar
 from components.footer_black import Footer_black
-from utils.maps_service import MapsService
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
@@ -10,10 +14,9 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 
 # ========================= PAGE =========================
 def DonationRequestPage(page: ft.Page) -> ft.View:
-
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-    # State management
+    # ---------------------- Form State ----------------------
     form_data = {
         "title": "",
         "description": "",
@@ -22,102 +25,63 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         "additional_detail": "",
         "email": "",
         "phone": "",
-        "needed_items": "",
+        "needed": "",
         "coordinates": None,
         "city": "",
     }
 
+    def check_form():
+        required = ["title", "description", "address", "email", "phone", "needed"]
+        all_filled = all((form_data.get(k) or "").strip() for k in required) and len(images) > 0
+        submit_button.disabled = not all_filled
+        submit_button.bgcolor = "#0066FF" if all_filled else "#8F8F8F"
+        page.update()
+
+    # -------------------- Map search --------------------
     def on_search_address_change(e):
-        search_query = e.control.value.strip()
+        search_query = (e.control.value or "").strip()
         form_data["search_address"] = search_query
-        
         if not search_query:
             return
-        
-        #loading state
+
         dummy_map.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
                 ft.ProgressRing(width=40, height=40, color="#0066FF"),
-                ft.Text(
-                    "Searching location...",
-                    size=12,
-                    color="#666666",
-                    font_family="SFPro",
-                ),
+                ft.Text("Searching location...", size=12, color="#666666", font_family="SFPro"),
             ],
         )
         page.update()
-        
-        # Geocode address
+
         result = MapsService.geocode_address(search_query)
-        
         if result:
             lat, lon = result["lat"], result["lon"]
             form_data["coordinates"] = (lat, lon)
             form_data["city"] = result.get("city", "")
-            
+
             address_field.value = result["display_name"]
             form_data["address"] = result["display_name"]
-            
+
             map_url = None
-            
-            # OSM tiles
             try:
                 map_url = MapsService.get_static_map_url(lat, lon, zoom=15, width=500, height=250)
-                print(f"[INFO] Using primary map URL: {map_url}")
-            except Exception as e:
-                print(f"[ERROR] Primary map failed: {e}")
-            
-            # alternative service
+            except Exception as ex:
+                print(f"[ERROR] Primary map failed: {ex}")
+
             if not map_url:
                 try:
                     map_url = MapsService.get_static_map_url_alternative(lat, lon, zoom=15, width=500, height=250)
-                    print(f"[INFO] Using alternative map URL: {map_url}")
-                except Exception as e:
-                    print(f"[ERROR] Alternative map failed: {e}")
-            
+                except Exception as ex:
+                    print(f"[ERROR] Alternative map failed: {ex}")
+
             if map_url:
-                dummy_map.content = ft.Column(
-                    alignment=ft.MainAxisAlignment.CENTER,
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    spacing=10,
-                    controls=[
-                        ft.Image(
-                            src=map_url,
-                            width=500,
-                            height=250,
-                            fit=ft.ImageFit.COVER,
-                            border_radius=20,
-                            error_content=ft.Column(
-                                alignment=ft.MainAxisAlignment.CENTER,
-                                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                                controls=[
-                                    ft.Icon(ft.Icons.MAP, size=40, color="#0066FF"),
-                                    ft.Text(
-                                        f"Location found:",
-                                        size=14,
-                                        weight="bold",
-                                        color="#161616",
-                                        font_family="SFPro",
-                                    ),
-                                    ft.Text(
-                                        f"Lat: {lat:.6f}, Lon: {lon:.6f}",
-                                        size=12,
-                                        color="#666666",
-                                        font_family="SFPro",
-                                    ),
-                                    ft.Text(
-                                        f"Zoom: 15",
-                                        size=10,
-                                        color="#999999",
-                                        font_family="SFPro",
-                                    ),
-                                ],
-                            ),
-                        ),
-                    ],
+                dummy_map.content = ft.Image(
+                    src=map_url,
+                    width=500,
+                    height=250,
+                    fit=ft.ImageFit.COVER,
+                    border_radius=20,
                 )
             else:
                 dummy_map.content = ft.Column(
@@ -125,59 +89,21 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Icon(ft.Icons.LOCATION_ON, size=40, color="#0066FF"),
-                        ft.Text(
-                            "Location found!",
-                            size=14,
-                            weight="bold",
-                            color="#0066FF",
-                            font_family="SFPro",
-                        ),
-                        ft.Text(
-                            f"Latitude: {lat:.6f}",
-                            size=12,
-                            color="#666666",
-                            font_family="SFPro",
-                        ),
-                        ft.Text(
-                            f"Longitude: {lon:.6f}",
-                            size=12,
-                            color="#666666",
-                            font_family="SFPro",
-                        ),
-                        ft.Text(
-                            "(Map preview unavailable)",
-                            size=10,
-                            color="#999999",
-                            font_family="SFPro",
-                            italic=True,
-                        ),
+                        ft.Text(f"Lat: {lat:.6f}, Lon: {lon:.6f}", size=12, color="#666666", font_family="SFPro"),
+                        ft.Text("(Map preview unavailable)", size=10, color="#999999", font_family="SFPro", italic=True),
                     ],
                 )
-            
-            page.update()
         else:
             dummy_map.content = ft.Column(
                 alignment=ft.MainAxisAlignment.CENTER,
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 controls=[
                     ft.Icon(ft.Icons.LOCATION_OFF, size=40, color="#FF0000"),
-                    ft.Text(
-                        "Address not found. Try again.",
-                        size=12,
-                        color="#FF0000",
-                        font_family="SFPro",
-                    ),
+                    ft.Text("Address not found. Try again.", size=12, color="#FF0000", font_family="SFPro"),
                 ],
             )
-            page.update()
-
-    # ------------------- Dummy Handlers -------------------
-    def upload_image(e):
-        print("UPLOAD IMAGE CLICKED")
-
-    def submit_form(e):
-        print("SUBMIT FORM CLICKED")
-        print(f"Form data: {form_data}")
+        page.update()
+        check_form()
 
     # ---------------------- TEXT FIELDS ----------------------
     title_field = ft.TextField(
@@ -190,7 +116,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: form_data.update({"title": e.control.value}),
+        on_change=lambda e: (form_data.update({"title": (e.control.value or "").strip()}), check_form()),
     )
 
     description_field = ft.TextField(
@@ -205,7 +131,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: form_data.update({"description": e.control.value}),
+        on_change=lambda e: (form_data.update({"description": (e.control.value or "").strip()}), check_form()),
     )
 
     address_search = ft.TextField(
@@ -232,7 +158,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: form_data.update({"address": e.control.value}),
+        on_change=lambda e: (form_data.update({"address": (e.control.value or "").strip()}), check_form()),
     )
 
     additional_detail_field = ft.TextField(
@@ -245,7 +171,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: form_data.update({"additional_detail": e.control.value}),
+        on_change=lambda e: form_data.update({"additional_detail": e.control.value or ""}),
     )
 
     email_field = ft.TextField(
@@ -258,7 +184,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: form_data.update({"email": e.control.value}),
+        on_change=lambda e: (form_data.update({"email": (e.control.value or "").strip()}), check_form()),
     )
 
     phone_field = ft.TextField(
@@ -271,7 +197,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: form_data.update({"phone": e.control.value}),
+        on_change=lambda e: (form_data.update({"phone": (e.control.value or "").strip()}), check_form()),
     )
 
     needed_field = ft.TextField(
@@ -284,33 +210,134 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(color="#161616"),
         hint_style=ft.TextStyle(color="#9E9E9E"),
         content_padding=15,
-        on_change=lambda e: form_data.update({"needed_items": e.control.value}),
+        on_change=lambda e: (form_data.update({"needed": (e.control.value or "").strip()}), check_form()),
     )
 
-    # ------------------- Media Upload Dummy Grid -------------------
-    upload_grid = ft.Row(
-        controls=[
-            ft.Container(
-                width=70,
-                height=70,
-                bgcolor="#EEEEEE",
-                border_radius=15
-            ) for _ in range(4)
-        ],
-        spacing=10,
-    )
+    # ------------------- Media Upload -------------------
+    images = []
 
-    upload_button = ft.Container(
-        width=70,
-        height=70,
-        bgcolor="#FFFFFF",
-        border_radius=15,
-        border=ft.border.all(1, "#D4D4D4"),
-        alignment=ft.alignment.center,
-        content=ft.Icon(ft.Icons.ADD, size=30),
-        ink=True,
-        on_click=upload_image,
-    )
+    def create_image_preview():
+        if len(images) == 0:
+            return ft.Container(
+                width=450,
+                height=300,
+                bgcolor="#FFFFFF",
+                border_radius=20,
+                content=ft.Icon(ft.Icons.IMAGE_OUTLINED, size=100, color="#CCCCCC"),
+                alignment=ft.alignment.center,
+            )
+        return ft.Container(
+            width=450,
+            height=300,
+            bgcolor="#FFFFFF",
+            border_radius=20,
+            content=ft.Image(
+                src=images[-1]["preview_path"],
+                fit=ft.ImageFit.CONTAIN,
+            ),
+        )
+
+    def create_thumbnail_slot(index: int):
+        if index < len(images):
+            return ft.Container(
+                width=100,
+                height=100,
+                bgcolor="#FFFFFF",
+                border_radius=15,
+                content=ft.Image(
+                    src=images[index]["preview_path"],
+                    fit=ft.ImageFit.COVER,
+                ),
+            )
+        return ft.Container(
+            width=100,
+            height=100,
+            bgcolor="#F0F0F0",
+            border_radius=15,
+        )
+
+    def update_media_section():
+        media_section.content = ft.Column(
+            spacing=20,
+            controls=[
+                create_image_preview(),
+                ft.Row(
+                    spacing=15,
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    controls=[
+                        create_thumbnail_slot(0),
+                        ft.Container(
+                            width=100,
+                            height=100,
+                            bgcolor="#FFFFFF" if len(images) < 1 else "#F0F0F0",
+                            border_radius=15,
+                            border=ft.border.all(2, "#000000") if len(images) < 1 else None,
+                            content=ft.IconButton(
+                                icon=ft.Icons.ADD,
+                                icon_size=40,
+                                icon_color="#000000" if len(images) < 1 else "#CCCCCC",
+                                on_click=lambda e: trigger_file_picker(e),
+                                disabled=len(images) >= 1,
+                            ),
+                        ),
+                    ],
+                ),
+            ],
+        )
+        page.update()
+
+    def on_file_picked(e: ft.FilePickerResultEvent):
+        if e.files:
+            remaining_slots = 1 - len(images)
+            for file in e.files[:remaining_slots]:
+                try:
+                    if not is_format_allowed(file.name):
+                        page.snack_bar = ft.SnackBar(
+                            content=ft.Text("Please upload PNG, JPG, JPEG, WEBP, HEIC, or GIF files only."),
+                            bgcolor="#FF0000",
+                        )
+                        page.snack_bar.open = True
+                        page.update()
+                        continue
+
+                    abs_path = Path(file.path).resolve()
+                    images.append(
+                        {
+                            "name": file.name,
+                            "preview_path": str(abs_path),
+                            "size": file.size,
+                        }
+                    )
+                except Exception as ex:
+                    import traceback
+                    traceback.print_exc()
+                    page.snack_bar = ft.SnackBar(
+                        content=ft.Text(f"Error uploading {file.name}: {str(ex)}"),
+                        bgcolor="#FF0000",
+                    )
+                    page.snack_bar.open = True
+                    page.update()
+            update_media_section()
+            check_form()
+
+    def trigger_file_picker(e):
+        if len(images) < 1:
+            file_picker.pick_files(
+                allow_multiple=False,
+                allowed_extensions=["png", "jpg", "jpeg", "webp", "heic", "gif"],
+            )
+        else:
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text("You can upload only 1 image."),
+                bgcolor="#FFAA00",
+            )
+            page.snack_bar.open = True
+            page.update()
+
+    file_picker = ft.FilePicker(on_result=on_file_picked)
+    page.overlay.append(file_picker)
+    media_section = ft.Container()
+    update_media_section()
 
     # ----------------------- Map Container -------------------------
     dummy_map = ft.Container(
@@ -400,15 +427,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             controls=[
                 ft.Text("Media Upload", size=24,color="#161616", weight=ft.FontWeight.W_700),
                 ft.Container(height=10),
-                ft.Container(
-                    width=350,
-                    height=200,
-                    bgcolor="#EFEFEF",
-                    border_radius=25,
-                ),
-                ft.Container(height=15),
-                upload_grid,
-                upload_button,
+                media_section,
             ],
             spacing=10,
         ),
@@ -465,6 +484,80 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         ),
     )
 
+    def submit_form(e=None):
+        data = {k: (v or "").strip() for k, v in form_data.items()}
+        required = ["title", "description", "address", "email", "phone", "needed"]
+        if not all(data.get(k, "") for k in required) or len(images) == 0:
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text("Please fill all required fields and upload at least one image."),
+                bgcolor="#FF5252",
+            )
+            page.snack_bar.open = True
+            page.update()
+            return
+
+        try:
+            uploaded_paths = []
+            for img in images:
+                stored = upload_image(img["preview_path"], filename=Path(img["name"]).stem)
+                uploaded_paths.append(stored)
+
+            address_value = (address_field.value or "").strip() or data.get("address", "")
+            address_search_value = (address_search.value or "").strip()
+            if not address_value and address_search_value:
+                address_value = address_search_value
+            additional_detail = (additional_detail_field.value or "").strip()
+            if additional_detail:
+                address_value = f"{address_value} ({additional_detail})" if address_value else additional_detail
+
+            foto_path = uploaded_paths[0] if uploaded_paths else None
+            if foto_path:
+                foto_path_obj = Path(foto_path)
+                if not foto_path_obj.is_absolute():
+                    foto_path_obj = (Path(__file__).resolve().parents[2] / foto_path_obj).resolve()
+                foto_path = foto_path_obj.as_posix()
+
+            penerima_payload = {
+                "nama": data["title"],
+                "email": data["email"],
+                "nomorTelepon": data["phone"],
+                "alamat": address_value,
+                "foto": foto_path,
+            }
+            penerima = InsertPenerima(penerima_payload)
+            if not getattr(penerima, "idPenerima", None):
+                raise ValueError("Recipient could not be created.")
+
+            page.client_storage.set("idPenerima", penerima.idPenerima)
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text("Donation request submitted. Recipient profile is ready for donations."),
+                bgcolor="#00AA00",
+            )
+            page.snack_bar.open = True
+            page.update()
+
+            form_data.update({k: "" for k in form_data})
+            title_field.value = ""
+            description_field.value = ""
+            address_search.value = ""
+            address_field.value = ""
+            additional_detail_field.value = ""
+            email_field.value = ""
+            phone_field.value = ""
+            needed_field.value = ""
+            images.clear()
+            update_media_section()
+            check_form()
+            page.update()
+            page.go("/profile/orders-activity")
+        except Exception as e:
+            page.snack_bar = ft.SnackBar(
+                content=ft.Text(f"Failed to submit donation request: {e}"),
+                bgcolor="#FF5252",
+            )
+            page.snack_bar.open = True
+            page.update()
+
     submit_button = ft.Container(
         bgcolor="#8F8F8F",
         border_radius=ft.BorderRadius(
@@ -484,7 +577,11 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
         ),
         ink=True,
         on_click=submit_form,
+        disabled=True,
     )
+
+    # Initial state for submit button
+    check_form()
 
     # ---------------------- MAIN LAYOUT -------------------------
     footer = Footer_black()
