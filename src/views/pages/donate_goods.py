@@ -43,7 +43,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
         padding=ft.padding.only(top=20, bottom=100),
     )
     
-    def info_card(title, children, border_radius=99, inner_padding=None):
+    def info_card(title, children, border_radius=50, inner_padding=None):
         return ft.Container(
             bgcolor="#F6F6F6",
             border_radius=border_radius,
@@ -170,6 +170,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                                     form_field("Category", category_field),
                                 ],
                             ),
+                            border_radius=ft.border_radius.all(50),
                         ),
                         ft.Container(
                             col={"xs": 12, "md": 5},
@@ -232,7 +233,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                             ],
                         )
                     ],
-                    border_radius=ft.border_radius.all(99),
+                    border_radius=ft.border_radius.all(50),
                     inner_padding=ft.padding.all(56),
                 ),
                 info_card(
@@ -240,7 +241,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                     [
                         form_field("Address", address_field),
                     ],
-                    border_radius=ft.border_radius.all(99),
+                    border_radius=ft.border_radius.all(50),
                     inner_padding=ft.padding.all(56),
                 ),
                 ft.Container(
