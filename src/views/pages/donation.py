@@ -47,6 +47,7 @@ def DonationPage(page: ft.Page) -> ft.View:
     current_page = ft.Ref[int]()
     current_page.current = 1
     items_per_page = 12
+    is_logged_in = bool(str(page.client_storage.get("idPengguna") or "").strip())
     search_query = ft.Ref[str]()
     search_query.current = ""
 
@@ -168,7 +169,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                         shape=ft.RoundedRectangleBorder(radius=20),
                         padding=ft.padding.symmetric(horizontal=40, vertical=15),
                     ),
-                    on_click=lambda e: page.go("/donation_request"),
+                    on_click=lambda e: page.go("/donation_request") if is_logged_in else page.open(ft.SnackBar(ft.Text("Please log in before opening a donation."), bgcolor="#FFAA00")),
                 ),
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,

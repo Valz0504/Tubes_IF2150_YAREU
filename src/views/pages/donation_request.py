@@ -648,7 +648,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     )
 
     return ft.View(
-        route="/donation/request",
+        route="/donation_request",
         appbar=nav_bar, 
         # controls=[
         #     ft.SafeArea(

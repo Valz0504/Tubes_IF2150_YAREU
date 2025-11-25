@@ -26,6 +26,9 @@ def ShopPage(page: ft.Page) -> ft.View:
 
     all_products = BarangManager.list_products()
 
+    def is_logged_in():
+        return bool(str(page.client_storage.get("idPengguna") or "").strip())
+
     categories_set = set()
     for p in all_products:
         if p.kategori:
@@ -129,7 +132,7 @@ def ShopPage(page: ft.Page) -> ft.View:
                         shape=ft.RoundedRectangleBorder(radius=20),
                         padding=ft.padding.symmetric(horizontal=40, vertical=15),
                     ),
-                    on_click=lambda e: page.go("/sell"),
+                    on_click=lambda e: page.go("/sell") if is_logged_in() else page.open(ft.SnackBar(ft.Text("Please log in before listing your product."), bgcolor="#FFAA00")),
                 ),
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,

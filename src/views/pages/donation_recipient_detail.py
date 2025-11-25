@@ -58,11 +58,24 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
     deliverable = getattr(recipient, "nomorTelepon", "") or "Contact not provided."
     main_img_src = resolve(getattr(recipient, "foto", None))
 
-    def handle_donate(e, route: str):
+    def parse_int_storage(key: str):
         try:
-            my_recipient_id = int(str(page.client_storage.get("idPenerima")))
+            return int(str(page.client_storage.get(key)))
         except (TypeError, ValueError):
-            my_recipient_id = None
+            return None
+
+    current_uid = parse_int_storage("idPengguna")
+
+    def handle_donate(e, route: str):
+        if not current_uid:
+            page.open(ft.SnackBar(
+                ft.Text("Please log in before making a donation."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
+
+        my_recipient_id = parse_int_storage("idPenerima")
         if my_recipient_id and idPenerima and my_recipient_id == idPenerima:
             page.open(ft.SnackBar(
                 content=ft.Text("You cannot donate to your own request."),

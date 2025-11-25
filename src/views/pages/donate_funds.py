@@ -101,10 +101,10 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
     chipRefs = []
 
     def handle_donate_click(e):
-        if not current_uid:
+        if current_uid == None:
             page.open(ft.SnackBar(
                 ft.Text("Please log in before making a donation."),
-                bgcolor="#FF4444",
+                bgcolor="#FFAA00",
             ))
             page.update()
             return

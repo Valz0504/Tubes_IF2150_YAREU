@@ -160,7 +160,7 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
         }
 
     def submit(payload: dict):
-        if not current_uid:
+        if current_uid == None:
             page.open(ft.SnackBar(
                 ft.Text("Please log in before making a donation."),
                 bgcolor="#FF4444",
