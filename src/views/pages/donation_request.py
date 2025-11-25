@@ -78,10 +78,10 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             if map_url:
                 dummy_map.content = ft.Image(
                     src=map_url,
-                    width=500,
-                    height=250,
+                    width=700,
+                    height=300,
                     fit=ft.ImageFit.COVER,
-                    border_radius=20,
+                    border_radius=30,
                 )
             else:
                 dummy_map.content = ft.Column(
@@ -338,8 +338,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
 
     # ----------------------- Map Container -------------------------
     dummy_map = ft.Container(
-        width=500,
-        height=250,
+        width=700,
+        height=300,
         bgcolor="#EAEAEA",
         border_radius=20,
         alignment=ft.alignment.center,
@@ -582,78 +582,89 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
     footer = Footer_black()
     nav_bar = NavigationBar(on_nav=lambda r: page.go(r), active="/donation", page=page)
     
-    left_column = ft.Column(
-        controls=[general_info_card, detail_info_card],
-        spacing=40,
+    # left_column = ft.Column(
+    #     controls=[general_info_card, detail_info_card],
+    #     spacing=40,
+    #     expand=True,
+    #     horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    # )
+    left_column = ft.Container(
         expand=True,
-        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-    )
-
-    right_column = ft.Column(
-        controls=[media_upload_card, needed_items_card, submit_button],
-        spacing=40,
-        expand=True,
-        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-    )
-
-    main_body = ft.Container(
-        content=ft.Row(
-            controls=[left_column, right_column],
-            spacing=40,
-            alignment=ft.MainAxisAlignment.START,
-            vertical_alignment=ft.CrossAxisAlignment.START,
+        content=ft.Column(
+            spacing=30,
+            controls=[
+                general_info_card,
+                detail_info_card,
+            ],
         ),
-        padding=ft.padding.symmetric(horizontal=61, vertical=60),
     )
-    
-    white_container = ft.Container(
+
+    # right_column = ft.Column(
+    #     controls=[media_upload_card, needed_items_card, submit_button],
+    #     spacing=40,
+    #     expand=True,
+    #     horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    # )
+    right_column = ft.Container(
+        width=550,
+        content=ft.Column(
+            spacing=30,
+            controls=[media_upload_card, needed_items_card, submit_button],
+        ),
+    )
+
+    main_section=ft.Container(
         content=ft.Column(
             controls=[
-                main_body,
+                ft.Container(
+                    content=ft.Row(
+                        spacing=40,
+                        vertical_alignment=ft.CrossAxisAlignment.START,
+                        controls=[left_column, right_column,]
+                    ),
+                    padding=ft.padding.symmetric(horizontal=60, vertical=60),
+                ),
             ],
-            spacing=0,
         ),
-        margin=ft.margin.only(top=30),
-        bgcolor="#FFFFFF",
+        bgcolor="#ffffff",
         border_radius=ft.border_radius.only(top_left=99, top_right=99),
-        shadow=ft.BoxShadow(
-            color="#00000033",
-            blur_radius=20,
-            offset=ft.Offset(0, 8),
-        ),
     )
-    
-    content = ft.Container(
+
+    footer_wrapper = ft.Container(
+        content=Footer_black(),
+        margin=ft.margin.only(top=-150),
+    )
+
+    scrollable_content = ft.Column(
+        controls=[
+            top_bar,
+            main_section,
+            ft.Container(height=150, bgcolor="#FFFFFF"),
+            footer_wrapper,
+        ],
+        spacing=0,
+        scroll=ft.ScrollMode.AUTO,
         expand=True,
-        bgcolor="#161616",
-        content=ft.Column(
-            controls=[
-                top_bar,
-                white_container,
-                footer,
-            ],
-            spacing=0,
-            expand=True,
-            scroll=ft.ScrollMode.AUTO,
-        ),
-        padding=ft.padding.all(16),
     )
 
     return ft.View(
         route="/donation/request",
         appbar=nav_bar, 
-        controls=[
-            ft.SafeArea(
-                content=ft.Column(
-                    controls=[
-                        content,
-                    ],
-                    spacing=0,
-                    expand=True,
-                )
-            )
-        ],
+        # controls=[
+        #     ft.SafeArea(
+        #         content=ft.Column(
+        #             controls=[
+        #                 content,
+        #             ],
+        #             spacing=0,
+        #             expand=True,
+        #         )
+        #     )
+        # ],
+        controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#161616",
         padding=0,
-        scroll=ft.ScrollMode.AUTO,
+        spacing=0,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        # scroll=ft.ScrollMode.AUTO,
     )

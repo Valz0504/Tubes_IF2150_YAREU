@@ -671,13 +671,14 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
 
     footer_wrapper = ft.Container(
         content=Footer_black(),
-        margin=ft.margin.only(top=-100),
+        margin=ft.margin.only(top=-150),
     )
 
     scrollable_content = ft.Column(
         controls=[
             header_section,
             main_section,
+            ft.Container(height=50, bgcolor="#FFFFFF"),
             footer_wrapper,
         ],
         spacing=0,

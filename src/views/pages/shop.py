@@ -508,13 +508,6 @@ def ShopPage(page: ft.Page) -> ft.View:
     # CONTENT BODY
     # initial load
     update_product_display()
-    
-    # footer = Footer()
-    # footer = Footer_black()
-    footer = ft.Container(
-        content=Footer_black(),
-        margin=ft.margin.only(top=0),
-    )
 
     # content body inside white rounded container
     content_body = ft.Row(
@@ -555,36 +548,45 @@ def ShopPage(page: ft.Page) -> ft.View:
     # nav_bar = NavigationBar(on_nav=lambda route: page.go(route))
     nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop", page=page)
 
-    # scrollable content
+    footer = ft.Container(
+        content=Footer_black(),
+        margin=ft.margin.only(top=-150),
+    )
+
+    need_padding= ft.Container(
+        content=ft.Column(
+            controls=[
+                hero_section,
+                sell_container,
+                white_container,
+            ],
+            spacing=0,
+            scroll=ft.ScrollMode.AUTO,
+            expand=True,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
+        alignment=ft.alignment.top_center,
+        padding=ft.padding.symmetric(horizontal=20, vertical=10),
+        expand=True,
+    )
+
     scrollable_content = ft.Column(
         controls=[
-            hero_section,
-            sell_container,
-            white_container,
-            ft.Container(height=60),
+            need_padding,
+            ft.Container(height=200, bgcolor="#FFFFFF"),
             footer,
         ],
         spacing=0,
         scroll=ft.ScrollMode.AUTO,
         expand=True,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
-    
-    
-    page_body = ft.Container(
-        content=scrollable_content,
-        alignment=ft.alignment.top_center,
-        padding=ft.padding.symmetric(horizontal=20, vertical=10),
-        expand=True,
-    )
-    
+
     return ft.View(
         route="/shop",
-        appbar=nav_bar,
-        controls=[ft.SafeArea(content=page_body, expand=True)],
+        appbar= nav_bar,
+        controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#FFFFFF",
         padding=0,
         spacing=0,
         scroll=ft.ScrollMode.AUTO,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
