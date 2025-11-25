@@ -438,36 +438,69 @@ def DonationPage(page: ft.Page) -> ft.View:
     )
 
 
-    footer = Footer_black()
+    # footer = Footer_black()
+    footer = ft.Container(
+        content=Footer_black(),
+        margin=ft.margin.only(top=-150),
+    )
     nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
 
-    # SCROLL AREA
-    content = ft.Column(
-        controls=[
-            hero_section,
-            request_card,
-            white_container,
-            footer,
-        ],
-        spacing=0,
-        scroll=ft.ScrollMode.AUTO,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-    )
-
-    page_body = ft.Container(
-        content=content,
+    need_padding = ft.Container(
+        content=ft.Column(
+            controls=[
+                hero_section,
+                request_card,
+                white_container,
+            ],
+            spacing=0,
+            scroll=ft.ScrollMode.AUTO,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
         alignment=ft.alignment.top_center,
         padding=ft.padding.symmetric(horizontal=20, vertical=10),
         expand=True,
     )
+
+    scrollable_content = ft.Column(
+        controls=[
+            need_padding,
+            ft.Container(height=200, bgcolor="#FFFFFF"),
+            footer,
+        ],
+        spacing=0,
+        scroll=ft.ScrollMode.AUTO,
+        expand=True,
+    )
+
+    # # SCROLL AREA
+    # content = ft.Column(
+    #     controls=[
+    #         hero_section,
+    #         request_card,
+    #         white_container,
+    #         ft.Container()
+    #         footer,
+    #     ],
+    #     spacing=0,
+    #     scroll=ft.ScrollMode.AUTO,
+    #     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+    # )
+
+    # page_body = ft.Container(
+    #     content=content,
+    #     alignment=ft.alignment.top_center,
+    #     padding=ft.padding.symmetric(horizontal=20, vertical=10),
+    #     expand=True,
+    # )
 
     page.update()
     update_display()
     return ft.View(
         route="/donation",
         appbar=nav_bar,
-        controls=[ft.SafeArea(content=page_body, expand=True)],
+        controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#FFFFFF",
         padding=0,
+        spacing=0,
         scroll=ft.ScrollMode.AUTO,
     )
