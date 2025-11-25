@@ -71,6 +71,7 @@ class BarangEntity(SQLModel, table=True):
 class BarangDonasiEntity(SQLModel, table=True):
     idBarangDonasi: Optional[int] = Field(default=None, primary_key=True)
     namaBarang: str
+    foto: Optional[str] = None
     deskripsi: Optional[str] = None
     kategori: Optional[str] = None
     idDonatur: Optional[int] = Field(
