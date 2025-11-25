@@ -208,7 +208,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
     section_description = create_expandable("Description", desc)
     section_deliverables = create_expandable("Deliverables", deliverable)
 
-    # RECOMMENDED ITEMS (You might also want to see)
+    # RECOMMENDED ITEMS - ALGORITMA BARU: 4 RECIPIENT TERBARU
     def recipient_card(item):
         rid = getattr(item, "idPenerima", 0)
         name = getattr(item, "nama", "Recipient")
@@ -240,7 +240,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                     color="#161616",
                 ),
 
-                # “Donate” buttons
+                # "Donate" buttons
                 ft.Row(
                     spacing=10,
                     controls=[
@@ -269,17 +269,29 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
             ]
         )
 
-    # Dummy Recommendation 
-    recommended = []
-    try:
-        for r in manager.listPenerima() or []:
-            if getattr(r, "idPenerima", None) == getattr(recipient, "idPenerima", None):
-                continue
-            recommended.append(r)
-    except Exception as e:
-        print(f"Recipient recommendation load error: {e}")
+    def get_latest_recipients():
+        try:
+            all_recipients = GetAllPenerima() or []
+            
+            filtered = [
+                r for r in all_recipients 
+                if getattr(r, "idPenerima", None) != idPenerima
+            ]
+            
+            sorted_recipients = sorted(
+                filtered, 
+                key=lambda x: getattr(x, "idPenerima", 0), 
+                reverse=True
+            )
+            
+            return sorted_recipients[:4]
+        except Exception as e:
+            print(f"Error getting recipient recommendations: {e}")
+            return []
+
+    recommended = get_latest_recipients()
     recommended_grid = ft.Row(
-        controls=[recipient_card(r) for r in recommended[:4]],
+        controls=[recipient_card(r) for r in recommended],
         spacing=20,
         alignment=ft.MainAxisAlignment.START,
     )
@@ -340,4 +352,3 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         padding=0,
         scroll = ft.ScrollMode.AUTO,
     )
-    

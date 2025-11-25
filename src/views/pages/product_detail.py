@@ -420,9 +420,25 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         border_radius=30,
     )
     
-    # RECOMMENDATIONS
     def get_recommendations():
-        return BarangManager.get_recommendations(product)
+        try:
+            all_products = BarangManager.get_all_products() or []
+            
+            filtered = [
+                p for p in all_products 
+                if getattr(p, "idBarang", None) != product_id 
+                and not bool(getattr(p, "isSold", False))
+            ]
+            
+            sorted_products = sorted(
+                filtered, 
+                key=lambda x: getattr(x, "idBarang", 0), 
+                reverse=True
+            )
+            return sorted_products[:4]
+        except Exception as e:
+            print(f"Error getting recommendations: {e}")
+            return []
     
     def create_recommendation_card(rec_product):
         return ft.Container(
@@ -471,7 +487,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                         color="#0088ff",
                     ),
                     ft.Container(height=12),
-                    #nuttons
+                    #buttons
                     ft.Row(
                         controls=[
                             ft.ElevatedButton(
@@ -529,14 +545,9 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             size=60,
             color="#161616",
         ),
-        # width=50,
-        # height=50,
-        # border_radius=25,
-        # bgcolor="#F5F5F5",
         alignment=ft.alignment.center,
         ink=True,
         on_click=lambda e: page.go("/shop"),
-        # margin=ft.margin.only(left=20),
     )
     
     footer = Footer_black()
