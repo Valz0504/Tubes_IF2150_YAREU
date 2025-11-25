@@ -3,6 +3,7 @@ import os
 from ..components.navigation_bar import NavigationBar
 from ..components.footer_black import Footer_black
 from database.query.penerima_donasi import GetPenerimaById
+from controllers.DonasiUangManager import DonasiUangManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -24,6 +25,8 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
     recipient_address = ""
     owner_id = None
     rec = None
+    donation_manager = DonasiUangManager()
+
     if idPenerima:
         try:
             rec = GetPenerimaById(idPenerima)
@@ -34,6 +37,7 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
         except Exception as ex:
             print(f"DonateFunds recipient load error: {ex}")
     current_uid = parse_int(page.client_storage.get("idPengguna"))
+    current_donatur_id = parse_int(page.client_storage.get("idDonatur"))
 
     # Header with back button and title
     header_section = ft.Container(
@@ -99,6 +103,66 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
     selected = ft.Ref()
     selected.current = "Gopay"
     chipRefs = []
+    amount_field = make_input(
+        label="Amount*",
+        prefix_text="IDR ",
+    )
+    subtotal_text = ft.Text(
+        "IDR 0",
+        size=16,
+        weight=ft.FontWeight.W_600,
+        color="#000000",
+    )
+    total_text = ft.Text(
+        "IDR 0",
+        size=20,
+        weight=ft.FontWeight.W_700,
+        color="#000000",
+    )
+    summary_ref = ft.Ref[ft.Column]()
+
+    def parse_amount_value():
+        raw = amount_field.value or ""
+        digits = "".join(ch for ch in raw if ch.isdigit())
+        return int(digits) if digits else 0
+
+    def update_amount_display(e=None):
+        formatted = f"IDR {parse_amount_value():,}".replace(",", ".")
+        subtotal_text.value = formatted
+        total_text.value = formatted
+        if getattr(subtotal_text, "page", None):
+            subtotal_text.update()
+        if getattr(total_text, "page", None):
+            total_text.update()
+        if summary_ref.current:
+            summary_ref.current.controls[0].controls[1].value = formatted
+            summary_ref.current.controls[2].controls[1].value = formatted
+            summary_ref.current.update()
+
+    amount_field.on_change = update_amount_display
+
+    summary_section = ft.Column(
+        ref=summary_ref,
+        spacing=20,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+        controls=[
+            ft.Row(
+                controls=[
+                    ft.Text("Subtotal", size=16, color="#000000"),
+                    ft.Text(subtotal_text.value, size=16, weight=ft.FontWeight.W_600, color="#000000"),
+                ],
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            ),
+            ft.Divider(color="#DCDCDC"),
+            ft.Row(
+                controls=[
+                    ft.Text("Total", size=20, weight=ft.FontWeight.W_600, color="#000000"),
+                    ft.Text(total_text.value, size=20, weight=ft.FontWeight.W_700, color="#000000"),
+                ],
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            ),
+        ],
+    )
 
     def handle_donate_click(e):
         if current_uid == None:
@@ -108,7 +172,14 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
             ))
             page.update()
             return
-
+        amount = parse_amount_value()
+        if amount <= 0:
+            page.open(ft.SnackBar(
+                ft.Text("Please enter a valid donation amount."),
+                bgcolor="#FF4444",
+            ))
+            page.update()
+            return
         if owner_id and current_uid and owner_id == current_uid:
             page.open(ft.SnackBar(
                 ft.Text("You cannot donate to your own request."),
@@ -116,12 +187,40 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
             ))
             page.update()
             return
-        # Placeholder for actual donation flow
-        page.open(ft.SnackBar(
-            ft.Text("Donation submitted."),
-            bgcolor="#0066FF",
-        ))
-        page.update()
+        if current_donatur_id is None:
+            page.open(ft.SnackBar(
+                ft.Text("Please log in as a donor before making a donation."),
+                bgcolor="#FF4444",
+            ))
+            page.update()
+            return
+        if idPenerima is None:
+            page.open(ft.SnackBar(
+                ft.Text("Recipient information is missing."),
+                bgcolor="#FF4444",
+            ))
+            page.update()
+            return
+
+        try:
+            donation_manager.addDonasiUang({
+                "idDonatur": current_donatur_id,
+                "idPenerima": idPenerima,
+                "jumlah": amount,
+                "metodePembayaran": selected.current,
+            })
+            page.open(ft.SnackBar(
+                ft.Text("Donation submitted."),
+                bgcolor="#0066FF",
+            ))
+            page.update()
+            page.go("/profile/orders-activity")
+        except Exception as ex:
+            page.open(ft.SnackBar(
+                ft.Text(f"Donation failed: {ex}"),
+                bgcolor="#FF4444",
+            ))
+            page.update()
 
     def refreshChip():
         for label, chipRef, tRef in chipRefs:
@@ -200,10 +299,7 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                             info_card(
                                 "02 Donation Details",
                                 [
-                                    make_input(
-                                        label="Amount*",
-                                        prefix_text="IDR ",
-                                    ),
+                                    amount_field,
                                     make_input(
                                         label="Message",
                                         min_lines=2,
@@ -304,40 +400,7 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                                 padding=ft.padding.all(32),
                                 content=ft.Column(
                                     controls=[
-                                        ft.Row(
-                                            controls=[
-                                                ft.Text(
-                                                    "Subtotal",
-                                                    size=16,
-                                                    color="#000000",
-                                                ),
-                                                ft.Text(
-                                                    "IDR 699.000",
-                                                    size=16,
-                                                    weight=ft.FontWeight.W_600,
-                                                    color='#000000'
-                                                ),
-                                            ],
-                                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                                        ),
-                                        ft.Divider(color="#DCDCDC"),
-                                        ft.Row(
-                                            controls=[
-                                                ft.Text(
-                                                    "Total",
-                                                    size=20,
-                                                    weight=ft.FontWeight.W_600,
-                                                    color='#000000'
-                                                ),
-                                                ft.Text(
-                                                    "IDR 699.000",
-                                                    size=20,
-                                                    weight=ft.FontWeight.W_700,
-                                                    color='#000000'
-                                                ),
-                                            ],
-                                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                                        ),
+                                        summary_section,
                                         ft.ElevatedButton(
                                             height=56,
                                             text="Donate",

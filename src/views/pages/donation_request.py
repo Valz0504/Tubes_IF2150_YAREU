@@ -532,7 +532,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             if not getattr(penerima, "idPenerima", None):
                 raise ValueError("Recipient could not be created.")
 
-            page.client_storage.set("idPenerima", penerima.idPenerima)
+            page.client_storage.set("idPenerima", str(penerima.idPenerima))
             page.open(ft.SnackBar(
                 content=ft.Text("Donation request submitted. Recipient profile is ready for donations."),
                 bgcolor="#00AA00",

@@ -46,6 +46,9 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     except (TypeError, ValueError):
         penerima_id = None
 
+    def store_storage(key, value):
+        page.client_storage.set(key, str(value) if value not in (None, "", "None") else "")
+
     profile_data = UserManager.get_profile(user_id, pembeli_id)
     pengguna = profile_data.get("pengguna")
     pembeli = profile_data.get("pembeli")
@@ -55,7 +58,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
             donatur_entity = GetDonaturByEmail(pengguna.email)
             if donatur_entity:
                 donatur_id = donatur_entity.idDonatur
-                page.client_storage.set("idDonatur", donatur_id)
+                store_storage("idDonatur", donatur_id)
         except Exception as e:
             print(f"Profile donatur fallback error: {e}")
 
@@ -68,7 +71,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                 penerima_entity = GetPenerimaByEmail(pengguna.email)
             if penerima_entity:
                 penerima_id = penerima_entity.idPenerima
-                page.client_storage.set("idPenerima", penerima_id)
+                store_storage("idPenerima", penerima_id)
         except Exception as e:
             print(f"Profile penerima fallback error: {e}")
 
@@ -84,6 +87,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     penjualan_manager = PenjualanManager
     barang_manager = BarangManager
     donasi_barang_manager = DonasiBarangManager()
+    donasi_uang_manager = DonasiUangManager()
 
     purchases = []
     if pembeli_id:
@@ -140,6 +144,27 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                 )
         except Exception as e:
             print(f"Profile donations load error: {e}")
+
+        try:
+            for t in donasi_uang_manager.listDonasiUang() or []:
+                if getattr(t, "idDonatur", None) != donatur_id:
+                    continue
+                penerima_name = "-"
+                if getattr(t, "idPenerima", None):
+                    rec = GetPenerimaById(t.idPenerima)
+                    if rec:
+                        penerima_name = getattr(rec, "nama", penerima_name)
+                donations.append(
+                    {
+                        "title": f"Funds Donation to {penerima_name}",
+                        "subtitle": f"Transaction #{getattr(t, 'idTransaksi', '-')}",
+                        "price": f"IDR{int(t.jumlah or 0):,}".replace(',', '.') if getattr(t, 'jumlah', None) else "Funds Donation",
+                        "status": getattr(t, "status", "-"),
+                        "route": f"/donation_recipient_detail?idPenerima={getattr(t, 'idPenerima', 0) or ''}",
+                    }
+                )
+        except Exception as e:
+            print(f"Profile cash donations load error: {e}")
 
     donation_requests = []
     owned_recipients = []
@@ -201,7 +226,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
             notifications_list.append(f"Donation '{d['title']}' status: {d.get('status', '-')}")
 
     def handle_logout(e):
-        for key in ["idPengguna", "idPembeli", "idPenjual", "idDonatur"]:
+        for key in ["idPengguna", "idPembeli", "idPenjual", "idDonatur", "idPenerima"]:
             page.client_storage.set(key, "")
         page.go("/login")
 

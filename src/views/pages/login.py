@@ -47,11 +47,14 @@ def LoginPage(page: ft.Page) -> ft.View:
             donatur = auth_result.get("donatur")
             penerima = auth_result.get("penerima")
 
-            page.client_storage.set("idPengguna", pengguna.idPengguna if pengguna else None)
-            page.client_storage.set("idPembeli", pembeli.idPembeli if pembeli else None)
-            page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
-            page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)
-            page.client_storage.set("idPenerima", penerima.idPenerima if penerima else None)
+            def store(key, value):
+                page.client_storage.set(key, str(value) if value not in (None, "", "None") else "")
+
+            store("idPengguna", getattr(pengguna, "idPengguna", None))
+            store("idPembeli", getattr(pembeli, "idPembeli", None))
+            store("idPenjual", getattr(penjual, "idPenjual", None))
+            store("idDonatur", getattr(donatur, "idDonatur", None))
+            store("idPenerima", getattr(penerima, "idPenerima", None))
 
             page.open(ft.SnackBar(
                 content=ft.Text("Login successful."),
