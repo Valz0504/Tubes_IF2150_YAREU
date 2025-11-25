@@ -6,6 +6,13 @@ from controllers.UserManager import UserManager
 from controllers.BarangManager import BarangManager
 from controllers.PenjualanManager import PenjualanManager
 from controllers.DonasiBarangManager import DonasiBarangManager
+from controllers.DonasiUangManager import DonasiUangManager
+from database.query.penerima_donasi import (
+    GetPenerimaById,
+    GetPenerimaByEmail,
+    GetPenerimaByPengguna,
+)
+from database.query.donatur import GetDonaturByEmail
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -43,6 +50,28 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     pengguna = profile_data.get("pengguna")
     pembeli = profile_data.get("pembeli")
 
+    if donatur_id is None and pengguna and getattr(pengguna, "email", None):
+        try:
+            donatur_entity = GetDonaturByEmail(pengguna.email)
+            if donatur_entity:
+                donatur_id = donatur_entity.idDonatur
+                page.client_storage.set("idDonatur", donatur_id)
+        except Exception as e:
+            print(f"Profile donatur fallback error: {e}")
+
+    if penerima_id is None and pengguna:
+        try:
+            penerima_entity = None
+            if getattr(pengguna, "idPengguna", None):
+                penerima_entity = GetPenerimaByPengguna(pengguna.idPengguna)
+            if penerima_entity is None and getattr(pengguna, "email", None):
+                penerima_entity = GetPenerimaByEmail(pengguna.email)
+            if penerima_entity:
+                penerima_id = penerima_entity.idPenerima
+                page.client_storage.set("idPenerima", penerima_id)
+        except Exception as e:
+            print(f"Profile penerima fallback error: {e}")
+
     user_info = {
         "name": pengguna.nama if pengguna else "Guest",
         "email": pengguna.email if pengguna else "",
@@ -54,7 +83,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
 
     penjualan_manager = PenjualanManager
     barang_manager = BarangManager
-    donasi_barang_manager = DonasiBarangManager
+    donasi_barang_manager = DonasiBarangManager()
 
     purchases = []
     if pembeli_id:
@@ -113,44 +142,55 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
             print(f"Profile donations load error: {e}")
 
     donation_requests = []
-    if penerima_id:
+    owned_recipients = []
+    if pengguna:
         try:
-            penerima = DonasiBarangManager.listByPenerima(penerima_id)
-        except Exception:
-            penerima = []
+            all_recipients = donasi_barang_manager.listPenerima() or []
+        except Exception as e:
+            print(f"Profile list recipients error: {e}")
+            all_recipients = []
+
+        for rec in all_recipients:
+            owner_id = getattr(rec, "idPengguna", None)
+            rec_email = (getattr(rec, "email", "") or "").lower()
+            if (
+                owner_id and pengguna and getattr(pengguna, "idPengguna", None) and owner_id == pengguna.idPengguna
+            ) or (
+                rec_email and pengguna and getattr(pengguna, "email", None) and rec_email == pengguna.email.lower()
+            ):
+                owned_recipients.append(rec)
+
+    if not owned_recipients and penerima_id:
         try:
-            for d in penerima or []:
+            rec = GetPenerimaById(penerima_id)
+            if rec:
+                owned_recipients.append(rec)
+        except Exception as e:
+            print(f"Profile recipient fallback error: {e}")
+
+    for rec in owned_recipients:
+        donation_requests.append(
+            {
+                "title": getattr(rec, "nama", "-"),
+                "subtitle": getattr(rec, "alamat", "") or "",
+                "price": "",
+                "status": "active",
+                "route": f"/donation_recipient_detail?idPenerima={getattr(rec, 'idPenerima', 0) or ''}",
+            }
+        )
+        try:
+            for d in donasi_barang_manager.listByPenerima(getattr(rec, "idPenerima", 0)) or []:
                 donation_requests.append(
                     {
-                        "title": getattr(d, "namaBarang", getattr(d, "nama", "-")),
-                        "subtitle": getattr(d, "kategori", getattr(d, "alamat", "")) or "",
-                        "price": "",
-                        "status": getattr(d, "status", "active"),
-                        "route": f"/donation_recipient_detail?idPenerima={getattr(d, 'idPenerima', 0) or ''}",
+                        "title": getattr(d, "namaBarang", "-"),
+                        "subtitle": f"Target: {getattr(rec, 'nama', '-')}",
+                        "price": "Goods Donation",
+                        "status": getattr(d, "status", "-"),
+                        "route": f"/donation_recipient_detail?idPenerima={getattr(rec, 'idPenerima', 0) or ''}",
                     }
                 )
-            if not donation_requests:
-                # if no barang donasi rows, at least show the recipient itself
-                rec = None
-                try:
-                    for r in DonasiBarangManager().listPenerima() or []:
-                        if getattr(r, "idPenerima", None) == penerima_id:
-                            rec = r
-                            break
-                except Exception:
-                    rec = None
-                if rec:
-                    donation_requests.append(
-                        {
-                            "title": getattr(rec, "nama", "-"),
-                            "subtitle": getattr(rec, "alamat", "") or "",
-                            "price": "",
-                            "status": "pending",
-                            "route": f"/donation_recipient_detail?idPenerima={getattr(rec, 'idPenerima', 0) or ''}",
-                        }
-                    )
         except Exception as e:
-            print(f"Profile donation requests load error: {e}")
+            print(f"Profile donation requests detail error: {e}")
 
     notifications_list = []
     for p in purchases:

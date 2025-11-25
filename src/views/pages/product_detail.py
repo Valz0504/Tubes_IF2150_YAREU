@@ -45,7 +45,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         if not buyer_id:
             page.open(ft.SnackBar(
                 content=ft.Text("Please log in before checking out."),
-                bgcolor="#FF4444",
+                bgcolor="#FFAA00",
             ))
             page.update()
             return

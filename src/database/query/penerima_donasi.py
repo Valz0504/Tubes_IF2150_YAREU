@@ -8,6 +8,20 @@ def GetPenerimaById(idPenerima: int):
         return session.get(PenerimaDonasiEntity, idPenerima)
 
 
+def GetPenerimaByEmail(email: str):
+    with Session(engine) as session:
+        return session.exec(
+            select(PenerimaDonasiEntity).where(PenerimaDonasiEntity.email == email)
+        ).first()
+
+
+def GetPenerimaByPengguna(idPengguna: int):
+    with Session(engine) as session:
+        return session.exec(
+            select(PenerimaDonasiEntity).where(PenerimaDonasiEntity.idPengguna == idPengguna)
+        ).first()
+
+
 def GetAllPenerima():
     with Session(engine) as session:
         return session.exec(select(PenerimaDonasiEntity)).all()

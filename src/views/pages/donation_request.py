@@ -494,6 +494,11 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             return
 
         try:
+            try:
+                current_user_id = int(str(page.client_storage.get("idPengguna")))
+            except (TypeError, ValueError):
+                current_user_id = None
+
             uploaded_paths = []
             for img in images:
                 stored = upload_image(img["preview_path"], filename=Path(img["name"]).stem)
@@ -521,6 +526,8 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
                 "alamat": address_value,
                 "foto": foto_path,
             }
+            if current_user_id:
+                penerima_payload["idPengguna"] = current_user_id
             penerima = InsertPenerima(penerima_payload)
             if not getattr(penerima, "idPenerima", None):
                 raise ValueError("Recipient could not be created.")
