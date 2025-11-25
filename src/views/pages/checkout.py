@@ -1,8 +1,8 @@
 import flet as ft
 import os
 import re
-from components.footer_black import Footer_black
-from components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
 from controllers.BarangManager import BarangManager
 from database.query.barang import UpdateBarang
 from controllers.PengirimanManager import PengirimanManager
@@ -148,6 +148,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             validation_errors["email"] == "" and
             validation_errors["phone"] == "" and
             validation_errors["address"] == "" and
+            bool(pembeli_id) and
             not is_self_purchase and
             not is_sold_out
         )

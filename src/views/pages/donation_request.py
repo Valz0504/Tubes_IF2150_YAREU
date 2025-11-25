@@ -5,8 +5,8 @@ from pathlib import Path
 from database.query.penerima_donasi import InsertPenerima
 from utils.helper import upload_image, is_format_allowed
 from utils.maps_service import MapsService
-from components.navigation_bar import NavigationBar
-from components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")

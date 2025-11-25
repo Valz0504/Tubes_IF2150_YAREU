@@ -1,7 +1,7 @@
 import flet as ft
 import os
-from components.navigation_bar import NavigationBar
-from components.footer import Footer
+from ..components.navigation_bar import NavigationBar
+from ..components.footer import Footer
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")

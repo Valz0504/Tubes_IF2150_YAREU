@@ -1,29 +1,42 @@
 import os
 import sys
+from pathlib import Path
 import flet as ft
 
 # fix untuk import diluar pages
-current_path = os.path.dirname(os.path.abspath(__file__))
-src = os.path.abspath(os.path.join(current_path, ".."))
-if src not in sys.path:
-    sys.path.append(src)
+current_path = Path(__file__).resolve()
+search_paths = [current_path.parent] + list(current_path.parents)
+for candidate in search_paths:
+    direct_db = candidate / "database"
+    src_db = candidate / "src" / "database"
+    target_path = None
+    if direct_db.exists():
+        target_path = candidate
+    elif src_db.exists():
+        target_path = candidate / "src"
+
+    if target_path:
+        target_str = str(target_path)
+        if target_str not in sys.path:
+            sys.path.insert(0, target_str)
+        break
 
 from database.connection import create_db_and_tables
 
-from pages.home import HomePage
-from pages.donate_funds import DonateFundsPage
-from pages.donate_goods import DonateGoodsPage
-from pages.shop import ShopPage
-from pages.product_detail import ProductDetailPage
-from pages.product_tradein import ProductTradeInPage
-from pages.sell import SellPage
-from pages.checkout import CheckoutPage
-from pages.login import LoginPage
-from pages.register import RegisterPage
-from pages.profile import ProfilePage
-from pages.donation import DonationPage
-from pages.donation_request import DonationRequestPage
-from pages.donation_recipient_detail import DonationRecipientDetailPage
+from .pages.home import HomePage
+from .pages.donate_funds import DonateFundsPage
+from .pages.donate_goods import DonateGoodsPage
+from .pages.shop import ShopPage
+from .pages.product_detail import ProductDetailPage
+from .pages.product_tradein import ProductTradeInPage
+from .pages.sell import SellPage
+from .pages.checkout import CheckoutPage
+from .pages.login import LoginPage
+from .pages.register import RegisterPage
+from .pages.profile import ProfilePage
+from .pages.donation import DonationPage
+from .pages.donation_request import DonationRequestPage
+from .pages.donation_recipient_detail import DonationRecipientDetailPage
 
 icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
 

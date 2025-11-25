@@ -2,8 +2,8 @@ import flet as ft
 import os
 from pathlib import Path
 
-from components.navigation_bar import NavigationBar
-from components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
 from controllers.DonasiBarangManager import DonasiBarangManager
 
 # constants

@@ -1,7 +1,7 @@
 import flet as ft
 import os
-from components.footer_black import Footer_black
-from components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
 from controllers.UserManager import UserManager
 from controllers.BarangManager import BarangManager
 from controllers.PenjualanManager import PenjualanManager

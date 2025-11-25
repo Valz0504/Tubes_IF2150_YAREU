@@ -1,7 +1,7 @@
 import flet as ft
 import os
-from components.navigation_bar import NavigationBar
-from components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
 from database.query.penerima_donasi import GetPenerimaById
 
 # Constants
@@ -101,6 +101,14 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
     chipRefs = []
 
     def handle_donate_click(e):
+        if not current_uid:
+            page.open(ft.SnackBar(
+                ft.Text("Please log in before making a donation."),
+                bgcolor="#FF4444",
+            ))
+            page.update()
+            return
+
         if owner_id and current_uid and owner_id == current_uid:
             page.open(ft.SnackBar(
                 ft.Text("You cannot donate to your own request."),

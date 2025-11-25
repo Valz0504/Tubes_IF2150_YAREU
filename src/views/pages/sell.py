@@ -4,8 +4,8 @@ import re
 from pathlib import Path
 import base64
 from utils.helper import upload_image, is_format_allowed
-from components.footer_black import Footer_black
-from components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
 from database.query.penjual import GetPenjualByEmail, InsertPenjual, UpdatePenjual, GetPenjualById
 from database.query.barang import InsertBarang
 from controllers.UserManager import UserManager

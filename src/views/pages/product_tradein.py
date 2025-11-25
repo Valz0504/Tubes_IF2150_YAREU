@@ -1,8 +1,8 @@
 import flet as ft
 import os
 
-from components.navigation_bar import NavigationBar
-from components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
 from controllers.BarangManager import BarangManager
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")

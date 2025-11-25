@@ -1,6 +1,6 @@
 import flet as ft
 import os
-from components.navigation_bar import NavigationBar
+from ..components.navigation_bar import NavigationBar
 from controllers.UserManager import UserManager
 
 # Constants
