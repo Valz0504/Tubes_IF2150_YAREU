@@ -1,6 +1,7 @@
 import flet as ft
 import os
-from components.layout import Layout
+from ..components.navigation_bar import NavigationBar
+from ..components.footer import Footer
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -30,13 +31,13 @@ def HomePage(page: ft.Page) -> ft.View:
                     controls=[
                         ft.Text(
                             "Your Action to",
-                            size=46,
+                            size=58,
                             weight=ft.FontWeight.W_400,
                             font_family="SFPro",
                             color="#FFFFFF",
                             text_align=ft.TextAlign.CENTER,
                         ),
-                        ft.Container(height=-10),
+                        ft.Container(height=-50),
                         ft.Row(
                             controls=[
                                 ft.Text(
@@ -48,7 +49,7 @@ def HomePage(page: ft.Page) -> ft.View:
                                 ),
                                 ft.Text(
                                     " & ",
-                                    size=56,
+                                    size=58,
                                     weight=ft.FontWeight.W_400,
                                     font_family="SFPro",
                                     color="#FFFFFF",
@@ -66,9 +67,9 @@ def HomePage(page: ft.Page) -> ft.View:
                         ),
                     ],
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    spacing=4,
+                    spacing=10,
                 ),
-                ft.Container(height=20),
+                ft.Container(height=160),
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=0,
@@ -84,48 +85,52 @@ def HomePage(page: ft.Page) -> ft.View:
         expand=True,
     )
 
-    def info_card(title: str, subtitle: str, description: str, *, dark: bool):
-        return ft.Container(
-            col={"xs": 12, "md": 6},
-            content=ft.Column(
-                controls=[
-                    ft.Text(
-                        title,
-                        size=40,
-                        weight=ft.FontWeight.W_700,
-                        font_family="SFPro",
-                        color="#0088ff",
-                    ),
-                    ft.Text(
-                        subtitle,
-                        size=18,
-                        weight=ft.FontWeight.W_600,
-                        font_family="SFPro",
-                        color="#FFFFFF" if dark else "#000000",
-                    ),
-                    ft.Text(
-                        description,
-                        size=14,
-                        weight=ft.FontWeight.W_400,
-                        font_family="SFPro",
-                        color="#BDBDBD" if dark else "#666666",
-                    ),
-                ],
-                spacing=12,
-            ),
-            padding=ft.padding.all(32),
-            bgcolor="#2A2A2A" if dark else "#FFFFFF",
-            border_radius=50,
-            shadow=ft.BoxShadow(
-                color="#00000066" if dark else "#00000033",
-                blur_radius=26,
-                offset=ft.Offset(0, 12),
+    def info_card(title: str, subtitle: str, description: str, *, dark: bool, route: str, page):
+        return ft.GestureDetector(
+            on_tap=lambda e: page.go(route),
+            content=ft.Container(
+                col={"xs": 12, "md": 6},
+                content=ft.Column(
+                    controls=[
+                        ft.Text(
+                            title,
+                            size=40,
+                            weight=ft.FontWeight.W_700,
+                            font_family="SFPro",
+                            color="#0088ff",
+                        ),
+                        ft.Text(
+                            subtitle,
+                            size=18,
+                            weight=ft.FontWeight.W_600,
+                            font_family="SFPro",
+                            color="#FFFFFF" if dark else "#000000",
+                        ),
+                        ft.Text(
+                            description,
+                            size=14,
+                            weight=ft.FontWeight.W_400,
+                            font_family="SFPro",
+                            color="#BDBDBD" if dark else "#666666",
+                        ),
+                    ],
+                    spacing=12,
+                ),
+                padding=ft.padding.all(32),
+                height=280,
+                bgcolor="#2A2A2A" if dark else "#FFFFFF",
+                border_radius=50,
+                shadow=ft.BoxShadow(
+                    color="#00000066" if dark else "#00000033",
+                    blur_radius=26,
+                    offset=ft.Offset(0, 12),
+                ),
             ),
         )
 
     info_cards = ft.ResponsiveRow(
         columns=12,
-        spacing=20,
+        spacing=30,
         run_spacing=20,
         controls=[
             info_card(
@@ -137,6 +142,8 @@ def HomePage(page: ft.Page) -> ft.View:
                     "a smooth and transparent experience."
                 ),
                 dark=True,
+                route="/shop",
+                page=page
             ),
             info_card(
                 "Donation",
@@ -146,15 +153,60 @@ def HomePage(page: ft.Page) -> ft.View:
                     "submit details easily, and track donation status -- all through a streamlined and accountable system."
                 ),
                 dark=False,
+                route="/donation",
+                page=page
             ),
         ],
     )
 
-    return Layout(
-        page=page,
-        route="/",
-        children=[
-            hero_section,
-            info_cards,
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/", page=page)
+    # footer = Footer()
+    footer = ft.Container(
+        content = Footer(),
+        margin=ft.margin.only(top=-150),
+    )
+    # body = ft.Container(
+    #     content=ft.Column(
+    #         controls=[hero_section, info_cards, footer],
+    #         spacing=30,
+    #         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    #         expand=True,
+    #     ),
+    #     alignment=ft.alignment.top_center,
+    #     padding=ft.padding.symmetric(horizontal=20, vertical=10),
+    #     expand=True,
+    # )
+
+    need_padding = ft.Container(
+        content=ft.Column(
+            controls=[hero_section, info_cards],
+            spacing=0,
+            scroll=ft.ScrollMode.AUTO,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
+        alignment=ft.alignment.top_center,
+        padding=ft.padding.symmetric(horizontal=20, vertical=10),
+        expand=True,
+    )
+
+    scrollable_content = ft.Column(
+        controls=[
+            need_padding,
+            ft.Container(height=200, bgcolor="#161616"),
+            footer,
         ],
+        spacing=0,
+        scroll=ft.ScrollMode.AUTO,
+        expand=True,
+    )
+
+    return ft.View(
+        route="/",
+        appbar=nav_bar,
+        controls=[ft.SafeArea(content=scrollable_content, expand=True)],
+        bgcolor="#161616",
+        padding=0,
+        spacing=0,
+        scroll=ft.ScrollMode.AUTO,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )

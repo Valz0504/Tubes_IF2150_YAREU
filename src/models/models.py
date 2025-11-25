@@ -14,6 +14,7 @@ class PenggunaEntity(SQLModel, table=True):
 # C-01
 class DonaturEntity(SQLModel, table=True):
     idDonatur: Optional[int] = Field(default=None, primary_key=True)
+    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
@@ -22,15 +23,18 @@ class DonaturEntity(SQLModel, table=True):
 # C-05
 class PenerimaDonasiEntity(SQLModel, table=True):
     idPenerima: Optional[int] = Field(default=None, primary_key=True)
+    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
     alamat: Optional[str] = None
+    foto: Optional[str] = None
 
 
 # C-06
 class PenjualEntity(SQLModel, table=True):
     idPenjual: Optional[int] = Field(default=None, primary_key=True)
+    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
@@ -40,6 +44,7 @@ class PenjualEntity(SQLModel, table=True):
 # C-07
 class PembeliEntity(SQLModel, table=True):
     idPembeli: Optional[int] = Field(default=None, primary_key=True)
+    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
@@ -59,6 +64,7 @@ class BarangEntity(SQLModel, table=True):
         foreign_key="penjualentity.idPenjual"
     )
     harga: Optional[int] = None
+    isSold: bool = Field(default=False)
 
 
 # C-04

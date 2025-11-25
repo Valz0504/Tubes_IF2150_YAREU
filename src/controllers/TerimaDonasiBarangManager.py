@@ -2,7 +2,7 @@ from database.query.barang_donasi import GetBarangDonasiById, UpdateBarangDonasi
 
 # C-17
 class TerimaDonasiBarangManager:
-    def copyInfoDonasiBarang(self, idBarangDonasi: int):
+    def copyInfoDonasiBarang(idBarangDonasi: int):
         barang = GetBarangDonasiById(idBarangDonasi)
         if barang is None:
             return None
@@ -14,5 +14,5 @@ class TerimaDonasiBarangManager:
             "caraPengiriman": barang.caraPengiriman
         }
 
-    def updateStatus(self, idBarangDonasi: int, status: str):
+    def updateStatus(idBarangDonasi: int, status: str):
         return UpdateBarangDonasi(idBarangDonasi, {"status": status})

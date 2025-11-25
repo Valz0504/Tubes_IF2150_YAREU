@@ -13,6 +13,13 @@ def GetAllPembeli():
         return session.exec(select(PembeliEntity)).all()
 
 
+def GetPembeliByEmail(email: str):
+    with Session(engine) as session:
+        return session.exec(
+            select(PembeliEntity).where(PembeliEntity.email == email)
+        ).first()
+
+
 def InsertPembeli(data: dict):
     with Session(engine) as session:
         pembeli = PembeliEntity(**data)

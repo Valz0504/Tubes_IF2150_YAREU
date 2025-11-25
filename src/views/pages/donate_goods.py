@@ -1,7 +1,8 @@
 import flet as ft
 import os
-from components.navigation_bar import NavigationBar
-from components.footer_black import Footer_black
+from ..components.navigation_bar import NavigationBar
+from ..components.footer_black import Footer_black
+from database.query.penerima_donasi import GetPenerimaById
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -11,8 +12,28 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
-def DonateGoodsPage(page: ft.Page) -> ft.View:
+def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
     
+    def parse_int(value):
+        try:
+            return int(str(value))
+        except (TypeError, ValueError):
+            return None
+
+    recipient_name = "Recipient"
+    recipient_address = ""
+    owner_id = None
+    rec = None
+    if idPenerima:
+        try:
+            rec = GetPenerimaById(idPenerima)
+            if rec:
+                recipient_name = getattr(rec, "nama", recipient_name)
+                recipient_address = getattr(rec, "alamat", "") or ""
+                owner_id = parse_int(getattr(rec, "idPengguna", None))
+        except Exception as ex:
+            print(f"DonateGoods recipient load error: {ex}")
+    current_uid = parse_int(page.client_storage.get("idPengguna"))
 
     # Header with back button and title
     header_section = ft.Container(
@@ -43,7 +64,7 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
         padding=ft.padding.only(top=20, bottom=100),
     )
     
-    def info_card(title, children, border_radius=99, inner_padding=None):
+    def info_card(title, children, border_radius=50, inner_padding=None):
         return ft.Container(
             bgcolor="#F6F6F6",
             border_radius=border_radius,
@@ -123,9 +144,6 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
     phone_field = text_field(
         hint_text="Enter phone number",
     )
-    city_field = text_field(
-        hint_text="Enter city",
-    )
     address_field = text_field(
         hint_text="Enter full address",
     )
@@ -137,25 +155,38 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
             "category": category_field.value.strip(),
             "email": email_field.value.strip(),
             "phone": phone_field.value.strip(),
-            "city": city_field.value.strip(),
             "address": address_field.value.strip(),
+            "idPenerima": idPenerima,
         }
 
     def submit(payload: dict):
+        if not current_uid:
+            page.open(ft.SnackBar(
+                ft.Text("Please log in before making a donation."),
+                bgcolor="#FF4444",
+            ))
+            page.update()
+            return
+
+        if owner_id and current_uid and owner_id == current_uid:
+            page.open(ft.SnackBar(
+                ft.Text("You cannot donate to your own request."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
         print(payload)
-        # Panggil controller ntar
 
     def handle_submit(e):
         data = form_data()
         submit(data)
-        page.snack_bar = ft.SnackBar(
+        page.open(ft.SnackBar(
             ft.Text("Goods submission prepared. Ready to send to controller."),
             bgcolor="#1A1A1A",
-        )
-        page.snack_bar.open = True
+        ))
         page.update()
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation")
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
 
     main_section = ft.Container(
         content=ft.Column(
@@ -164,16 +195,22 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                     columns=12,
                     spacing=30,
                     controls=[
-                        ft.Container(
-                            col={"xs": 12, "md": 7},
-                            content=info_card(
-                                "General Information",
-                                [
-                                    form_field("Product Name", product_name_field),
-                                    form_field("Description", description_field),
-                                    form_field("Category", category_field),
-                                ],
+                ft.Container(
+                    col={"xs": 12, "md": 7},
+                    content=info_card(
+                        f"General Information\n(Recipient: {recipient_name})",
+                        [
+                            form_field("Product Name", product_name_field),
+                            form_field("Description", description_field),
+                            form_field("Category", category_field),
+                            ft.Text(
+                                f"Deliver to: {recipient_address or 'Recipient address will be shared after confirmation.'}",
+                                size=13,
+                                color="#555555",
                             ),
+                        ],
+                    ),
+                            border_radius=ft.border_radius.all(50),
                         ),
                         ft.Container(
                             col={"xs": 12, "md": 5},
@@ -236,16 +273,15 @@ def DonateGoodsPage(page: ft.Page) -> ft.View:
                             ],
                         )
                     ],
-                    border_radius=ft.border_radius.all(99),
+                    border_radius=ft.border_radius.all(50),
                     inner_padding=ft.padding.all(56),
                 ),
                 info_card(
                     "Shipping & Delivery",
                     [
-                        form_field("City", city_field),
                         form_field("Address", address_field),
                     ],
-                    border_radius=ft.border_radius.all(99),
+                    border_radius=ft.border_radius.all(50),
                     inner_padding=ft.padding.all(56),
                 ),
                 ft.Container(

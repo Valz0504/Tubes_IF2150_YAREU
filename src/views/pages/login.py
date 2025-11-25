@@ -1,6 +1,7 @@
 import flet as ft
 import os
-from components.layout import Layout
+from ..components.navigation_bar import NavigationBar
+from controllers.UserManager import UserManager
 
 # Constants
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
@@ -14,15 +15,60 @@ HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 def LoginPage(page: ft.Page) -> ft.View:
     
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
+
+    email_field = ft.Ref[ft.TextField]()
+    password_field = ft.Ref[ft.TextField]()
     
     def handle_sign_in(e):
-        # TODO: connect to backend authentication
-        pass
+        email = (email_field.current.value or "").strip() if email_field.current else ""
+        password = (password_field.current.value or "").strip() if password_field.current else ""
+
+        if not email or not password:
+            page.open(ft.SnackBar(
+                content=ft.Text("Email and password are required."),
+                bgcolor="#FF5252",
+            ))
+            page.update()
+            return
+
+        try:
+            auth_result = UserManager.authenticate(email, password)
+            if auth_result is None:
+                page.open(ft.SnackBar(
+                    content=ft.Text("Invalid email or password."),
+                    bgcolor="#FF5252",
+                ))
+                page.update()
+                return
+
+            pengguna = auth_result.get("pengguna")
+            pembeli = auth_result.get("pembeli")
+            penjual = auth_result.get("penjual")
+            donatur = auth_result.get("donatur")
+
+            page.client_storage.set("idPengguna", pengguna.idPengguna if pengguna else None)
+            page.client_storage.set("idPembeli", pembeli.idPembeli if pembeli else None)
+            page.client_storage.set("idPenjual", penjual.idPenjual if penjual else None)
+            page.client_storage.set("idDonatur", donatur.idDonatur if donatur else None)
+
+            page.open(ft.SnackBar(
+                content=ft.Text("Login successful."),
+                bgcolor="#00AA00",
+            ))
+            page.update()
+            page.go("/profile/general-info")
+        except Exception as ex:
+            page.open(ft.SnackBar(
+                content=ft.Text(f"Login failed: {ex}"),
+                bgcolor="#FF5252",
+            ))
+            page.update()
     
     def handle_google_sign_in(e):
         # TODO: connect to Google OAuth
         pass
     
+    # I ain't doing google sign in mmf jordhy :>
     def handle_forgot_password(e):
         # TODO: cavigate to password reset page
         pass
@@ -143,6 +189,7 @@ def LoginPage(page: ft.Page) -> ft.View:
                                 size=14,
                                 font_family="SFPro",
                             ),
+                            ref=email_field,
                             border_color="#FFFFFF",
                             focused_border_color="#0088ff",
                             border_radius=28,
@@ -180,6 +227,7 @@ def LoginPage(page: ft.Page) -> ft.View:
                             ),
                             password=True,
                             can_reveal_password=True,
+                            ref=password_field,
                             border_color="#FFFFFF",
                             focused_border_color="#0088ff",
                             border_radius=28,
@@ -232,24 +280,6 @@ def LoginPage(page: ft.Page) -> ft.View:
                     ),
                 ),
                 ft.Container(height=16),
-                # sign In with Google button
-                ft.OutlinedButton(
-                    content=ft.Text(
-                        "Sign In with Google",
-                        size=16,
-                        weight=ft.FontWeight.W_600,
-                        font_family="SFPro",
-                        color="#FFFFFF",
-                    ),
-                    on_click=handle_google_sign_in,
-                    width=float('inf'),
-                    height=50,
-                    style=ft.ButtonStyle(
-                        shape=ft.RoundedRectangleBorder(radius=28),
-                        side=ft.BorderSide(1, "#FFFFFF"),
-                        bgcolor="#161616",
-                    ),
-                ),
                 ft.Container(height=24),
                 # sign Up link
                 ft.Row(
@@ -326,9 +356,12 @@ def LoginPage(page: ft.Page) -> ft.View:
         expand=True,
     )
     
+    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/login", page=page)
+
     return ft.View(
         route="/login",
-        controls=[page_content],
+        appbar=nav_bar,
+        controls=[ft.SafeArea(content=page_content, expand=True)],
         bgcolor="#161616",
         padding=0,
         spacing=0,

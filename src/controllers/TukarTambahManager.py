@@ -5,7 +5,7 @@ from datetime import datetime
 class TukarTambahManager:
     # idBarangBaru, idPembeli, nilaiTambahan
 
-    def buatTukarTambah(self, data: dict):
+    def buatTukarTambah(data: dict):
         transaksi = {
             "idBarang": data["idBarangBaru"],
             "idPembeli": data["idPembeli"],
@@ -19,14 +19,14 @@ class TukarTambahManager:
         }
         return InsertTransaksi(transaksi)
 
-    def pilihJenisTukarTambah(self, jenis: str):
+    def pilihJenisTukarTambah(jenis: str):
         return jenis
 
-    def validasiDataTukarTambah(self, data: dict):
+    def validasiDataTukarTambah(data: dict):
         return True
 
-    def simpanTukarTambah(self, data: dict):
+    def simpanTukarTambah(data: dict):
         return data
 
-    def batalTukarTambah(self, idTukar: int):
+    def batalTukarTambah(idTukar: int):
         return {"id": idTukar, "status": "cancelled"}

@@ -8,7 +8,12 @@ authors = [
     { name = "Flet developer", email = "you@example.com" }
 ]
 dependencies = [
-  "flet==0.28.3"
+  "flet==0.28.3",
+  "sqlmodel==0.0.27",
+  "SQLAlchemy==2.0.44",
+  "psycopg2==2.9.11",
+  "python-dotenv==1.2.1",
+  "requests==2.32.5"
 ]
 
 [tool.flet]
@@ -18,7 +23,7 @@ org = "com.mycompany"
 
 # project display name that is used as an app title on Android and iOS home screens,
 # shown in window titles and about app dialogs on desktop.
-product = "YAREU Frontend"
+product = "YAREU"
 
 # company name to display in about app dialogs
 company = "Flet"
@@ -27,7 +32,7 @@ company = "Flet"
 copyright = "Copyright (C) 2025 by Flet"
 
 [tool.flet.app]
-path = "src/views"
+path = "src"
 
 [tool.uv]
 package = false
