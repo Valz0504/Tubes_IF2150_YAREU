@@ -12,7 +12,7 @@ from datetime import datetime
 
 # C-12
 class DonasiBarangManager:
-    def addDonasiBarang(data: dict):
+    def addDonasiBarang(self, data: dict):
         # namaBarang, deskripsi, kategori, idDonatur, idPenerima, caraPengiriman
         if GetDonaturById(data["idDonatur"]) is None:
             raise ValueError("Donatur tidak ditemukan.")
@@ -22,19 +22,19 @@ class DonasiBarangManager:
         data['status'] = 'pending'
         return InsertBarangDonasi(data)
     
-    def updateStatus(idBarangDonasi: int, status: str):
+    def updateStatus(self, idBarangDonasi: int, status: str):
         return UpdateBarangDonasi(idBarangDonasi, {"status": status})
     
-    def pilihTargetDonasi(idBarangDonasi: int, idPenerima: int):
+    def pilihTargetDonasi(self, idBarangDonasi: int, idPenerima: int):
         if GetPenerimaById(idPenerima) is None:
             raise ValueError("Penerima tidak ditemukan.")
         return UpdateBarangDonasi(idBarangDonasi, {"idPenerima": idPenerima})
     
-    def unggahBarang(idBarangDonasi: int, data: dict):
+    def unggahBarang(self, idBarangDonasi: int, data: dict):
         # foto, video
         return UpdateBarangDonasi(idBarangDonasi, data)
     
-    def copyInfoBarang(idBarangDonasi: int):
+    def copyInfoBarang(self, idBarangDonasi: int):
         barang = GetBarangDonasiById(idBarangDonasi)
         if barang is None:
             return None
@@ -49,14 +49,14 @@ class DonasiBarangManager:
             "caraPengiriman": barang.caraPengiriman
         }
 
-    def listByDonatur(idDonatur: int):
+    def listByDonatur(self, idDonatur: int):
         try:
             return GetBarangDonasiByDonatur(idDonatur) or []
         except Exception as e:
             print(f"DonasiBarangManager.listByDonatur error: {e}")
             return []
 
-    def listByPenerima(idPenerima: int):
+    def listByPenerima(self, idPenerima: int):
         try:
             return GetBarangDonasiByPenerima(idPenerima) or []
         except Exception as e:

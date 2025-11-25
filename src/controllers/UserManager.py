@@ -4,6 +4,7 @@ from database.query.donatur import GetDonaturByEmail, InsertDonatur
 from database.query.pembeli import GetPembeliByEmail, GetPembeliById, InsertPembeli
 from database.query.penjual import GetPenjualByEmail, GetPenjualById, InsertPenjual
 from database.query.pengguna import GetPenggunaByEmail, GetPenggunaById, InsertPengguna
+from database.query.penerima_donasi import GetPenerimaByEmail
 
 
 class UserManager:
@@ -42,6 +43,7 @@ class UserManager:
                 "pembeli": GetPembeliByEmail(email),
                 "penjual": GetPenjualByEmail(email),
                 "donatur": GetDonaturByEmail(email),
+                "penerima": GetPenerimaByEmail(email),
             }
         except Exception as e:
             print(f"UserManager.authenticate error: {e}")

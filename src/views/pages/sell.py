@@ -503,7 +503,6 @@ def SellPage(page: ft.Page) -> ft.View:
                 except Exception:
                     pass
 
-            # encode first image to base64 for foto
             foto_base64 = None
             if uploaded_images:
                 first = uploaded_images[0]

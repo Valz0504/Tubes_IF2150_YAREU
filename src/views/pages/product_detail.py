@@ -36,18 +36,33 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 return None
     is_sold_out = bool(getattr(product, "isSold", False))
 
-    def handle_checkout_click(e):
+    def handle_checkout_click(e, target_product=None):
+        target = target_product or product
+        if not target:
+            return
+
+        buyer_id = get_id(page.client_storage.get("idPembeli"))
+        if not buyer_id:
+            page.open(ft.SnackBar(
+                content=ft.Text("Please log in before checking out."),
+                bgcolor="#FFAA00",
+            ))
+            page.update()
+            return
+
         seller_id = get_id(page.client_storage.get("idPenjual"))
         is_self = bool(
-            product and getattr(product, "idPenjual", None) and seller_id and getattr(product, "idPenjual") == seller_id
+            target and getattr(target, "idPenjual", None) and seller_id and getattr(target, "idPenjual") == seller_id
         )
-        if is_sold_out:
+
+        if getattr(target, "isSold", False):
             page.open(ft.SnackBar(
                 content=ft.Text("This product has been sold out."),
                 bgcolor="#FFAA00",
             ))
             page.update()
             return
+
         if is_self:
             page.open(ft.SnackBar(
                 content=ft.Text("You cannot checkout your own product."),
@@ -55,7 +70,8 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ))
             page.update()
             return
-        page.go(f"/checkout?product_id={product.idBarang}")
+
+        page.go(f"/checkout?product_id={target.idBarang}")
 
     product_images = []
     if getattr(product, "foto", None):
@@ -503,7 +519,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                                     shape=ft.RoundedRectangleBorder(radius=15),
                                     padding=ft.padding.symmetric(horizontal=8, vertical=10),
                                 ),
-                                on_click=lambda e, p=rec_product: page.go(f"/checkout?product_id={p.idBarang}"),
+                                on_click=lambda e, p=rec_product: handle_checkout_click(e, p),
                             ),
                         ],
                         spacing=10,

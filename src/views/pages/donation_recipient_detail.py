@@ -1,10 +1,15 @@
 import flet as ft
 import os
 from pathlib import Path
+from sqlmodel import Session, select
 from ..components.navigation_bar import NavigationBar
 from ..components.footer_black import Footer_black
 from controllers.DonasiBarangManager import DonasiBarangManager
 from database.query.penerima_donasi import GetPenerimaById, GetAllPenerima
+from database.query.barang_donasi import GetBarangDonasiByPenerima
+from database.query.donatur import GetDonaturById
+from database.connection import engine
+from models.models import TransaksiEntity
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "assets")
 ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
@@ -208,7 +213,212 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
     section_description = create_expandable("Description", desc)
     section_deliverables = create_expandable("Deliverables", deliverable)
 
-    # RECOMMENDED ITEMS - ALGORITMA BARU: 4 RECIPIENT TERBARU
+    # DAFTAR DONATUR
+    def get_donations_list():
+        donations = []
+        if not idPenerima:
+            return donations
+        
+        try:
+            goods_donations = GetBarangDonasiByPenerima(idPenerima) or []
+            for item in goods_donations:
+                donatur_id = getattr(item, "idDonatur", None)
+                if donatur_id:
+                    try:
+                        donatur = GetDonaturById(donatur_id)
+                        donations.append({
+                            "id": getattr(item, "idBarangDonasi", 0),
+                            "type": "goods",
+                            "donatur_name": getattr(donatur, "nama", "Anonymous") if donatur else "Anonymous",
+                            "item_name": getattr(item, "namaBarang", "-"),
+                            "amount": None,
+                        })
+                    except Exception as e:
+                        print(f"Error fetching donatur for goods: {e}")
+            
+            with Session(engine) as session:
+                funds_donations = session.exec(
+                    select(TransaksiEntity).where(
+                        TransaksiEntity.idPenerima == idPenerima,
+                        TransaksiEntity.jenisTransaksi == "donasi_uang"
+                    )
+                ).all()
+                
+                for trans in funds_donations:
+                    donatur_id = getattr(trans, "idDonatur", None)
+                    if donatur_id:
+                        try:
+                            donatur = GetDonaturById(donatur_id)
+                            donations.append({
+                                "id": getattr(trans, "idTransaksi", 0),
+                                "type": "funds",
+                                "donatur_name": getattr(donatur, "nama", "Anonymous") if donatur else "Anonymous",
+                                "item_name": None,
+                                "amount": getattr(trans, "jumlah", 0),
+                            })
+                        except Exception as e:
+                            print(f"Error fetching donatur for funds: {e}")
+            
+            donations.sort(key=lambda x: x["id"], reverse=True)
+            
+        except Exception as e:
+            print(f"Error getting donations list: {e}")
+        
+        return donations
+
+    def create_donations_section():
+        expanded = ft.Ref[bool]()
+        expanded.current = False
+        content_container = ft.Ref[ft.Container]()
+        arrow_icon = ft.Ref[ft.IconButton]()
+        
+        donations = get_donations_list()
+        total_donors = len(donations)
+        total_funds = sum(d["amount"] for d in donations if d["type"] == "funds" and d["amount"])
+        
+        def toggle(e):
+            expanded.current = not expanded.current
+            content_container.current.visible = expanded.current
+            arrow_icon.current.icon = ft.Icons.KEYBOARD_ARROW_UP if expanded.current else ft.Icons.KEYBOARD_ARROW_DOWN
+            page.update()
+        
+        donation_items = []
+        
+        if not donations:
+            #empty state
+            donation_items.append(
+                ft.Container(
+                    padding=ft.padding.all(20),
+                    content=ft.Row(
+                        controls=[
+                            ft.Icon(ft.Icons.INBOX_OUTLINED, size=40, color="#CCCCCC"),
+                            ft.Container(width=15),
+                            ft.Text(
+                                "No donations yet",
+                                size=14,
+                                color="#999999",
+                                italic=True,
+                            ),
+                        ],
+                        alignment=ft.MainAxisAlignment.CENTER,
+                    ),
+                )
+            )
+        else:
+            for idx, donation in enumerate(donations):
+                if donation["type"] == "funds":
+                    icon = ft.Icon(ft.Icons.ATTACH_MONEY, size=24, color="#4CAF50")
+                    type_label = "Funds Donation"
+                    detail = f"Amount: IDR {int(donation['amount'] or 0):,}".replace(',', '.')
+                else:
+                    icon = ft.Icon(ft.Icons.CARD_GIFTCARD, size=24, color="#1188ff")
+                    type_label = "Goods Donation"
+                    detail = f"Item: {donation['item_name']}"
+                
+                #single donation item
+                item = ft.Column(
+                    controls=[
+                        ft.Row(
+                            controls=[
+                                icon,
+                                ft.Container(width=10),
+                                ft.Column(
+                                    controls=[
+                                        ft.Text(
+                                            donation["donatur_name"],
+                                            size=14,
+                                            weight=ft.FontWeight.W_600,
+                                            color="#161616",
+                                        ),
+                                        ft.Text(
+                                            type_label,
+                                            size=12,
+                                            color="#666666",
+                                        ),
+                                        ft.Text(
+                                            detail,
+                                            size=13,
+                                            color="#333333",
+                                            weight=ft.FontWeight.W_500,
+                                        ),
+                                    ],
+                                    spacing=2,
+                                ),
+                            ],
+                            vertical_alignment=ft.CrossAxisAlignment.START,
+                        ),
+                    ],
+                    spacing=0,
+                )
+                
+                donation_items.append(item)
+                
+                if idx < len(donations) - 1:
+                    donation_items.append(
+                        ft.Container(
+                            height=1,
+                            bgcolor="#E8E8E8",
+                            margin=ft.margin.symmetric(vertical=15),
+                        )
+                    )
+        
+        # Summary header text
+        summary_text = f"{total_donors} donor(s)"
+        if total_funds > 0:
+            summary_text += f" • Total Funds: IDR {int(total_funds):,}".replace(',', '.')
+        
+        return ft.Container(
+            bgcolor="#FFFFFF",
+            border_radius=30,
+            border=ft.border.all(1, "#E2E2E2"),
+            padding=20,
+            content=ft.Column(
+                controls=[
+                    # Header with summary
+                    ft.Row(
+                        controls=[
+                            ft.Column(
+                                controls=[
+                                    ft.Text(
+                                        "Daftar Donatur",
+                                        size=16,
+                                        weight=ft.FontWeight.W_700,
+                                        color="#161616",
+                                    ),
+                                    ft.Text(
+                                        summary_text,
+                                        size=12,
+                                        color="#666666",
+                                    ),
+                                ],
+                                spacing=2,
+                            ),
+                            ft.Container(expand=True),
+                            ft.IconButton(
+                                ref=arrow_icon,
+                                icon=ft.Icons.KEYBOARD_ARROW_DOWN,
+                                icon_size=20,
+                                on_click=toggle,
+                            ),
+                        ]
+                    ),
+                    # Content (donations list)
+                    ft.Container(
+                        ref=content_container,
+                        visible=False,
+                        content=ft.Column(
+                            controls=donation_items,
+                            spacing=0,
+                        ),
+                        padding=ft.padding.only(top=10),
+                    ),
+                ],
+                spacing=10,
+            ),
+        )
+    
+    section_donations = create_donations_section()
+
     def recipient_card(item):
         rid = getattr(item, "idPenerima", 0)
         name = getattr(item, "nama", "Recipient")
@@ -317,6 +527,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 sub_photos,
                 section_description,
                 section_deliverables,
+                section_donations,  # NEW: Daftar Donatur section
                 ft.Text(
                     "You might also want to see",
                     size=20,
