@@ -14,16 +14,26 @@ HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
 def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
 
+    def parse_int(value):
+        try:
+            return int(str(value))
+        except (TypeError, ValueError):
+            return None
+
     recipient_name = "Recipient"
     recipient_address = ""
+    owner_id = None
+    rec = None
     if idPenerima:
         try:
             rec = GetPenerimaById(idPenerima)
             if rec:
                 recipient_name = getattr(rec, "nama", recipient_name)
                 recipient_address = getattr(rec, "alamat", "") or ""
+                owner_id = parse_int(getattr(rec, "idPengguna", None))
         except Exception as ex:
             print(f"DonateFunds recipient load error: {ex}")
+    current_uid = parse_int(page.client_storage.get("idPengguna"))
 
     # Header with back button and title
     header_section = ft.Container(
@@ -91,11 +101,7 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
     chipRefs = []
 
     def handle_donate_click(e):
-        try:
-            my_recipient_id = int(str(page.client_storage.get("idPenerima")))
-        except (TypeError, ValueError):
-            my_recipient_id = None
-        if my_recipient_id and idPenerima and my_recipient_id == idPenerima:
+        if owner_id and current_uid and owner_id == current_uid:
             page.open(ft.SnackBar(
                 ft.Text("You cannot donate to your own request."),
                 bgcolor="#FFAA00",

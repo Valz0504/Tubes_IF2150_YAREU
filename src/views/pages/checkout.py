@@ -51,11 +51,22 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     }
 
     barang = BarangManager.get_product(product_id)
-    try:
-        current_seller_id = int(str(page.client_storage.get("idPenjual")))
-    except (TypeError, ValueError):
-        current_seller_id = None
-    is_self_purchase = bool(barang and getattr(barang, "idPenjual", None) and current_seller_id and getattr(barang, "idPenjual") == current_seller_id)
+
+    def parse_int(value):
+        try:
+            return int(str(value))
+        except (TypeError, ValueError):
+            return None
+
+    current_uid = parse_int(page.client_storage.get("idPengguna"))
+
+    seller_uid = None
+    if barang and getattr(barang, "idPenjual", None):
+        seller = BarangManager.get_seller(barang.idPenjual)
+        if seller:
+            seller_uid = parse_int(getattr(seller, "idPengguna", None))
+
+    is_self_purchase = bool(barang and seller_uid and current_uid and seller_uid == current_uid)
     is_sold_out = bool(getattr(barang, "isSold", False))
     shipping_cost_data = {"cost": 24000, "distance": 0} 
 
@@ -564,6 +575,10 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     def handle_checkout(e):
         if is_sold_out:
             page.open(ft.SnackBar(ft.Text("This product is already sold out."), bgcolor="#FFAA00"))
+            return
+
+        if seller_uid and current_uid:
+            page.open(ft.SnackBar(ft.Text("You cannot checkout your own listing."), bgcolor="#FFAA00"))
             return
 
         if not pembeli_id:
