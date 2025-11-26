@@ -522,6 +522,7 @@ def DonationRequestPage(page: ft.Page) -> ft.View:
             penerima_payload = {
                 "nama": data["title"],
                 "email": data["email"],
+                "deskripsi": data["description"],
                 "nomorTelepon": data["phone"],
                 "alamat": address_value,
                 "foto": foto_path,
