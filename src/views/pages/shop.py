@@ -12,9 +12,9 @@ HERO_DONATION_PATH = os.path.join(ASSETS_UI, "hero_shop_1.jpg")
 
 
 def ShopPage(page: ft.Page) -> ft.View:
-    
+
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
-    
+
     # state management
     current_page = ft.Ref[int]()
     current_page.current = 1
@@ -34,14 +34,14 @@ def ShopPage(page: ft.Page) -> ft.View:
         if p.kategori:
             categories_set.add(p.kategori)
     categories_list = ["All"] + sorted(categories_set)
-    
-    # HERO SECTION 
+
+    # HERO SECTION
     hero_section = ft.Container(
         width=1400,
         content=ft.Stack(
             controls=[
                 # ft.Container(
-                #     src=os.path.join(ASSETS_UI, "hero_donation.png"),  
+                #     src=os.path.join(ASSETS_UI, "hero_donation.png"),
                 #     width=1400,
                 #     height=400,
                 #     # bgcolor="#3A3A3A",
@@ -57,10 +57,8 @@ def ShopPage(page: ft.Page) -> ft.View:
                         height=500,
                         fit=ft.ImageFit.COVER,
                     ),
-                    alignment=ft.alignment.center
+                    alignment=ft.alignment.center,
                 ),
-
-
                 # overlay text
                 ft.Container(
                     content=ft.Column(
@@ -96,7 +94,7 @@ def ShopPage(page: ft.Page) -> ft.View:
         ),
         margin=ft.margin.only(bottom=0),
     )
-    
+
     # SELL ITEM SECTION
     sell_section = ft.Container(
         content=ft.Column(
@@ -132,7 +130,16 @@ def ShopPage(page: ft.Page) -> ft.View:
                         shape=ft.RoundedRectangleBorder(radius=20),
                         padding=ft.padding.symmetric(horizontal=40, vertical=15),
                     ),
-                    on_click=lambda e: page.go("/sell") if is_logged_in() else page.open(ft.SnackBar(ft.Text("Please log in before listing your product."), bgcolor="#FFAA00")),
+                    on_click=lambda e: (
+                        page.go("/sell")
+                        if is_logged_in()
+                        else page.open(
+                            ft.SnackBar(
+                                ft.Text("Please log in before listing your product."),
+                                bgcolor="#FFAA00",
+                            )
+                        )
+                    ),
                 ),
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -145,29 +152,35 @@ def ShopPage(page: ft.Page) -> ft.View:
         bgcolor="#F5F5F5",
         margin=ft.margin.only(bottom=40),
     )
-    
-    # FILTER & PRODUCT FUNCTIONS 
+
+    # FILTER & PRODUCT FUNCTIONS
     def get_filtered_products():
         filtered = all_products
-        
+
         if current_category.current != "All":
-            filtered = [p for p in filtered if (p.kategori or "") == current_category.current]
-        
+            filtered = [
+                p for p in filtered if (p.kategori or "") == current_category.current
+            ]
+
         if search_query.current:
-            filtered = [p for p in filtered if search_query.current.lower() in (p.namaBarang or "").lower()]
-        
+            filtered = [
+                p
+                for p in filtered
+                if search_query.current.lower() in (p.namaBarang or "").lower()
+            ]
+
         return filtered
-    
+
     def get_total_pages():
         total_products = len(get_filtered_products())
         return max(1, (total_products + products_per_page - 1) // products_per_page)
-    
+
     def get_current_products():
         filtered = get_filtered_products()
         start_idx = (current_page.current - 1) * products_per_page
         end_idx = start_idx + products_per_page
         return filtered[start_idx:end_idx]
-    
+
     # PRODUCT CARD
     def create_product_card(product):
         return ft.Container(
@@ -175,13 +188,17 @@ def ShopPage(page: ft.Page) -> ft.View:
                 controls=[
                     # product image placeholder
                     ft.Container(
-                        content=ft.Icon(
-                            name=ft.Icons.IMAGE_OUTLINED,
-                            size=60,
-                            color="#CCCCCC",
-                        ) if not getattr(product, "foto", None) else ft.Image(
-                            src_base64=product.foto,
-                            fit=ft.ImageFit.COVER,
+                        content=(
+                            ft.Icon(
+                                name=ft.Icons.IMAGE_OUTLINED,
+                                size=60,
+                                color="#CCCCCC",
+                            )
+                            if not getattr(product, "foto", None)
+                            else ft.Image(
+                                src_base64=product.foto,
+                                fit=ft.ImageFit.COVER,
+                            )
                         ),
                         width=250,
                         height=200,
@@ -189,7 +206,9 @@ def ShopPage(page: ft.Page) -> ft.View:
                         border_radius=15,
                         alignment=ft.alignment.center,
                         ink=True,
-                        on_click=lambda e, p=product: page.go(f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"),
+                        on_click=lambda e, p=product: page.go(
+                            f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"
+                        ),
                     ),
                     ft.Container(height=12),
                     # product name
@@ -204,12 +223,14 @@ def ShopPage(page: ft.Page) -> ft.View:
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
                         ink=True,
-                        on_click=lambda e, p=product: page.go(f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"),
+                        on_click=lambda e, p=product: page.go(
+                            f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"
+                        ),
                     ),
                     ft.Container(height=4),
                     # product price
                     ft.Text(
-                        f"IDR{int(product.harga or 0):,}".replace(',', '.'),
+                        f"IDR{int(product.harga or 0):,}".replace(",", "."),
                         size=18,
                         weight=ft.FontWeight.W_700,
                         font_family="SFPro",
@@ -230,9 +251,13 @@ def ShopPage(page: ft.Page) -> ft.View:
                                 bgcolor="#000000",
                                 style=ft.ButtonStyle(
                                     shape=ft.RoundedRectangleBorder(radius=15),
-                                    padding=ft.padding.symmetric(horizontal=8, vertical=10),
+                                    padding=ft.padding.symmetric(
+                                        horizontal=8, vertical=10
+                                    ),
                                 ),
-                                on_click=lambda e, p=product: page.go(f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"),
+                                on_click=lambda e, p=product: page.go(
+                                    f"/product/{p.idBarang}?from_page={current_page.current}&from_category={current_category.current}"
+                                ),
                             ),
                         ],
                         spacing=10,
@@ -245,7 +270,7 @@ def ShopPage(page: ft.Page) -> ft.View:
             padding=ft.padding.all(15),
             width=280,
         )
-    
+
     # SIDEBAR (CATEGORIES)
     def create_category_button(category):
         is_active = current_category.current == category
@@ -261,7 +286,7 @@ def ShopPage(page: ft.Page) -> ft.View:
             ink=True,
             on_click=lambda e, cat=category: handle_category_change(cat),
         )
-    
+
     sidebar = ft.Container(
         content=ft.Column(
             controls=[
@@ -303,8 +328,8 @@ def ShopPage(page: ft.Page) -> ft.View:
         width=200,
         padding=ft.padding.all(20),
     )
-    
-    # SEARCH BAR 
+
+    # SEARCH BAR
     search_field = ft.TextField(
         hint_text="Search in your favorite",
         hint_style=ft.TextStyle(
@@ -312,13 +337,11 @@ def ShopPage(page: ft.Page) -> ft.View:
             weight=ft.FontWeight.W_400,
             color="#B3B3B3",
         ),
-
         text_style=ft.TextStyle(
             size=14,
             weight=ft.FontWeight.W_500,
             color="#161616",
         ),
-
         border_radius=99,
         filled=True,
         bgcolor="#FFFFFF",
@@ -339,23 +362,19 @@ def ShopPage(page: ft.Page) -> ft.View:
         ),
         on_submit=lambda e: handle_search(),
     )
-    
-    # PAGINATION 
+
+    # PAGINATION
     def create_pagination():
         total_pages = get_total_pages()
         pagination_buttons = []
-        
+
         # previous button
         pagination_buttons.append(
             ft.TextButton(
                 content=ft.Row(
                     controls=[
                         ft.Icon(name=ft.Icons.CHEVRON_LEFT, size=16),
-                        ft.Text(
-                            "Previous",
-                            size=14,
-                            color="#161616"
-                        ),
+                        ft.Text("Previous", size=14, color="#161616"),
                     ],
                     spacing=4,
                 ),
@@ -363,7 +382,7 @@ def ShopPage(page: ft.Page) -> ft.View:
                 on_click=lambda e: handle_page_change(current_page.current - 1),
             )
         )
-        
+
         # page numbers
         for i in range(1, min(total_pages + 1, 7)):
             is_current = i == current_page.current
@@ -372,7 +391,9 @@ def ShopPage(page: ft.Page) -> ft.View:
                     content=ft.Text(
                         str(i),
                         size=14,
-                        weight=ft.FontWeight.W_600 if is_current else ft.FontWeight.W_400,
+                        weight=(
+                            ft.FontWeight.W_600 if is_current else ft.FontWeight.W_400
+                        ),
                         color="#FFFFFF" if is_current else "#000000",
                     ),
                     width=36,
@@ -384,18 +405,16 @@ def ShopPage(page: ft.Page) -> ft.View:
                     on_click=lambda e, page_num=i: handle_page_change(page_num),
                 )
             )
-        
+
         if total_pages > 6:
-            pagination_buttons.append(
-                ft.Text("...", size=14, color="#666666")
-            )
-        
+            pagination_buttons.append(ft.Text("...", size=14, color="#666666"))
+
         # next button
         pagination_buttons.append(
             ft.TextButton(
                 content=ft.Row(
                     controls=[
-                        ft.Text("Next", size=14, color ="#161616"),
+                        ft.Text("Next", size=14, color="#161616"),
                         ft.Icon(name=ft.Icons.CHEVRON_RIGHT, size=16),
                     ],
                     spacing=4,
@@ -404,24 +423,24 @@ def ShopPage(page: ft.Page) -> ft.View:
                 on_click=lambda e: handle_page_change(current_page.current + 1),
             )
         )
-        
+
         return ft.Row(
             controls=pagination_buttons,
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=8,
         )
-    
+
     # PRODUCT GRID
     product_grid = ft.Ref[ft.Column]()
     pagination_row = ft.Ref[ft.Row]()
-    
+
     def update_product_display():
         products = get_current_products()
-        
+
         # 3 products per row
         rows = []
         for i in range(0, len(products), 3):
-            row_products = products[i:i+3]
+            row_products = products[i : i + 3]
             rows.append(
                 ft.Row(
                     controls=[create_product_card(p) for p in row_products],
@@ -429,36 +448,36 @@ def ShopPage(page: ft.Page) -> ft.View:
                     alignment=ft.MainAxisAlignment.START,
                 )
             )
-        
+
         product_grid.current.controls = rows
         pagination_row.current.controls = [create_pagination()]
         page.update()
-    
-    # eVENT HANDLERS 
+
+    # eVENT HANDLERS
     def handle_category_change(category):
         current_category.current = category
         current_page.current = 1
         update_product_display()
-        
+
         # update sidebar buttons
         sidebar.content.controls[2] = ft.Column(
             controls=[create_category_button(cat) for cat in categories_list],
             spacing=8,
         )
         page.update()
-    
+
     def handle_search():
         search_query.current = search_field.value or ""
         current_page.current = 1
         update_product_display()
-    
+
     def handle_page_change(new_page):
         total_pages = get_total_pages()
         if 1 <= new_page <= total_pages:
             current_page.current = new_page
             update_product_display()
-    
-    # MAIN CONTENT 
+
+    # MAIN CONTENT
     main_content = ft.Column(
         controls=[
             # discover header + search
@@ -507,7 +526,7 @@ def ShopPage(page: ft.Page) -> ft.View:
         spacing=0,
         expand=True,
     )
-    
+
     # CONTENT BODY
     # initial load
     update_product_display()
@@ -532,7 +551,7 @@ def ShopPage(page: ft.Page) -> ft.View:
         margin=ft.margin.only(bottom=40, top=40),
         width=1400,
     )
-    
+
     # white rounded container that wraps everything below hero
     white_container = ft.Container(
         content=ft.Column(
@@ -547,16 +566,18 @@ def ShopPage(page: ft.Page) -> ft.View:
         padding=ft.padding.only(left=40, right=40, top=0, bottom=40),
         width=1400,
     )
-    
+
     # nav_bar = NavigationBar(on_nav=lambda route: page.go(route))
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop", page=page)
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/shop", page=page
+    )
 
     footer = ft.Container(
         content=Footer_black(),
         margin=ft.margin.only(top=-150),
     )
 
-    need_padding= ft.Container(
+    need_padding = ft.Container(
         content=ft.Column(
             controls=[
                 hero_section,
@@ -586,7 +607,7 @@ def ShopPage(page: ft.Page) -> ft.View:
 
     return ft.View(
         route="/shop",
-        appbar= nav_bar,
+        appbar=nav_bar,
         controls=[ft.SafeArea(content=scrollable_content, expand=True)],
         bgcolor="#FFFFFF",
         padding=0,

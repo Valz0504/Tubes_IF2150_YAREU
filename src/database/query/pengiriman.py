@@ -34,7 +34,7 @@ def UpdatePengiriman(idPengiriman: int, data: dict):
         kirim = session.get(PengirimanEntity, idPengiriman)
         if kirim is None:
             return None
-        
+
         for key, value in data.items():
             setattr(kirim, key, value)
 

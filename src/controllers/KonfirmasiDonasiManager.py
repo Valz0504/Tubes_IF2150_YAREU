@@ -1,5 +1,6 @@
 from database.query.transaksi import GetTransaksiById, UpdateTransaksi
 
+
 # C-15
 class KonfirmasiDonasiManager:
     # Accepted, Denied, Pending
@@ -13,7 +14,7 @@ class KonfirmasiDonasiManager:
         transaksi = GetTransaksiById(idTransaksi)
         if transaksi is None:
             return None
-        return transaksi['status']
+        return transaksi["status"]
 
     def updateStatusKonfirmasi(idTransaksi: int, status: str):
         return UpdateTransaksi(idTransaksi, {"status": status})

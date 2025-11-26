@@ -1,6 +1,7 @@
 from database.query.transaksi import InsertTransaksi
 from datetime import datetime
 
+
 # C-23
 class TukarTambahManager:
     # idBarangBaru, idPembeli, nilaiTambahan
@@ -15,7 +16,7 @@ class TukarTambahManager:
             "status": "selesai",
             "tanggal": datetime.now(),
             "idDonatur": None,
-            "idPenerima": None
+            "idPenerima": None,
         }
         return InsertTransaksi(transaksi)
 

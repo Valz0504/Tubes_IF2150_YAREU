@@ -16,7 +16,6 @@ class BarangManager:
             print(f"BarangManager.list_products error: {e}")
             return []
 
-    
     def get_product(product_id: int):
         try:
             return GetBarangById(product_id)
@@ -24,7 +23,6 @@ class BarangManager:
             print(f"BarangManager.get_product error: {e}")
             return None
 
-    
     def get_seller(penjual_id: Optional[int]):
         try:
             if penjual_id is None:
@@ -34,7 +32,6 @@ class BarangManager:
             print(f"BarangManager.get_seller error: {e}")
             return None
 
-    
     def get_by_seller(penjual_id: Optional[int]):
         try:
             if penjual_id is None:
@@ -44,7 +41,6 @@ class BarangManager:
             print(f"BarangManager.get_by_seller error: {e}")
             return []
 
-    
     def get_recommendations(product: Any):
         recs: List[Any] = []
         if product is None:
@@ -56,7 +52,8 @@ class BarangManager:
                     [
                         p
                         for p in BarangManager.get_by_seller(product.idPenjual)
-                        if getattr(p, "idBarang", None) != getattr(product, "idBarang", None)
+                        if getattr(p, "idBarang", None)
+                        != getattr(product, "idBarang", None)
                     ]
                 )
         except Exception as e:
@@ -65,9 +62,14 @@ class BarangManager:
         if len(recs) < 4:
             try:
                 for p in BarangManager.list_products():
-                    if getattr(p, "idBarang", None) == getattr(product, "idBarang", None):
+                    if getattr(p, "idBarang", None) == getattr(
+                        product, "idBarang", None
+                    ):
                         continue
-                    if getattr(product, "kategori", None) and p.kategori != product.kategori:
+                    if (
+                        getattr(product, "kategori", None)
+                        and p.kategori != product.kategori
+                    ):
                         continue
                     if p not in recs:
                         recs.append(p)

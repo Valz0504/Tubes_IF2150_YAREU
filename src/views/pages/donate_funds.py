@@ -13,6 +13,7 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
+
 def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
 
     def parse_int(value):
@@ -67,7 +68,7 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
         ),
         padding=ft.padding.only(top=20, bottom=100),
     )
-    
+
     def info_card(title, children):
         return ft.Container(
             bgcolor="#F6F6F6",
@@ -149,15 +150,27 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
             ft.Row(
                 controls=[
                     ft.Text("Subtotal", size=16, color="#000000"),
-                    ft.Text(subtotal_text.value, size=16, weight=ft.FontWeight.W_600, color="#000000"),
+                    ft.Text(
+                        subtotal_text.value,
+                        size=16,
+                        weight=ft.FontWeight.W_600,
+                        color="#000000",
+                    ),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
             ft.Divider(color="#DCDCDC"),
             ft.Row(
                 controls=[
-                    ft.Text("Total", size=20, weight=ft.FontWeight.W_600, color="#000000"),
-                    ft.Text(total_text.value, size=20, weight=ft.FontWeight.W_700, color="#000000"),
+                    ft.Text(
+                        "Total", size=20, weight=ft.FontWeight.W_600, color="#000000"
+                    ),
+                    ft.Text(
+                        total_text.value,
+                        size=20,
+                        weight=ft.FontWeight.W_700,
+                        color="#000000",
+                    ),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
@@ -166,60 +179,76 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
 
     def handle_donate_click(e):
         if current_uid == None:
-            page.open(ft.SnackBar(
-                ft.Text("Please log in before making a donation."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please log in before making a donation."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
         amount = parse_amount_value()
         if amount <= 0:
-            page.open(ft.SnackBar(
-                ft.Text("Please enter a valid donation amount."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please enter a valid donation amount."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
         if owner_id and current_uid and owner_id == current_uid:
-            page.open(ft.SnackBar(
-                ft.Text("You cannot donate to your own request."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("You cannot donate to your own request."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
         if current_donatur_id is None:
-            page.open(ft.SnackBar(
-                ft.Text("Please log in as a donor before making a donation."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please log in as a donor before making a donation."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
         if idPenerima is None:
-            page.open(ft.SnackBar(
-                ft.Text("Recipient information is missing."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Recipient information is missing."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
 
         try:
-            donation_manager.addDonasiUang({
-                "idDonatur": current_donatur_id,
-                "idPenerima": idPenerima,
-                "jumlah": amount,
-                "metodePembayaran": selected.current,
-            })
-            page.open(ft.SnackBar(
-                ft.Text("Donation submitted."),
-                bgcolor="#0066FF",
-            ))
+            donation_manager.addDonasiUang(
+                {
+                    "idDonatur": current_donatur_id,
+                    "idPenerima": idPenerima,
+                    "jumlah": amount,
+                    "metodePembayaran": selected.current,
+                }
+            )
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Donation submitted."),
+                    bgcolor="#0066FF",
+                )
+            )
             page.update()
             page.go("/profile/orders-activity")
         except Exception as ex:
-            page.open(ft.SnackBar(
-                ft.Text(f"Donation failed: {ex}"),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text(f"Donation failed: {ex}"),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
 
     def refreshChip():
@@ -258,8 +287,10 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
             ),
             ink=True,
         )
-    
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
+
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/donation", page=page
+    )
 
     main_section = ft.Container(
         content=ft.ResponsiveRow(
@@ -290,7 +321,9 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                                         controls=[
                                             make_input(label="Email*", expand=True),
                                             ft.Container(width=16),
-                                            make_input(label="Phone number*", expand=True),
+                                            make_input(
+                                                label="Phone number*", expand=True
+                                            ),
                                         ],
                                         spacing=0,
                                     ),
@@ -330,7 +363,11 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                                             bgcolor="#F0F0F0",
                                             border_radius=25,
                                             alignment=ft.alignment.center,
-                                            content=ft.Icon(ft.Icons.VOLUNTEER_ACTIVISM, size=36, color="#8A8A8A"),
+                                            content=ft.Icon(
+                                                ft.Icons.VOLUNTEER_ACTIVISM,
+                                                size=36,
+                                                color="#8A8A8A",
+                                            ),
                                         ),
                                         ft.Column(
                                             controls=[
@@ -338,10 +375,11 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                                                     recipient_name,
                                                     size=18,
                                                     weight=ft.FontWeight.W_600,
-                                                    color='#000000'
+                                                    color="#000000",
                                                 ),
                                                 ft.Text(
-                                                    recipient_address or "City not specified",
+                                                    recipient_address
+                                                    or "City not specified",
                                                     size=14,
                                                     color="#8A8A8A",
                                                 ),
@@ -367,7 +405,7 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                                         "E-Wallet",
                                         size=14,
                                         weight=ft.FontWeight.W_600,
-                                        color='#000000'
+                                        color="#000000",
                                     ),
                                     ft.Row(
                                         wrap=True,
@@ -383,7 +421,7 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                                         "Transfer",
                                         size=14,
                                         weight=ft.FontWeight.W_600,
-                                        color='#000000'
+                                        color="#000000",
                                     ),
                                     ft.Row(
                                         controls=[
@@ -408,7 +446,9 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                                             color="#FFFFFF",
                                             expand=True,
                                             style=ft.ButtonStyle(
-                                                shape=ft.RoundedRectangleBorder(radius=40),
+                                                shape=ft.RoundedRectangleBorder(
+                                                    radius=40
+                                                ),
                                             ),
                                             on_click=handle_donate_click,
                                         ),
@@ -445,7 +485,6 @@ def DonateFundsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
         scroll=ft.ScrollMode.AUTO,
         expand=True,
     )
-
 
     return ft.View(
         appbar=nav_bar,

@@ -1,6 +1,7 @@
 from database.query.transaksi import InsertTransaksi
 from datetime import datetime
 
+
 # C-25
 class AjuanTukarTambahManager:
     # idPembeli, idBarang, nilaiTambahan

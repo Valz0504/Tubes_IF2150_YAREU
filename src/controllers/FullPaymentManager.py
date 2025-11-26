@@ -1,5 +1,6 @@
 from database.query.transaksi import GetTransaksiById, UpdateTransaksi
 
+
 # C-21
 class FullPaymentManager:
     # idBarang, idPembeli, jumlah, metodePembayaran
@@ -19,7 +20,9 @@ class FullPaymentManager:
         return transaksi.jumlah
 
     def bayarPembelian(idTransaksi: int, metode: str):
-        return UpdateTransaksi(idTransaksi, { "status": "dibayar", "metodePembayaran": metode })
+        return UpdateTransaksi(
+            idTransaksi, {"status": "dibayar", "metodePembayaran": metode}
+        )
 
     def simpanTransaksi(data: dict):
         return data

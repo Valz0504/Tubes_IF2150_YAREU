@@ -14,7 +14,11 @@ def ProductTradeInPage(page: ft.Page, product_id: int | None = None) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
     product = BarangManager.get_product(product_id) if product_id else None
-    seller = BarangManager.get_seller(product.idPenjual) if product and getattr(product, "idPenjual", None) else None
+    seller = (
+        BarangManager.get_seller(product.idPenjual)
+        if product and getattr(product, "idPenjual", None)
+        else None
+    )
 
     title = getattr(product, "namaBarang", "Trade In")
     seller_name = getattr(seller, "nama", "Unknown seller")
@@ -48,7 +52,12 @@ def ProductTradeInPage(page: ft.Page, product_id: int | None = None) -> ft.View:
         content=ft.Column(
             spacing=16,
             controls=[
-                ft.Text("Trade In Contact", size=24, weight=ft.FontWeight.W_700, color="#000000"),
+                ft.Text(
+                    "Trade In Contact",
+                    size=24,
+                    weight=ft.FontWeight.W_700,
+                    color="#000000",
+                ),
                 ft.Text(f"Product: {title}", size=16, color="#333333"),
                 ft.Divider(height=1, color="#E0E0E0"),
                 *[info_row(label, value) for label, value in info_items],
@@ -69,9 +78,15 @@ def ProductTradeInPage(page: ft.Page, product_id: int | None = None) -> ft.View:
                         icon=ft.Icons.ARROW_BACK,
                         icon_size=30,
                         icon_color="#000000",
-                        on_click=lambda e: page.go(f"/product/{product_id}") if product_id else page.go("/shop"),
+                        on_click=lambda e: (
+                            page.go(f"/product/{product_id}")
+                            if product_id
+                            else page.go("/shop")
+                        ),
                     ),
-                    ft.Text("Trade In", size=32, weight=ft.FontWeight.W_700, color="#000000"),
+                    ft.Text(
+                        "Trade In", size=32, weight=ft.FontWeight.W_700, color="#000000"
+                    ),
                 ],
                 alignment=ft.MainAxisAlignment.START,
             ),
@@ -90,7 +105,9 @@ def ProductTradeInPage(page: ft.Page, product_id: int | None = None) -> ft.View:
                             content=content,
                             padding=ft.padding.symmetric(horizontal=40, vertical=30),
                             bgcolor="#FFFFFF",
-                            border_radius=ft.border_radius.only(top_left=99, top_right=99),
+                            border_radius=ft.border_radius.only(
+                                top_left=99, top_right=99
+                            ),
                         ),
                         footer,
                     ],

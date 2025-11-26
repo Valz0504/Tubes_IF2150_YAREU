@@ -15,8 +15,9 @@ FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf"
 LOGO_PATH = os.path.join(ASSETS_UI, "logo.png")
 HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
+
 def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
-    
+
     def parse_int(value):
         try:
             return int(str(value))
@@ -69,7 +70,7 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
         ),
         padding=ft.padding.only(top=20, bottom=100),
     )
-    
+
     def info_card(title, children, border_radius=50, inner_padding=None):
         return ft.Container(
             bgcolor="#F6F6F6",
@@ -205,20 +206,24 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
         if not e.files:
             return
         if len(images) >= 1:
-            page.open(ft.SnackBar(
-                ft.Text("Only one image is allowed."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Only one image is allowed."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
         for file in e.files:
             if len(images) >= 1:
                 break
             if not is_format_allowed(file.name):
-                page.open(ft.SnackBar(
-                    ft.Text("Please upload PNG, JPG, JPEG, WEBP, HEIC, or GIF."),
-                    bgcolor="#FF4444",
-                ))
+                page.open(
+                    ft.SnackBar(
+                        ft.Text("Please upload PNG, JPG, JPEG, WEBP, HEIC, or GIF."),
+                        bgcolor="#FF4444",
+                    )
+                )
                 page.update()
                 continue
             images.append(
@@ -232,10 +237,12 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
 
     def trigger_file_picker(e):
         if len(images) >= 1:
-            page.open(ft.SnackBar(
-                ft.Text("You can upload only one image."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("You can upload only one image."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
         file_picker.on_result = on_file_picked
@@ -259,75 +266,95 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
 
     def submit(payload: dict):
         if current_uid == None:
-            page.open(ft.SnackBar(
-                ft.Text("Please log in before making a donation."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please log in before making a donation."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
 
         if owner_id and current_uid and owner_id == current_uid:
-            page.open(ft.SnackBar(
-                ft.Text("You cannot donate to your own request."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("You cannot donate to your own request."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
 
         if not current_donatur_id:
-            page.open(ft.SnackBar(
-                ft.Text("Please log in as a donor before making a donation."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please log in as a donor before making a donation."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
 
         if not payload.get("idPenerima"):
-            page.open(ft.SnackBar(
-                ft.Text("Recipient information is missing."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Recipient information is missing."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
 
         if not payload["product_name"]:
-            page.open(ft.SnackBar(
-                ft.Text("Product name is required."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Product name is required."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
 
         if not images:
-            page.open(ft.SnackBar(
-                ft.Text("Please upload at least one image."),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please upload at least one image."),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
             return
 
         try:
             foto_path = None
             if images:
-                stored_path = upload_image(images[0]["preview_path"], filename=Path(images[0]["name"]).stem)
+                stored_path = upload_image(
+                    images[0]["preview_path"], filename=Path(images[0]["name"]).stem
+                )
                 if stored_path:
                     foto_obj = Path(stored_path)
                     if not foto_obj.is_absolute():
-                        foto_obj = (Path(__file__).resolve().parents[2] / foto_obj).resolve()
+                        foto_obj = (
+                            Path(__file__).resolve().parents[2] / foto_obj
+                        ).resolve()
                     foto_path = foto_obj.as_posix()
-            manager.addDonasiBarang({
-                "namaBarang": payload["product_name"],
-                "deskripsi": payload["description"],
-                "kategori": payload["category"],
-                "idDonatur": current_donatur_id,
-                "idPenerima": payload["idPenerima"],
-                "caraPengiriman": "kurir",
-                "foto": foto_path,
-            })
-            page.open(ft.SnackBar(
-                ft.Text("Goods donation submitted."),
-                bgcolor="#00AA00",
-            ))
+            manager.addDonasiBarang(
+                {
+                    "namaBarang": payload["product_name"],
+                    "deskripsi": payload["description"],
+                    "kategori": payload["category"],
+                    "idDonatur": current_donatur_id,
+                    "idPenerima": payload["idPenerima"],
+                    "caraPengiriman": "kurir",
+                    "foto": foto_path,
+                }
+            )
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Goods donation submitted."),
+                    bgcolor="#00AA00",
+                )
+            )
             product_name_field.value = ""
             description_field.value = ""
             category_field.value = ""
@@ -339,17 +366,21 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
             page.update()
             page.go("/profile/orders-activity")
         except Exception as ex:
-            page.open(ft.SnackBar(
-                ft.Text(f"Failed to submit donation: {ex}"),
-                bgcolor="#FF4444",
-            ))
+            page.open(
+                ft.SnackBar(
+                    ft.Text(f"Failed to submit donation: {ex}"),
+                    bgcolor="#FF4444",
+                )
+            )
             page.update()
 
     def handle_submit(e):
         data = form_data()
         submit(data)
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/donation", page=page
+    )
 
     main_section = ft.Container(
         content=ft.Column(
@@ -358,21 +389,21 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
                     columns=12,
                     spacing=30,
                     controls=[
-                ft.Container(
-                    col={"xs": 12, "md": 7},
-                    content=info_card(
-                        f"General Information\n(Recipient: {recipient_name})",
-                        [
-                            form_field("Product Name", product_name_field),
-                            form_field("Description", description_field),
-                            form_field("Category", category_field),
-                            ft.Text(
-                                f"Deliver to: {recipient_address or 'Recipient address will be shared after confirmation.'}",
-                                size=13,
-                                color="#555555",
+                        ft.Container(
+                            col={"xs": 12, "md": 7},
+                            content=info_card(
+                                f"General Information\n(Recipient: {recipient_name})",
+                                [
+                                    form_field("Product Name", product_name_field),
+                                    form_field("Description", description_field),
+                                    form_field("Category", category_field),
+                                    ft.Text(
+                                        f"Deliver to: {recipient_address or 'Recipient address will be shared after confirmation.'}",
+                                        size=13,
+                                        color="#555555",
+                                    ),
+                                ],
                             ),
-                        ],
-                    ),
                             border_radius=ft.border_radius.all(50),
                         ),
                         ft.Container(
@@ -466,7 +497,6 @@ def DonateGoodsPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
         scroll=ft.ScrollMode.AUTO,
         expand=True,
     )
-
 
     return ft.View(
         appbar=nav_bar,

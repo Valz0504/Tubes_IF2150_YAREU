@@ -23,7 +23,9 @@ def GetBarangDonasiByDonatur(idDonatur: int):
 def GetBarangDonasiByPenerima(idPenerima: int):
     with Session(engine) as session:
         return session.exec(
-            select(BarangDonasiEntity).where(BarangDonasiEntity.idPenerima == idPenerima)
+            select(BarangDonasiEntity).where(
+                BarangDonasiEntity.idPenerima == idPenerima
+            )
         ).all()
 
 

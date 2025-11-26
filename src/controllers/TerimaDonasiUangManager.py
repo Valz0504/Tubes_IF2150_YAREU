@@ -1,5 +1,6 @@
 from database.query.transaksi import GetTransaksiById, UpdateTransaksi
 
+
 # C-13
 class TerimaDonasiUangManager:
     def copyInfoDonasiUang(idTransaksi: int):
@@ -11,7 +12,7 @@ class TerimaDonasiUangManager:
             "jumlah": transaksi.jumlah,
             "status": transaksi.status,
             "metodePembayaran": transaksi.metodePembayaran,
-            "tanggal": transaksi.tanggal
+            "tanggal": transaksi.tanggal,
         }
 
     def updateStatus(idTransaksi: int, status: str):

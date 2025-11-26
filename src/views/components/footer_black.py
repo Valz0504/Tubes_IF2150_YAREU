@@ -1,6 +1,7 @@
 import flet as ft
 import os
 
+
 def Footer_black():
 
     ASSETS_UI = os.path.join(os.path.dirname(__file__), "..", "assets", "ui")

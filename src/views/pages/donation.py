@@ -15,6 +15,7 @@ DEFAULT_IMG = os.path.join(ASSETS_UI, "product_sample.jpg")
 BASE_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = Path(__file__).resolve().parents[3]
 
+
 def resolve(path: str | None):
     if not path:
         return Path(DEFAULT_IMG).resolve().as_posix()
@@ -37,6 +38,7 @@ def resolve(path: str | None):
         if c and c.exists():
             return c.resolve().as_posix()
     return Path(DEFAULT_IMG).resolve().as_posix()
+
 
 def DonationPage(page: ft.Page) -> ft.View:
 
@@ -111,18 +113,24 @@ def DonationPage(page: ft.Page) -> ft.View:
                         controls=[
                             ft.Text(
                                 "Give",
-                                size=52, weight=ft.FontWeight.W_700,
-                                font_family="SFPro", color="white",
+                                size=52,
+                                weight=ft.FontWeight.W_700,
+                                font_family="SFPro",
+                                color="white",
                             ),
                             ft.Text(
                                 "With",
-                                size=52, weight=ft.FontWeight.W_700,
-                                font_family="SFPro", color="white",
+                                size=52,
+                                weight=ft.FontWeight.W_700,
+                                font_family="SFPro",
+                                color="white",
                             ),
                             ft.Text(
                                 "Purpose",
-                                size=52, weight=ft.FontWeight.W_700,
-                                font_family="SFPro", color="white",
+                                size=52,
+                                weight=ft.FontWeight.W_700,
+                                font_family="SFPro",
+                                color="white",
                             ),
                         ],
                         spacing=0,
@@ -169,7 +177,16 @@ def DonationPage(page: ft.Page) -> ft.View:
                         shape=ft.RoundedRectangleBorder(radius=20),
                         padding=ft.padding.symmetric(horizontal=40, vertical=15),
                     ),
-                    on_click=lambda e: page.go("/donation_request") if is_logged_in else page.open(ft.SnackBar(ft.Text("Please log in before opening a donation."), bgcolor="#FFAA00")),
+                    on_click=lambda e: (
+                        page.go("/donation_request")
+                        if is_logged_in
+                        else page.open(
+                            ft.SnackBar(
+                                ft.Text("Please log in before opening a donation."),
+                                bgcolor="#FFAA00",
+                            )
+                        )
+                    ),
                 ),
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -233,7 +250,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                         name,
                         size=14,
                         max_lines=2,
-                        color = "#161616",
+                        color="#161616",
                         overflow=ft.TextOverflow.ELLIPSIS,
                         weight=ft.FontWeight.W_600,
                         font_family="SFPro",
@@ -247,7 +264,9 @@ def DonationPage(page: ft.Page) -> ft.View:
                         alignment=ft.alignment.center,
                         border_radius=20,
                         ink=True,
-                        on_click=lambda e, pid=idPenerima: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
+                        on_click=lambda e, pid=idPenerima: page.go(
+                            f"/donation_recipient_detail?idPenerima={pid}"
+                        ),
                     ),
                 ],
                 spacing=0,
@@ -267,11 +286,7 @@ def DonationPage(page: ft.Page) -> ft.View:
                 content=ft.Row(
                     controls=[
                         ft.Icon(name=ft.Icons.CHEVRON_LEFT, size=16),
-                        ft.Text(
-                            "Previous",
-                            size=14,
-                            color="#161616"
-                        ),
+                        ft.Text("Previous", size=14, color="#161616"),
                     ],
                     spacing=4,
                 ),
@@ -304,7 +319,7 @@ def DonationPage(page: ft.Page) -> ft.View:
             ft.TextButton(
                 content=ft.Row(
                     controls=[
-                        ft.Text("Next", size=14, color ="#161616"),
+                        ft.Text("Next", size=14, color="#161616"),
                         ft.Icon(name=ft.Icons.CHEVRON_RIGHT, size=16),
                     ],
                     spacing=4,
@@ -322,14 +337,14 @@ def DonationPage(page: ft.Page) -> ft.View:
     def update_display():
         if recipients_grid.current is None or pagination_row.current is None:
             return
-        
+
         items = get_current_items()
         rows = []
 
         if items:
             # 4 per row
             for i in range(0, len(items), 4):
-                chunk = items[i:i+4]
+                chunk = items[i : i + 4]
                 rows.append(
                     ft.Row(
                         controls=[recipient_card(x) for x in chunk],
@@ -362,7 +377,8 @@ def DonationPage(page: ft.Page) -> ft.View:
         if 1 <= num <= total:
             current_page.current = num
             update_display()
-    # Main Content   
+
+    # Main Content
     main_content = ft.Column(
         controls=[
             # discover header + search
@@ -410,7 +426,7 @@ def DonationPage(page: ft.Page) -> ft.View:
         ],
         spacing=0,
         expand=True,
-    )  
+    )
 
     content_body = ft.Row(
         controls=[
@@ -438,13 +454,14 @@ def DonationPage(page: ft.Page) -> ft.View:
         width=1400,
     )
 
-
     # footer = Footer_black()
     footer = ft.Container(
         content=Footer_black(),
         margin=ft.margin.only(top=-150),
     )
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/donation", page=page)
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/donation", page=page
+    )
 
     need_padding = ft.Container(
         content=ft.Column(

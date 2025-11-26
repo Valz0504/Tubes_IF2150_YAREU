@@ -6,7 +6,12 @@ import base64
 from utils.helper import upload_image, is_format_allowed
 from ..components.footer_black import Footer_black
 from ..components.navigation_bar import NavigationBar
-from database.query.penjual import GetPenjualByEmail, InsertPenjual, UpdatePenjual, GetPenjualById
+from database.query.penjual import (
+    GetPenjualByEmail,
+    InsertPenjual,
+    UpdatePenjual,
+    GetPenjualById,
+)
 from database.query.barang import InsertBarang
 from controllers.UserManager import UserManager
 
@@ -43,14 +48,14 @@ DEFAULT_CATEGORIES = [
     "Toys",
     "Home Decor",
     "Vinyl",
-    "Other"
+    "Other",
 ]
 
 
 def SellPage(page: ft.Page) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
-    #state management
+    # state management
     uploaded_images = []
     form_data = {
         "product_name": "",
@@ -62,19 +67,16 @@ def SellPage(page: ft.Page) -> ft.View:
         "address": "",
         "price": "",
     }
-    
-    validation_errors = {
-        "email": "",
-        "phone": ""
-    }
 
-    # fungsi validasi 
+    validation_errors = {"email": "", "phone": ""}
+
+    # fungsi validasi
     def is_valid_email(email):
-        pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
         return re.match(pattern, email) is not None
 
     def is_valid_phone(phone):
-        pattern = r'^\+?[0-9\s\-\(\)]{8,20}$'
+        pattern = r"^\+?[0-9\s\-\(\)]{8,20}$"
         return re.match(pattern, phone) is not None
 
     def validate_email(e):
@@ -102,27 +104,30 @@ def SellPage(page: ft.Page) -> ft.View:
         page.update()
 
     def check_form_completion():
-        actual_category = form_data["custom_category"] if form_data["category"] == "Other" else form_data["category"]
-        
-        all_filled = (
-            form_data["product_name"].strip() != "" and
-            form_data["description"].strip() != "" and
-            actual_category.strip() != "" and
-            form_data["email"].strip() != "" and
-            is_valid_email(form_data["email"]) and
-            form_data["phone"].strip() != "" and
-            is_valid_phone(form_data["phone"]) and
-            form_data["address"].strip() != "" and
-            form_data["price"].strip() != "" and
-            len(uploaded_images) > 0 and
-            validation_errors["email"] == "" and
-            validation_errors["phone"] == ""
+        actual_category = (
+            form_data["custom_category"]
+            if form_data["category"] == "Other"
+            else form_data["category"]
         )
-        
+
+        all_filled = (
+            form_data["product_name"].strip() != ""
+            and form_data["description"].strip() != ""
+            and actual_category.strip() != ""
+            and form_data["email"].strip() != ""
+            and is_valid_email(form_data["email"])
+            and form_data["phone"].strip() != ""
+            and is_valid_phone(form_data["phone"])
+            and form_data["address"].strip() != ""
+            and form_data["price"].strip() != ""
+            and len(uploaded_images) > 0
+            and validation_errors["email"] == ""
+            and validation_errors["phone"] == ""
+        )
+
         submit_button.disabled = not all_filled
         submit_button.bgcolor = "#000000" if all_filled else "#CCCCCC"
         page.update()
-
 
     def create_image_preview():
         if len(uploaded_images) == 0:
@@ -131,14 +136,10 @@ def SellPage(page: ft.Page) -> ft.View:
                 height=450,
                 bgcolor="#FFFFFF",
                 border_radius=20,
-                content=ft.Icon(
-                    ft.Icons.IMAGE_OUTLINED,
-                    size=100,
-                    color="#CCCCCC"
-                ),
+                content=ft.Icon(ft.Icons.IMAGE_OUTLINED, size=100, color="#CCCCCC"),
                 alignment=ft.alignment.center,
             )
-        
+
         return ft.Container(
             width=450,
             height=450,
@@ -170,19 +171,19 @@ def SellPage(page: ft.Page) -> ft.View:
                 border_radius=15,
             )
 
-    #ini buat media upload and sh
+    # ini buat media upload and sh
     # def on_file_picked(e: ft.FilePickerResultEvent):
     #     if e.files and len(uploaded_images) < 3:
     #         for file in e.files[:3 - len(uploaded_images)]:
     #             file_ext = file.name.lower().split('.')[-1]
-                
+
     #             #validasi file
     #             if file_ext in ['png', 'jpg', 'jpeg', 'heic']:
     #                 try:
     #                     with open(file.path, "rb") as f:
     #                         file_bytes = f.read()
     #                         base64_image = base64.b64encode(file_bytes).decode()
-                            
+
     #                     uploaded_images.append({
     #                         "name": file.name,
     #                         "base64": base64_image,
@@ -201,11 +202,11 @@ def SellPage(page: ft.Page) -> ft.View:
     #                     bgcolor="#FF0000",
     #                 )
     #                 page.snack_bar.open = True
-            
+
     #         update_media_section()
     #         check_form_completion()
     #         page.update()
-    
+
     def on_file_picked(e: ft.FilePickerResultEvent):
         if e.files:
             if len(uploaded_images) < 3:
@@ -214,27 +215,38 @@ def SellPage(page: ft.Page) -> ft.View:
                 for idx, file in enumerate(e.files[:remaining_slots]):
                     try:
                         if not is_format_allowed(file.name):
-                            page.open(ft.SnackBar(
-                                content=ft.Text("Please upload PNG, JPG, JPEG, WEBP, HEIC, or GIF files only."),
-                                bgcolor="#FF0000",
-                            ))
+                            page.open(
+                                ft.SnackBar(
+                                    content=ft.Text(
+                                        "Please upload PNG, JPG, JPEG, WEBP, HEIC, or GIF files only."
+                                    ),
+                                    bgcolor="#FF0000",
+                                )
+                            )
                             page.update()
                             continue
 
                         abs_path = Path(file.path).resolve()
-                        uploaded_images.append({
-                            "name": file.name,
-                            "preview_path": str(abs_path),
-                            "size": file.size,
-                        })
+                        uploaded_images.append(
+                            {
+                                "name": file.name,
+                                "preview_path": str(abs_path),
+                                "size": file.size,
+                            }
+                        )
                     except Exception as ex:
                         import traceback
+
                         traceback.print_exc()
-                        
-                        page.open(ft.SnackBar(
-                            content=ft.Text(f"Error uploading {file.name}: {str(ex)}"),
-                            bgcolor="#FF0000",
-                        ))
+
+                        page.open(
+                            ft.SnackBar(
+                                content=ft.Text(
+                                    f"Error uploading {file.name}: {str(ex)}"
+                                ),
+                                bgcolor="#FF0000",
+                            )
+                        )
                         page.update()
 
                 update_media_section()
@@ -250,13 +262,15 @@ def SellPage(page: ft.Page) -> ft.View:
         if len(uploaded_images) < 3:
             file_picker.pick_files(
                 allow_multiple=True,
-                allowed_extensions=["png", "jpg", "jpeg", "heic", "webp", "gif"]
+                allowed_extensions=["png", "jpg", "jpeg", "heic", "webp", "gif"],
             )
         else:
-            page.open(ft.SnackBar(
-                content=ft.Text("You cannot upload more than three images."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("You cannot upload more than three images."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
 
     def update_media_section():
@@ -274,13 +288,21 @@ def SellPage(page: ft.Page) -> ft.View:
                         ft.Container(
                             width=100,
                             height=100,
-                            bgcolor="#FFFFFF" if len(uploaded_images) < 3 else "#F0F0F0",
+                            bgcolor=(
+                                "#FFFFFF" if len(uploaded_images) < 3 else "#F0F0F0"
+                            ),
                             border_radius=15,
-                            border=ft.border.all(2, "#000000") if len(uploaded_images) < 3 else None,
+                            border=(
+                                ft.border.all(2, "#000000")
+                                if len(uploaded_images) < 3
+                                else None
+                            ),
                             content=ft.IconButton(
                                 icon=ft.Icons.ADD,
                                 icon_size=40,
-                                icon_color="#000000" if len(uploaded_images) < 3 else "#CCCCCC",
+                                icon_color=(
+                                    "#000000" if len(uploaded_images) < 3 else "#CCCCCC"
+                                ),
                                 on_click=trigger_file_picker,
                                 disabled=len(uploaded_images) >= 3,
                             ),
@@ -302,7 +324,7 @@ def SellPage(page: ft.Page) -> ft.View:
         check_form_completion()
         page.update()
 
-    #FORM FIELDS
+    # FORM FIELDS
     product_name_field = ft.TextField(
         hint_text="Loose Fit Jacket with Detail Pocket",
         border_color="#000000",
@@ -313,7 +335,7 @@ def SellPage(page: ft.Page) -> ft.View:
         max_length=100,
         on_change=lambda e: (
             form_data.update({"product_name": e.control.value}),
-            check_form_completion()
+            check_form_completion(),
         ),
     )
 
@@ -330,7 +352,7 @@ def SellPage(page: ft.Page) -> ft.View:
         max_lines=8,
         on_change=lambda e: (
             form_data.update({"description": e.control.value}),
-            check_form_completion()
+            check_form_completion(),
         ),
     )
 
@@ -356,7 +378,7 @@ def SellPage(page: ft.Page) -> ft.View:
         visible=False,
         on_change=lambda e: (
             form_data.update({"custom_category": e.control.value}),
-            check_form_completion()
+            check_form_completion(),
         ),
     )
 
@@ -368,9 +390,7 @@ def SellPage(page: ft.Page) -> ft.View:
         content_padding=ft.padding.symmetric(horizontal=30, vertical=10),
         # text_style=ft.TextStyle(font_family="SFPro", size=16),
         text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
-        on_change=lambda e: (
-            form_data.update({"email": e.control.value}),
-        ),
+        on_change=lambda e: (form_data.update({"email": e.control.value}),),
         on_blur=validate_email,
     )
 
@@ -390,9 +410,7 @@ def SellPage(page: ft.Page) -> ft.View:
         content_padding=ft.padding.symmetric(horizontal=30, vertical=10),
         # text_style=ft.TextStyle(font_family="SFPro", size=16),
         text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
-        on_change=lambda e: (
-            form_data.update({"phone": e.control.value}),
-        ),
+        on_change=lambda e: (form_data.update({"phone": e.control.value}),),
         on_blur=validate_phone,
     )
 
@@ -414,7 +432,7 @@ def SellPage(page: ft.Page) -> ft.View:
         text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
         on_change=lambda e: (
             form_data.update({"address": e.control.value}),
-            check_form_completion()
+            check_form_completion(),
         ),
     )
 
@@ -426,16 +444,19 @@ def SellPage(page: ft.Page) -> ft.View:
         content_padding=ft.padding.symmetric(horizontal=30, vertical=10),
         # text_style=ft.TextStyle(font_family="SFPro", size=16),
         text_style=ft.TextStyle(font_family="SFPro", size=16, color="#161616"),
-
         keyboard_type=ft.KeyboardType.NUMBER,
         on_change=lambda e: (
             form_data.update({"price": e.control.value}),
-            check_form_completion()
+            check_form_completion(),
         ),
     )
 
     def submit_product(e):
-        actual_category = form_data["custom_category"] if form_data["category"] == "Other" else form_data["category"]
+        actual_category = (
+            form_data["custom_category"]
+            if form_data["category"] == "Other"
+            else form_data["category"]
+        )
 
         if form_data["category"] == "Other" and form_data["custom_category"].strip():
             new_cat = form_data["custom_category"].strip()
@@ -519,22 +540,28 @@ def SellPage(page: ft.Page) -> ft.View:
                 "foto": foto_base64,
                 "video": None,
                 "idPenjual": getattr(seller, "idPenjual", None),
-                "harga": int(form_data["price"]) if str(form_data["price"]).isdigit() else 0,
+                "harga": (
+                    int(form_data["price"]) if str(form_data["price"]).isdigit() else 0
+                ),
             }
 
             barang = InsertBarang(payload)
-            page.open(ft.SnackBar(
-                content=ft.Text("Product submitted successfully!"),
-                bgcolor="#00AA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("Product submitted successfully!"),
+                    bgcolor="#00AA00",
+                )
+            )
             page.update()
             if getattr(barang, "idBarang", None):
                 page.go(f"/product/{barang.idBarang}")
         except Exception as ex:
-            page.open(ft.SnackBar(
-                content=ft.Text(f"Failed to submit product: {ex}"),
-                bgcolor="#FF5252",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text(f"Failed to submit product: {ex}"),
+                    bgcolor="#FF5252",
+                )
+            )
             page.update()
 
     submit_button = ft.Container(
@@ -616,7 +643,6 @@ def SellPage(page: ft.Page) -> ft.View:
     main_section = ft.Container(
         content=ft.Column(
             controls=[
-
                 ft.Container(
                     content=ft.Row(
                         spacing=40,
@@ -691,7 +717,6 @@ def SellPage(page: ft.Page) -> ft.View:
                                                 ],
                                             ),
                                         ),
-                                        
                                         # Contact Information
                                         ft.Container(
                                             bgcolor="#F0F0F0",
@@ -754,7 +779,6 @@ def SellPage(page: ft.Page) -> ft.View:
                                                 ],
                                             ),
                                         ),
-                                        
                                         # Shipping & Delivery
                                         ft.Container(
                                             bgcolor="#F0F0F0",
@@ -794,7 +818,6 @@ def SellPage(page: ft.Page) -> ft.View:
                                     ],
                                 ),
                             ),
-                            
                             # RIGHT COL
                             ft.Container(
                                 width=550,
@@ -826,7 +849,6 @@ def SellPage(page: ft.Page) -> ft.View:
                                                 ],
                                             ),
                                         ),
-                                        
                                         # Pricing
                                         ft.Container(
                                             bgcolor="#F0F0F0",
@@ -857,7 +879,6 @@ def SellPage(page: ft.Page) -> ft.View:
                                                 ],
                                             ),
                                         ),
-                                        
                                         # Submit Button
                                         submit_button,
                                     ],
@@ -904,7 +925,9 @@ def SellPage(page: ft.Page) -> ft.View:
         expand=True,
     )
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop", page=page)
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/shop", page=page
+    )
 
     return ft.View(
         route="/sell",

@@ -18,7 +18,9 @@ def GetPenerimaByEmail(email: str):
 def GetPenerimaByPengguna(idPengguna: int):
     with Session(engine) as session:
         return session.exec(
-            select(PenerimaDonasiEntity).where(PenerimaDonasiEntity.idPengguna == idPengguna)
+            select(PenerimaDonasiEntity).where(
+                PenerimaDonasiEntity.idPengguna == idPengguna
+            )
         ).first()
 
 

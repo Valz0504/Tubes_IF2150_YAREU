@@ -85,7 +85,9 @@ def HomePage(page: ft.Page) -> ft.View:
         expand=True,
     )
 
-    def info_card(title: str, subtitle: str, description: str, *, dark: bool, route: str, page):
+    def info_card(
+        title: str, subtitle: str, description: str, *, dark: bool, route: str, page
+    ):
         return ft.GestureDetector(
             on_tap=lambda e: page.go(route),
             content=ft.Container(
@@ -143,7 +145,7 @@ def HomePage(page: ft.Page) -> ft.View:
                 ),
                 dark=True,
                 route="/shop",
-                page=page
+                page=page,
             ),
             info_card(
                 "Donation",
@@ -154,7 +156,7 @@ def HomePage(page: ft.Page) -> ft.View:
                 ),
                 dark=False,
                 route="/donation",
-                page=page
+                page=page,
             ),
         ],
     )
@@ -162,7 +164,7 @@ def HomePage(page: ft.Page) -> ft.View:
     nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/", page=page)
     # footer = Footer()
     footer = ft.Container(
-        content = Footer(),
+        content=Footer(),
         margin=ft.margin.only(top=-150),
     )
     # body = ft.Container(

@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import Optional
 
+
 class CreateDonasiUang(BaseModel):
     idDonatur: int
     idPenerima: int

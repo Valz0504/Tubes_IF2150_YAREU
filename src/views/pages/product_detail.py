@@ -11,11 +11,13 @@ ASSETS_UI = os.path.join(ASSETS_DIR, "ui")
 FONT_SFPRO_PATH = os.path.join(ASSETS_DIR, "fonts", "SF-Pro-Display-Regular.otf")
 
 
-def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_category: str = "All") -> ft.View:
+def ProductDetailPage(
+    page: ft.Page, product_id: int, from_page: int = 1, from_category: str = "All"
+) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
     product = BarangManager.get_product(product_id)
-    
+
     if not product:
         page.go("/shop")
         return
@@ -34,6 +36,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 return int(str(value))
             except (TypeError, ValueError):
                 return None
+
     is_sold_out = bool(getattr(product, "isSold", False))
 
     def handle_checkout_click(e, target_product=None):
@@ -43,31 +46,40 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
 
         buyer_id = get_id(page.client_storage.get("idPembeli"))
         if not buyer_id:
-            page.open(ft.SnackBar(
-                content=ft.Text("Please log in before checking out."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("Please log in before checking out."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
 
         seller_id = get_id(page.client_storage.get("idPenjual"))
         is_self = bool(
-            target and getattr(target, "idPenjual", None) and seller_id and getattr(target, "idPenjual") == seller_id
+            target
+            and getattr(target, "idPenjual", None)
+            and seller_id
+            and getattr(target, "idPenjual") == seller_id
         )
 
         if getattr(target, "isSold", False):
-            page.open(ft.SnackBar(
-                content=ft.Text("This product has been sold out."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("This product has been sold out."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
 
         if is_self:
-            page.open(ft.SnackBar(
-                content=ft.Text("You cannot checkout your own product."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("You cannot checkout your own product."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
 
@@ -76,7 +88,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     product_images = []
     if getattr(product, "foto", None):
         product_images.append(product.foto)
-    
+
     # state management
     current_image_index = ft.Ref[int]()
     current_image_index.current = 0
@@ -84,14 +96,16 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
     description_expanded.current = False
     shipping_expanded = ft.Ref[bool]()
     shipping_expanded.current = False
-    
+
     carousel_interval = 3.5
 
     def create_main_image():
         if product_images:
             return ft.Container(
                 content=ft.Image(
-                    src_base64=product_images[current_image_index.current % len(product_images)],
+                    src_base64=product_images[
+                        current_image_index.current % len(product_images)
+                    ],
                     fit=ft.ImageFit.CONTAIN,
                 ),
                 width=400,
@@ -112,9 +126,9 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             border_radius=54,
             alignment=ft.alignment.center,
         )
-    
+
     main_image = ft.Ref[ft.Container]()
-    
+
     def create_thumbnail(index):
         is_active = current_image_index.current == index
         thumbnail = ft.Icon(
@@ -138,21 +152,21 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ink=True,
             on_click=lambda e, idx=index: change_image(idx),
         )
-    
+
     thumbnails_row = ft.Ref[ft.Row]()
-    
+
     def change_image(index):
         current_image_index.current = index
         if main_image.current:
             main_image.current.content = create_main_image()
         update_thumbnails()
         page.update()
-    
+
     def update_thumbnails():
         thumbnails_row.current.controls = [
             create_thumbnail(i) for i in range(len(product_images) or 1)
         ]
-    
+
     def auto_carousel():
         if len(product_images) < 2:
             return
@@ -166,12 +180,13 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 main_image.current.content = create_main_image()
             update_thumbnails()
             page.update()
-    
-    #start auto-carousel in background
+
+    # start auto-carousel in background
     import threading
+
     carousel_thread = threading.Thread(target=auto_carousel, daemon=True)
     carousel_thread.start()
-    
+
     image_gallery = ft.Column(
         controls=[
             ft.Container(
@@ -187,12 +202,11 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         ],
         spacing=0,
     )
-    
 
     # PRODUCT INFO SECTION
     product_info = ft.Column(
         controls=[
-            # category 
+            # category
             ft.Container(height=30),
             ft.Container(
                 content=ft.Text(
@@ -216,7 +230,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                 max_lines=3,
             ),
             ft.Container(height=10),
-            #seller info
+            # seller info
             ft.Text(
                 f"by {seller.nama}" if seller else "",
                 size=14,
@@ -227,7 +241,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             ft.Container(height=20),
             # price
             ft.Text(
-                f"IDR{int(product.harga or 0):,}".replace(',', '.'),
+                f"IDR{int(product.harga or 0):,}".replace(",", "."),
                 size=32,
                 weight=ft.FontWeight.W_700,
                 font_family="SFPro",
@@ -250,7 +264,9 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                             shape=ft.RoundedRectangleBorder(radius=54),
                             side=ft.BorderSide(1.5, "#000000"),
                         ),
-                        on_click=lambda e: page.go(f"/product_tradein?product_id={product.idBarang}"),
+                        on_click=lambda e: page.go(
+                            f"/product_tradein?product_id={product.idBarang}"
+                        ),
                     ),
                 ],
                 spacing=15,
@@ -276,31 +292,39 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         spacing=0,
         horizontal_alignment=ft.CrossAxisAlignment.START,
     )
-    
+
     # COLLAPSIBLE SECTIONS
     description_content = ft.Ref[ft.Container]()
     shipping_content = ft.Ref[ft.Container]()
     description_icon = ft.Ref[ft.Icon]()
     shipping_icon = ft.Ref[ft.Icon]()
-    
+
     def toggle_description(e):
         description_expanded.current = not description_expanded.current
         description_content.current.height = None if description_expanded.current else 0
         description_content.current.visible = description_expanded.current
-        description_icon.current.name = ft.Icons.KEYBOARD_ARROW_UP if description_expanded.current else ft.Icons.KEYBOARD_ARROW_DOWN
+        description_icon.current.name = (
+            ft.Icons.KEYBOARD_ARROW_UP
+            if description_expanded.current
+            else ft.Icons.KEYBOARD_ARROW_DOWN
+        )
         page.update()
-    
+
     def toggle_shipping(e):
         shipping_expanded.current = not shipping_expanded.current
         shipping_content.current.height = None if shipping_expanded.current else 0
         shipping_content.current.visible = shipping_expanded.current
-        shipping_icon.current.name = ft.Icons.KEYBOARD_ARROW_UP if shipping_expanded.current else ft.Icons.KEYBOARD_ARROW_DOWN
+        shipping_icon.current.name = (
+            ft.Icons.KEYBOARD_ARROW_UP
+            if shipping_expanded.current
+            else ft.Icons.KEYBOARD_ARROW_DOWN
+        )
         page.update()
-    
+
     description_section = ft.Container(
         content=ft.Column(
             controls=[
-                #header
+                # header
                 ft.Container(
                     content=ft.Row(
                         controls=[
@@ -325,7 +349,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     ink=True,
                     on_click=toggle_description,
                 ),
-                #content
+                # content
                 ft.Container(
                     ref=description_content,
                     content=ft.Column(
@@ -350,11 +374,11 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         border=ft.border.all(1, "#E0E0E0"),
         border_radius=30,
     )
-    
+
     shipping_section = ft.Container(
         content=ft.Column(
             controls=[
-                #header
+                # header
                 ft.Container(
                     content=ft.Row(
                         controls=[
@@ -379,7 +403,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                     ink=True,
                     on_click=toggle_shipping,
                 ),
-                #content
+                # content
                 ft.Container(
                     ref=shipping_content,
                     content=ft.Column(
@@ -435,40 +459,43 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         border=ft.border.all(1, "#E0E0E0"),
         border_radius=30,
     )
-    
+
     def get_recommendations():
         try:
             all_products = BarangManager.get_all_products() or []
-            
+
             filtered = [
-                p for p in all_products 
-                if getattr(p, "idBarang", None) != product_id 
+                p
+                for p in all_products
+                if getattr(p, "idBarang", None) != product_id
                 and not bool(getattr(p, "isSold", False))
             ]
-            
+
             sorted_products = sorted(
-                filtered, 
-                key=lambda x: getattr(x, "idBarang", 0), 
-                reverse=True
+                filtered, key=lambda x: getattr(x, "idBarang", 0), reverse=True
             )
             return sorted_products[:4]
         except Exception as e:
             print(f"Error getting recommendations: {e}")
             return []
-    
+
     def create_recommendation_card(rec_product):
         return ft.Container(
             content=ft.Column(
                 controls=[
-                    #product image
+                    # product image
                     ft.Container(
-                        content=ft.Icon(
-                            name=ft.Icons.IMAGE_OUTLINED,
-                            size=60,
-                            color="#CCCCCC",
-                        ) if not getattr(rec_product, "foto", None) else ft.Image(
-                            src_base64=rec_product.foto,
-                            fit=ft.ImageFit.COVER,
+                        content=(
+                            ft.Icon(
+                                name=ft.Icons.IMAGE_OUTLINED,
+                                size=60,
+                                color="#CCCCCC",
+                            )
+                            if not getattr(rec_product, "foto", None)
+                            else ft.Image(
+                                src_base64=rec_product.foto,
+                                fit=ft.ImageFit.COVER,
+                            )
                         ),
                         width=250,
                         height=200,
@@ -476,10 +503,12 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                         border_radius=15,
                         alignment=ft.alignment.center,
                         ink=True,
-                        on_click=lambda e, p=rec_product: page.go(f"/product/{p.idBarang}"),
+                        on_click=lambda e, p=rec_product: page.go(
+                            f"/product/{p.idBarang}"
+                        ),
                     ),
                     ft.Container(height=12),
-                    #product name
+                    # product name
                     ft.Container(
                         content=ft.Text(
                             getattr(rec_product, "namaBarang", "-"),
@@ -491,19 +520,21 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                             overflow=ft.TextOverflow.ELLIPSIS,
                         ),
                         ink=True,
-                        on_click=lambda e, p=rec_product: page.go(f"/product/{p.idBarang}"),
+                        on_click=lambda e, p=rec_product: page.go(
+                            f"/product/{p.idBarang}"
+                        ),
                     ),
                     ft.Container(height=4),
-                    #price
+                    # price
                     ft.Text(
-                        f"IDR{int(rec_product.harga or 0):,}".replace(',', '.'),
+                        f"IDR{int(rec_product.harga or 0):,}".replace(",", "."),
                         size=18,
                         weight=ft.FontWeight.W_700,
                         font_family="SFPro",
                         color="#0088ff",
                     ),
                     ft.Container(height=12),
-                    #buttons
+                    # buttons
                     ft.Row(
                         controls=[
                             ft.ElevatedButton(
@@ -517,9 +548,13 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
                                 bgcolor="#000000",
                                 style=ft.ButtonStyle(
                                     shape=ft.RoundedRectangleBorder(radius=15),
-                                    padding=ft.padding.symmetric(horizontal=8, vertical=10),
+                                    padding=ft.padding.symmetric(
+                                        horizontal=8, vertical=10
+                                    ),
                                 ),
-                                on_click=lambda e, p=rec_product: handle_checkout_click(e, p),
+                                on_click=lambda e, p=rec_product: handle_checkout_click(
+                                    e, p
+                                ),
                             ),
                         ],
                         spacing=10,
@@ -532,7 +567,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
             padding=ft.padding.all(15),
             width=280,
         )
-    
+
     recommendations = get_recommendations()
     recommendations_section = ft.Column(
         controls=[
@@ -554,7 +589,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         spacing=0,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
-    
+
     back_button = ft.Container(
         content=ft.Icon(
             name=ft.Icons.CHEVRON_LEFT,
@@ -565,10 +600,12 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         ink=True,
         on_click=lambda e: page.go("/shop"),
     )
-    
+
     footer = Footer_black()
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/shop", page=page)
-    
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/shop", page=page
+    )
+
     product_detail_section = ft.Container(
         content=ft.Row(
             controls=[
@@ -582,7 +619,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         ),
         width=1150,
     )
-    
+
     info_sections = ft.Container(
         content=ft.Column(
             controls=[
@@ -594,13 +631,13 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         ),
         width=1150,
     )
-    
+
     recommendations_container = ft.Container(
         content=recommendations_section,
         width=1400,
         padding=ft.padding.symmetric(vertical=60),
     )
-    
+
     scrollable_content = ft.Column(
         controls=[
             ft.Container(height=30),
@@ -614,7 +651,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         spacing=0,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
-    
+
     main_content = ft.Stack(
         controls=[
             ft.Column(
@@ -637,7 +674,7 @@ def ProductDetailPage(page: ft.Page, product_id: int, from_page: int = 1, from_c
         ],
         expand=True,
     )
-    
+
     return ft.View(
         route=f"/product/{product_id}",
         appbar=nav_bar,

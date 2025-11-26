@@ -40,6 +40,7 @@ from .pages.donation_recipient_detail import DonationRecipientDetailPage
 
 icon_path = os.path.join(os.path.dirname(__file__), "assets", "ui", "app_icon.png")
 
+
 def main(page: ft.Page):
 
     # PAGE CONFIGURATION
@@ -72,13 +73,13 @@ def main(page: ft.Page):
             ios=ft.PageTransitionTheme.CUPERTINO,
             macos=ft.PageTransitionTheme.FADE_UPWARDS,
             linux=ft.PageTransitionTheme.ZOOM,
-            windows=ft.PageTransitionTheme.NONE
-        )
+            windows=ft.PageTransitionTheme.NONE,
+        ),
     )
 
     # Init DB and session
     create_db_and_tables()
-    session = ['idPengguna', 'idPembeli', 'idPenjual', 'idDonatur']
+    session = ["idPengguna", "idPembeli", "idPenjual", "idDonatur"]
     for i in session:
         if page.client_storage.get(i) is None:
             page.client_storage.set(i, "")
@@ -116,14 +117,20 @@ def main(page: ft.Page):
                     product_id = int(page.route.split("/")[-1].split("?")[0])
                     from_page = 1
                     from_category = "All"
-                    
+
                     if "?" in page.route:
                         query_string = page.route.split("?")[1]
-                        params = dict(param.split("=") for param in query_string.split("&") if "=" in param)
+                        params = dict(
+                            param.split("=")
+                            for param in query_string.split("&")
+                            if "=" in param
+                        )
                         from_page = int(params.get("from_page", 1))
                         from_category = params.get("from_category", "All")
-                    
-                    page.views.append(ProductDetailPage(page, product_id, from_page, from_category))
+
+                    page.views.append(
+                        ProductDetailPage(page, product_id, from_page, from_category)
+                    )
                 except (ValueError, IndexError) as e:
                     print(f"Invalid product ID: {e}")
                     page.go("/shop")
@@ -143,11 +150,11 @@ def main(page: ft.Page):
                     print(f"Invalid product ID for trade in: {e}")
                     product_id = None
                 page.views.append(ProductTradeInPage(page, product_id))
-            
+
             # I-02B - Sell
             elif page.route == "/sell":
                 page.views.append(SellPage(page))
-            
+
             # I-02C - Checkout
             elif page.route.startswith("/checkout"):
                 product_id = None
@@ -167,12 +174,14 @@ def main(page: ft.Page):
                     product_id = None
 
                 page.views.append(CheckoutPage(page, product_id=product_id))
-            
+
             # I-03 - Donation
             elif page.route == "/donation":
                 page.views.append(DonationPage(page))
 
-            elif page.route == "/donation/funds" or page.route.startswith("/donation/funds"):
+            elif page.route == "/donation/funds" or page.route.startswith(
+                "/donation/funds"
+            ):
                 penerima_id = None
                 try:
                     params = parse_query(page.route)
@@ -182,7 +191,9 @@ def main(page: ft.Page):
                     penerima_id = None
                 page.views.append(DonateFundsPage(page, penerima_id))
 
-            elif page.route == "/donation/goods" or page.route.startswith("/donation/goods"):
+            elif page.route == "/donation/goods" or page.route.startswith(
+                "/donation/goods"
+            ):
                 penerima_id = None
                 try:
                     params = parse_query(page.route)
@@ -219,10 +230,10 @@ def main(page: ft.Page):
 
             elif page.route == "/profile/security":
                 page.views.append(ProfilePage(page, active_tab="security"))
-            
+
             elif page.route == "/login":
                 page.views.append(LoginPage(page))
-            
+
             elif page.route == "/register":
                 page.views.append(RegisterPage(page))
 

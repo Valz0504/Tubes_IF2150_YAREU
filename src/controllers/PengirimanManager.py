@@ -1,4 +1,9 @@
-from database.query.pengiriman import InsertPengiriman, GetPengirimanById, UpdatePengiriman
+from database.query.pengiriman import (
+    InsertPengiriman,
+    GetPengirimanById,
+    UpdatePengiriman,
+)
+
 
 # C-27
 class PengirimanManager:

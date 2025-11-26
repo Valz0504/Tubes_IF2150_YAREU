@@ -19,13 +19,14 @@ PLACEHOLDER_PRODUCT = {
     "name": "Loose Fit Jacket with Detail Pocket",
     "price": 699000,
     "image_base64": "",
-    "seller_address": "Jl. Contoh Seller No. 123, Bandung"
+    "seller_address": "Jl. Contoh Seller No. 123, Bandung",
 }
 
 PAYMENT_METHODS = {
     "E-Wallet": ["Gopay", "DANA", "Apple", "OVO"],
-    "Transfer": ["BCA", "Mandiri"]
+    "Transfer": ["BCA", "Mandiri"],
 }
+
 
 def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
@@ -39,16 +40,11 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         "email": "",
         "phone": "",
         "payment_method": "",
-        "coordinates": None,  #store (lat, lon)
+        "coordinates": None,  # store (lat, lon)
         "city": "",
     }
-    
-    validation_errors = {
-        "name": "",
-        "email": "",
-        "phone": "",
-        "address": ""
-    }
+
+    validation_errors = {"name": "", "email": "", "phone": "", "address": ""}
 
     barang = BarangManager.get_product(product_id)
 
@@ -66,17 +62,19 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         if seller:
             seller_uid = parse_int(getattr(seller, "idPengguna", None))
 
-    is_self_purchase = bool(barang and seller_uid and current_uid and seller_uid == current_uid)
+    is_self_purchase = bool(
+        barang and seller_uid and current_uid and seller_uid == current_uid
+    )
     is_sold_out = bool(getattr(barang, "isSold", False))
-    shipping_cost_data = {"cost": 24000, "distance": 0} 
+    shipping_cost_data = {"cost": 24000, "distance": 0}
 
     # Fungsi validasi
     def is_valid_email(email):
-        pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
         return re.match(pattern, email) is not None
 
     def is_valid_phone(phone):
-        pattern = r'^\+?[0-9\s\-\(\)]{8,20}$'
+        pattern = r"^\+?[0-9\s\-\(\)]{8,20}$"
         return re.match(pattern, phone) is not None
 
     def validate_name(e):
@@ -137,22 +135,22 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
 
     def check_form_completion():
         all_filled = (
-            form_data["name"].strip() != "" and
-            form_data["address"].strip() != "" and
-            form_data["email"].strip() != "" and
-            is_valid_email(form_data["email"]) and
-            form_data["phone"].strip() != "" and
-            is_valid_phone(form_data["phone"]) and
-            form_data["payment_method"] != "" and
-            validation_errors["name"] == "" and
-            validation_errors["email"] == "" and
-            validation_errors["phone"] == "" and
-            validation_errors["address"] == "" and
-            bool(pembeli_id) and
-            not is_self_purchase and
-            not is_sold_out
+            form_data["name"].strip() != ""
+            and form_data["address"].strip() != ""
+            and form_data["email"].strip() != ""
+            and is_valid_email(form_data["email"])
+            and form_data["phone"].strip() != ""
+            and is_valid_phone(form_data["phone"])
+            and form_data["payment_method"] != ""
+            and validation_errors["name"] == ""
+            and validation_errors["email"] == ""
+            and validation_errors["phone"] == ""
+            and validation_errors["address"] == ""
+            and bool(pembeli_id)
+            and not is_self_purchase
+            and not is_sold_out
         )
-        
+
         checkout_button.disabled = not all_filled
         checkout_button.bgcolor = "#0066FF" if all_filled else "#CCCCCC"
         page.update()
@@ -160,30 +158,30 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     def update_shipping_display():
         cost = shipping_cost_data.get("cost", 0)
         distance = shipping_cost_data.get("distance", 0)
-        
+
         if cost is None:
             shipping_text.value = "Not Available"
             shipping_text.color = "#FF0000"
         else:
             shipping_text.value = f"IDR{cost:,.0f}".replace(",", ".")
             shipping_text.color = "#000000"
-        
+
         if distance > 0:
             distance_info.value = f"Distance: {distance} km"
             distance_info.visible = True
         else:
             distance_info.visible = False
-        
+
         page.update()
 
     def on_search_address_change(e):
         search_query = e.control.value.strip()
         form_data["search_address"] = search_query
-        
+
         if not search_query:
             return
-        
-        #loading state
+
+        # loading state
         map_placeholder.content = ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -198,36 +196,40 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             ],
         )
         page.update()
-        
+
         # Geocode address
         result = MapsService.geocode_address(search_query)
-        
+
         if result:
             lat, lon = result["lat"], result["lon"]
             form_data["coordinates"] = (lat, lon)
             form_data["city"] = result.get("city", "")
-            
+
             address_field.value = result["display_name"]
             form_data["address"] = result["display_name"]
             validate_address(None)
-            
+
             map_url = None
-            
+
             # OSM tiles
             try:
-                map_url = MapsService.get_static_map_url(lat, lon, zoom=15, width=700, height=300)
+                map_url = MapsService.get_static_map_url(
+                    lat, lon, zoom=15, width=700, height=300
+                )
                 print(f"[INFO] Using primary map URL: {map_url}")
             except Exception as e:
                 print(f"[ERROR] Primary map failed: {e}")
-            
-            #alternative service
+
+            # alternative service
             if not map_url:
                 try:
-                    map_url = MapsService.get_static_map_url_alternative(lat, lon, zoom=15, width=700, height=300)
+                    map_url = MapsService.get_static_map_url_alternative(
+                        lat, lon, zoom=15, width=700, height=300
+                    )
                     print(f"[INFO] Using alternative map URL: {map_url}")
                 except Exception as e:
                     print(f"[ERROR] Alternative map failed: {e}")
-            
+
             if map_url:
                 map_placeholder.content = ft.Column(
                     alignment=ft.MainAxisAlignment.CENTER,
@@ -303,22 +305,24 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                         ),
                     ],
                 )
-            
+
             seller_coords = MapsService.parse_seller_address(
                 getattr(barang, "alamat", "Bandung, Indonesia")
             )
-            
+
             if seller_coords:
                 distance = MapsService.calculate_distance(seller_coords, (lat, lon))
                 shipping_result = MapsService.calculate_shipping_cost(distance)
-                
-                shipping_cost_data.update({
-                    "cost": shipping_result["cost"],
-                    "distance": shipping_result["distance"],
-                })
-                
+
+                shipping_cost_data.update(
+                    {
+                        "cost": shipping_result["cost"],
+                        "distance": shipping_result["distance"],
+                    }
+                )
+
                 update_shipping_display()
-            
+
             page.update()
         else:
             map_placeholder.content = ft.Column(
@@ -339,7 +343,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     def on_payment_method_select(method_type, method_name):
         def handler(e):
             form_data["payment_method"] = f"{method_type}:{method_name}"
-            
+
             for pmt, buttons_dict in payment_buttons.items():
                 for pmn, btn_container in buttons_dict.items():
                     if pmt == method_type and pmn == method_name:
@@ -348,12 +352,13 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                     else:
                         btn_container.bgcolor = "#FFFFFF"
                         btn_container.content.color = "#000000"
-            
+
             check_form_completion()
             page.update()
+
         return handler
 
-    #form fields
+    # form fields
     name_field = ft.TextField(
         hint_text="John Doe",
         border_color="#000000",
@@ -363,7 +368,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
         on_change=lambda e: (
             form_data.update({"name": e.control.value}),
-            validate_name(e)
+            validate_name(e),
         ),
     )
 
@@ -419,7 +424,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         max_lines=3,
         on_change=lambda e: (
             form_data.update({"address": e.control.value}),
-            validate_address(e)
+            validate_address(e),
         ),
     )
 
@@ -450,7 +455,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
         on_change=lambda e: (
             form_data.update({"email": e.control.value}),
-            validate_email(e)
+            validate_email(e),
         ),
     )
 
@@ -471,7 +476,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         text_style=ft.TextStyle(font_family="SFPro", size=14, color="#161616"),
         on_change=lambda e: (
             form_data.update({"phone": e.control.value}),
-            validate_phone(e)
+            validate_phone(e),
         ),
     )
 
@@ -501,7 +506,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     )
 
     payment_buttons = {}
-    
+
     for method_type, methods in PAYMENT_METHODS.items():
         payment_buttons[method_type] = {}
         for method_name in methods:
@@ -521,12 +526,14 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
             )
             payment_buttons[method_type][method_name] = btn
 
-    # Product display 
+    # Product display
     product_display = ft.Container(
         bgcolor="#F0F0F0",
         border_radius=ft.BorderRadius(
-            top_left=54, top_right=54,
-            bottom_left=0, bottom_right=54,
+            top_left=54,
+            top_right=54,
+            bottom_left=0,
+            bottom_right=54,
         ),
         padding=ft.padding.all(20),
         content=ft.Row(
@@ -537,13 +544,13 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                     height=140,
                     bgcolor="#FFFFFF",
                     border_radius=30,
-                    content=ft.Icon(
-                        ft.Icons.IMAGE_OUTLINED,
-                        size=50,
-                        color="#CCCCCC"
-                    ) if not getattr(barang, "foto", None) else ft.Image(
-                        src_base64=barang.foto,
-                        fit=ft.ImageFit.COVER,
+                    content=(
+                        ft.Icon(ft.Icons.IMAGE_OUTLINED, size=50, color="#CCCCCC")
+                        if not getattr(barang, "foto", None)
+                        else ft.Image(
+                            src_base64=barang.foto,
+                            fit=ft.ImageFit.COVER,
+                        )
                     ),
                     alignment=ft.alignment.center,
                 ),
@@ -572,46 +579,63 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
     )
 
     pembeli_id = page.client_storage.get("idPembeli")
-    
+
     def handle_checkout(e):
         if is_sold_out:
-            page.open(ft.SnackBar(ft.Text("This product is already sold out."), bgcolor="#FFAA00"))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("This product is already sold out."), bgcolor="#FFAA00"
+                )
+            )
             return
 
         if seller_uid and current_uid:
-            page.open(ft.SnackBar(ft.Text("You cannot checkout your own listing."), bgcolor="#FFAA00"))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("You cannot checkout your own listing."), bgcolor="#FFAA00"
+                )
+            )
             return
 
         if not pembeli_id:
-            page.open(ft.SnackBar(ft.Text("Please log in as a buyer first."), bgcolor="#FF4444"))
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please log in as a buyer first."), bgcolor="#FF4444"
+                )
+            )
             return
-        
-        if shipping_cost_data.get("cost") is None:
-            page.open(ft.SnackBar(
-                ft.Text("Please search and select a valid delivery address."),
-                bgcolor="#FF4444"
-            ))
-            return
-            
-        try:
-            penjualan = PenjualanManager.buatPenjualan(data={
-                "idBarang": barang.idBarang,
-                "idPembeli": int(pembeli_id),
-                "kuantitas": 1,
-                "metodePembayaran": form_data["payment_method"],
-            })
 
-            PengirimanManager.buatPengiriman(data={
-                "idTransaksi": penjualan.idTransaksi,
-                "alamat": form_data["address"],
-                "detailAlamat": form_data["optional_detail"],
-                "kota": form_data.get("city") or "Unknown",
-                "metodePengiriman": "kurir",
-            })
+        if shipping_cost_data.get("cost") is None:
+            page.open(
+                ft.SnackBar(
+                    ft.Text("Please search and select a valid delivery address."),
+                    bgcolor="#FF4444",
+                )
+            )
+            return
+
+        try:
+            penjualan = PenjualanManager.buatPenjualan(
+                data={
+                    "idBarang": barang.idBarang,
+                    "idPembeli": int(pembeli_id),
+                    "kuantitas": 1,
+                    "metodePembayaran": form_data["payment_method"],
+                }
+            )
+
+            PengirimanManager.buatPengiriman(
+                data={
+                    "idTransaksi": penjualan.idTransaksi,
+                    "alamat": form_data["address"],
+                    "detailAlamat": form_data["optional_detail"],
+                    "kota": form_data.get("city") or "Unknown",
+                    "metodePengiriman": "kurir",
+                }
+            )
 
             FullPaymentManager.bayarPembelian(
-                penjualan.idTransaksi, 
-                form_data["payment_method"]
+                penjualan.idTransaksi, form_data["payment_method"]
             )
 
             try:
@@ -619,18 +643,17 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                 barang.isSold = True
             except Exception as update_err:
                 print(f"Failed to mark product as sold: {update_err}")
-            
-            page.open(ft.SnackBar(
-                content=ft.Text("Checkout successful! Order is being processed."),
-                bgcolor="#00AA00",
-            ))
+
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("Checkout successful! Order is being processed."),
+                    bgcolor="#00AA00",
+                )
+            )
             page.go("/profile/general-info")
-            
+
         except Exception as ex:
-            page.open(ft.SnackBar(
-                ft.Text(f"Checkout failed: {ex}"),
-                bgcolor="#FF4444"
-            ))
+            page.open(ft.SnackBar(ft.Text(f"Checkout failed: {ex}"), bgcolor="#FF4444"))
 
         page.update()
 
@@ -687,7 +710,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                         spacing=40,
                         vertical_alignment=ft.CrossAxisAlignment.START,
                         controls=[
-                            #LEFT COL
+                            # LEFT COL
                             ft.Container(
                                 expand=True,
                                 content=ft.Column(
@@ -772,7 +795,6 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                 ],
                                             ),
                                         ),
-                                        
                                         # Contact Information
                                         ft.Container(
                                             bgcolor="#F0F0F0",
@@ -838,8 +860,7 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                     ],
                                 ),
                             ),
-                            
-                            #RIGHT COL
+                            # RIGHT COL
                             ft.Container(
                                 width=550,
                                 content=ft.Column(
@@ -847,7 +868,6 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                     controls=[
                                         # Product Display
                                         product_display,
-                                        
                                         # Payment Section
                                         ft.Container(
                                             bgcolor="#F0F0F0",
@@ -875,7 +895,6 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                         color="#666666",
                                                         font_family="SFPro",
                                                     ),
-                                                    
                                                     # E-Wallet
                                                     ft.Column(
                                                         spacing=15,
@@ -891,15 +910,22 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                                 spacing=10,
                                                                 wrap=True,
                                                                 controls=[
-                                                                    payment_buttons["E-Wallet"]["Gopay"],
-                                                                    payment_buttons["E-Wallet"]["DANA"],
-                                                                    payment_buttons["E-Wallet"]["Apple"],
-                                                                    payment_buttons["E-Wallet"]["OVO"],
+                                                                    payment_buttons[
+                                                                        "E-Wallet"
+                                                                    ]["Gopay"],
+                                                                    payment_buttons[
+                                                                        "E-Wallet"
+                                                                    ]["DANA"],
+                                                                    payment_buttons[
+                                                                        "E-Wallet"
+                                                                    ]["Apple"],
+                                                                    payment_buttons[
+                                                                        "E-Wallet"
+                                                                    ]["OVO"],
                                                                 ],
                                                             ),
                                                         ],
                                                     ),
-                                                    
                                                     # Transfer
                                                     ft.Column(
                                                         spacing=15,
@@ -915,8 +941,12 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                                 spacing=10,
                                                                 wrap=True,
                                                                 controls=[
-                                                                    payment_buttons["Transfer"]["BCA"],
-                                                                    payment_buttons["Transfer"]["Mandiri"],
+                                                                    payment_buttons[
+                                                                        "Transfer"
+                                                                    ]["BCA"],
+                                                                    payment_buttons[
+                                                                        "Transfer"
+                                                                    ]["Mandiri"],
                                                                 ],
                                                             ),
                                                         ],
@@ -924,7 +954,6 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                 ],
                                             ),
                                         ),
-                                        
                                         # Total Cost Summary
                                         ft.Container(
                                             bgcolor="#FFFFFF",
@@ -943,7 +972,9 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                                 font_family="SFPro",
                                                             ),
                                                             ft.Text(
-                                                                f"IDR{barang.harga:,.0f}".replace(",", "."),
+                                                                f"IDR{barang.harga:,.0f}".replace(
+                                                                    ",", "."
+                                                                ),
                                                                 size=14,
                                                                 weight="w500",
                                                                 color="#000000",
@@ -969,7 +1000,9 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                             shipping_text,
                                                         ],
                                                     ),
-                                                    ft.Divider(color="#E0E0E0", height=1),
+                                                    ft.Divider(
+                                                        color="#E0E0E0", height=1
+                                                    ),
                                                     ft.Row(
                                                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                                                         controls=[
@@ -981,7 +1014,9 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                                 font_family="SFPro",
                                                             ),
                                                             ft.Text(
-                                                                f"IDR{barang.harga + shipping_cost_data['cost']:,.0f}".replace(",", "."),
+                                                                f"IDR{barang.harga + shipping_cost_data['cost']:,.0f}".replace(
+                                                                    ",", "."
+                                                                ),
                                                                 size=18,
                                                                 weight="bold",
                                                                 color="#000000",
@@ -992,7 +1027,6 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
                                                 ],
                                             ),
                                         ),
-                                        
                                         # Checkout Button
                                         checkout_button,
                                     ],
@@ -1025,7 +1059,9 @@ def CheckoutPage(page: ft.Page, product_id: int = None) -> ft.View:
         expand=True,
     )
 
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/checkout", page=page)
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/checkout", page=page
+    )
 
     return ft.View(
         route="/checkout",

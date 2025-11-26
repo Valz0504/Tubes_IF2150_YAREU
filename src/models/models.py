@@ -14,7 +14,9 @@ class PenggunaEntity(SQLModel, table=True):
 # C-01
 class DonaturEntity(SQLModel, table=True):
     idDonatur: Optional[int] = Field(default=None, primary_key=True)
-    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
+    idPengguna: Optional[int] = Field(
+        default=None, foreign_key="penggunaentity.idPengguna"
+    )
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
@@ -23,7 +25,9 @@ class DonaturEntity(SQLModel, table=True):
 # C-05
 class PenerimaDonasiEntity(SQLModel, table=True):
     idPenerima: Optional[int] = Field(default=None, primary_key=True)
-    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
+    idPengguna: Optional[int] = Field(
+        default=None, foreign_key="penggunaentity.idPengguna"
+    )
     nama: str
     deskripsi: Optional[str] = None
     email: Optional[str] = None
@@ -35,7 +39,9 @@ class PenerimaDonasiEntity(SQLModel, table=True):
 # C-06
 class PenjualEntity(SQLModel, table=True):
     idPenjual: Optional[int] = Field(default=None, primary_key=True)
-    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
+    idPengguna: Optional[int] = Field(
+        default=None, foreign_key="penggunaentity.idPengguna"
+    )
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
@@ -45,7 +51,9 @@ class PenjualEntity(SQLModel, table=True):
 # C-07
 class PembeliEntity(SQLModel, table=True):
     idPembeli: Optional[int] = Field(default=None, primary_key=True)
-    idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
+    idPengguna: Optional[int] = Field(
+        default=None, foreign_key="penggunaentity.idPengguna"
+    )
     nama: str
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
@@ -61,8 +69,7 @@ class BarangEntity(SQLModel, table=True):
     foto: Optional[str] = None
     video: Optional[str] = None
     idPenjual: Optional[int] = Field(
-        default=None,
-        foreign_key="penjualentity.idPenjual"
+        default=None, foreign_key="penjualentity.idPenjual"
     )
     harga: Optional[int] = None
     isSold: bool = Field(default=False)
@@ -76,12 +83,10 @@ class BarangDonasiEntity(SQLModel, table=True):
     deskripsi: Optional[str] = None
     kategori: Optional[str] = None
     idDonatur: Optional[int] = Field(
-        default=None,
-        foreign_key="donaturentity.idDonatur"
+        default=None, foreign_key="donaturentity.idDonatur"
     )
     idPenerima: Optional[int] = Field(
-        default=None,
-        foreign_key="penerimadonasientity.idPenerima"
+        default=None, foreign_key="penerimadonasientity.idPenerima"
     )
     status: str = "pending"
     caraPengiriman: Optional[str] = None
@@ -91,24 +96,24 @@ class BarangDonasiEntity(SQLModel, table=True):
 class TransaksiEntity(SQLModel, table=True):
     idTransaksi: Optional[int] = Field(default=None, primary_key=True)
     # Jual Beli
-    idBarang: Optional[int] = Field(
-        default=None,
-        foreign_key="barangentity.idBarang"
-    )
+    idBarang: Optional[int] = Field(default=None, foreign_key="barangentity.idBarang")
     idPembeli: Optional[int] = Field(
-        default=None,
-        foreign_key="pembelientity.idPembeli"
+        default=None, foreign_key="pembelientity.idPembeli"
     )
     # Donasi
-    idDonatur: Optional[int] = Field(default=None, foreign_key="donaturentity.idDonatur")
-    idPenerima: Optional[int] = Field(default=None, foreign_key="penerimadonasientity.idPenerima")
+    idDonatur: Optional[int] = Field(
+        default=None, foreign_key="donaturentity.idDonatur"
+    )
+    idPenerima: Optional[int] = Field(
+        default=None, foreign_key="penerimadonasientity.idPenerima"
+    )
 
     jumlah: Optional[int] = None
     kuantitas: Optional[int] = None
-    
+
     metodePembayaran: Optional[str] = None
     status: str = "pending"
-    jenisTransaksi: str # "donasi_uang", "donasi_barang", "jual_beli", "tukar_tambah"
+    jenisTransaksi: str  # "donasi_uang", "donasi_barang", "jual_beli", "tukar_tambah"
     tanggal: Optional[str] = None
 
 
@@ -117,8 +122,7 @@ class PengirimanEntity(SQLModel, table=True):
     idPengiriman: Optional[int] = Field(default=None, primary_key=True)
 
     idTransaksi: Optional[int] = Field(
-        default=None,
-        foreign_key="transaksientity.idTransaksi"
+        default=None, foreign_key="transaksientity.idTransaksi"
     )
 
     alamat: str

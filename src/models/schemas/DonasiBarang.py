@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from typing import Optional
 
+
 class CreateDonasiBarang(BaseModel):
     namaBarang: str
     deskripsi: Optional[str] = None
@@ -9,15 +10,19 @@ class CreateDonasiBarang(BaseModel):
     idPenerima: int
     caraPengiriman: str
 
+
 class UpdateStatusDonasiBarang(BaseModel):
     status: str
+
 
 class PilihTargetDonasiBarang(BaseModel):
     idPenerima: int
 
+
 class UnggahBarangRequest(BaseModel):
     foto: Optional[str] = None
     video: Optional[str] = None
+
 
 class DonasiBarangResponse(BaseModel):
     idBarangDonasi: int

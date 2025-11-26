@@ -1,5 +1,6 @@
 from database.query.pengiriman import UpdatePengiriman
 
+
 # C-29
 class KonfirmasiPenerimaanManager:
     # status

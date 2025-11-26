@@ -8,7 +8,7 @@ from database.query.penerima_donasi import GetPenerimaByEmail
 
 
 class UserManager:
-    
+
     def get_username(user_id: Optional[int]):
         try:
             if not user_id:
@@ -19,7 +19,6 @@ class UserManager:
             print(f"UserManager.get_username error: {e}")
             return None
 
-    
     def get_profile(user_id: Optional[int], pembeli_id: Optional[int]):
         pengguna = None
         pembeli = None
@@ -32,7 +31,6 @@ class UserManager:
             print(f"UserManager.get_profile error: {e}")
         return {"pengguna": pengguna, "pembeli": pembeli}
 
-    
     def authenticate(email: str, password: str):
         try:
             pengguna = GetPenggunaByEmail(email)
@@ -49,7 +47,6 @@ class UserManager:
             print(f"UserManager.authenticate error: {e}")
             raise
 
-    
     def register_user(
         name: str,
         email: str,

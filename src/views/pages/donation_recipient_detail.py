@@ -22,11 +22,13 @@ ROOT_DIR = Path(__file__).resolve().parents[3]
 def resolve(path: str | None):
     if not path:
         return Path(DEFAULT_IMG).resolve().as_posix()
+
     def as_path(p):
         try:
             return Path(p)
         except Exception:
             return None
+
     candidates = []
     p = as_path(path)
     if p:
@@ -40,7 +42,9 @@ def resolve(path: str | None):
     return Path(DEFAULT_IMG).resolve().as_posix()
 
 
-def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) -> ft.View:
+def DonationRecipientDetailPage(
+    page: ft.Page, idPenerima: int | None = None
+) -> ft.View:
 
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
@@ -59,7 +63,9 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
             print(f"Recipient fallback load error: {e}")
 
     recipient_name = getattr(recipient, "nama", "Recipient")
-    deliverable = getattr(recipient, "alamat", "") or "" + (getattr(recipient, "nomorTelepon", "") or "")
+    deliverable = getattr(recipient, "alamat", "") or "" + (
+        getattr(recipient, "nomorTelepon", "") or ""
+    )
     desc = getattr(recipient, "deskripsi", "") or ""
     main_img_src = resolve(getattr(recipient, "foto", None))
 
@@ -69,10 +75,12 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         except (TypeError, ValueError):
             my_recipient_id = None
         if my_recipient_id and idPenerima and my_recipient_id == idPenerima:
-            page.open(ft.SnackBar(
-                content=ft.Text("You cannot donate to your own request."),
-                bgcolor="#FFAA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("You cannot donate to your own request."),
+                    bgcolor="#FFAA00",
+                )
+            )
             page.update()
             return
         page.go(route)
@@ -121,7 +129,6 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 font_family="SFPro",
             ),
             ft.Container(height=10),
-
             # Donate Funds
             ft.Container(
                 width=220,
@@ -130,11 +137,14 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 border_radius=25,
                 alignment=ft.alignment.center,
                 ink=True,
-                on_click=lambda e, pid=idPenerima: handle_donate(e, f"/donation/funds?idPenerima={pid or 0}"),
-                content=ft.Text("Donate Funds", color="white", weight=ft.FontWeight.W_600),
+                on_click=lambda e, pid=idPenerima: handle_donate(
+                    e, f"/donation/funds?idPenerima={pid or 0}"
+                ),
+                content=ft.Text(
+                    "Donate Funds", color="white", weight=ft.FontWeight.W_600
+                ),
             ),
             ft.Container(height=10),
-
             # Donate Goods
             ft.Container(
                 width=220,
@@ -143,8 +153,12 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 border_radius=25,
                 alignment=ft.alignment.center,
                 ink=True,
-                on_click=lambda e, pid=idPenerima: handle_donate(e, f"/donation/goods?idPenerima={pid or 0}"),
-                content=ft.Text("Donate Goods", color="white", weight=ft.FontWeight.W_600),
+                on_click=lambda e, pid=idPenerima: handle_donate(
+                    e, f"/donation/goods?idPenerima={pid or 0}"
+                ),
+                content=ft.Text(
+                    "Donate Goods", color="white", weight=ft.FontWeight.W_600
+                ),
             ),
         ],
         spacing=8,
@@ -159,7 +173,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                     icon=ft.Icons.ARROW_BACK,
                     icon_color="#161616",
                     icon_size=26,
-                on_click=lambda e: page.go("/donation"),
+                    on_click=lambda e: page.go("/donation"),
                 )
             ]
         ),
@@ -186,7 +200,12 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 controls=[
                     ft.Row(
                         controls=[
-                            ft.Text(title, size=16, weight=ft.FontWeight.W_700, color="#161616"),
+                            ft.Text(
+                                title,
+                                size=16,
+                                weight=ft.FontWeight.W_700,
+                                color="#161616",
+                            ),
                             ft.Container(expand=True),
                             ft.IconButton(
                                 icon=ft.Icons.KEYBOARD_ARROW_DOWN,
@@ -218,7 +237,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         donations = []
         if not idPenerima:
             return donations
-        
+
         try:
             goods_donations = GetBarangDonasiByPenerima(idPenerima) or []
             for item in goods_donations:
@@ -226,44 +245,56 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 if donatur_id:
                     try:
                         donatur = GetDonaturById(donatur_id)
-                        donations.append({
-                            "id": getattr(item, "idBarangDonasi", 0),
-                            "type": "goods",
-                            "donatur_name": getattr(donatur, "nama", "Anonymous") if donatur else "Anonymous",
-                            "item_name": getattr(item, "namaBarang", "-"),
-                            "amount": None,
-                        })
+                        donations.append(
+                            {
+                                "id": getattr(item, "idBarangDonasi", 0),
+                                "type": "goods",
+                                "donatur_name": (
+                                    getattr(donatur, "nama", "Anonymous")
+                                    if donatur
+                                    else "Anonymous"
+                                ),
+                                "item_name": getattr(item, "namaBarang", "-"),
+                                "amount": None,
+                            }
+                        )
                     except Exception as e:
                         print(f"Error fetching donatur for goods: {e}")
-            
+
             with Session(engine) as session:
                 funds_donations = session.exec(
                     select(TransaksiEntity).where(
                         TransaksiEntity.idPenerima == idPenerima,
-                        TransaksiEntity.jenisTransaksi == "donasi_uang"
+                        TransaksiEntity.jenisTransaksi == "donasi_uang",
                     )
                 ).all()
-                
+
                 for trans in funds_donations:
                     donatur_id = getattr(trans, "idDonatur", None)
                     if donatur_id:
                         try:
                             donatur = GetDonaturById(donatur_id)
-                            donations.append({
-                                "id": getattr(trans, "idTransaksi", 0),
-                                "type": "funds",
-                                "donatur_name": getattr(donatur, "nama", "Anonymous") if donatur else "Anonymous",
-                                "item_name": None,
-                                "amount": getattr(trans, "jumlah", 0),
-                            })
+                            donations.append(
+                                {
+                                    "id": getattr(trans, "idTransaksi", 0),
+                                    "type": "funds",
+                                    "donatur_name": (
+                                        getattr(donatur, "nama", "Anonymous")
+                                        if donatur
+                                        else "Anonymous"
+                                    ),
+                                    "item_name": None,
+                                    "amount": getattr(trans, "jumlah", 0),
+                                }
+                            )
                         except Exception as e:
                             print(f"Error fetching donatur for funds: {e}")
-            
+
             donations.sort(key=lambda x: x["id"], reverse=True)
-            
+
         except Exception as e:
             print(f"Error getting donations list: {e}")
-        
+
         return donations
 
     def create_donations_section():
@@ -271,21 +302,27 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         expanded.current = False
         content_container = ft.Ref[ft.Container]()
         arrow_icon = ft.Ref[ft.IconButton]()
-        
+
         donations = get_donations_list()
         total_donors = len(donations)
-        total_funds = sum(d["amount"] for d in donations if d["type"] == "funds" and d["amount"])
-        
+        total_funds = sum(
+            d["amount"] for d in donations if d["type"] == "funds" and d["amount"]
+        )
+
         def toggle(e):
             expanded.current = not expanded.current
             content_container.current.visible = expanded.current
-            arrow_icon.current.icon = ft.Icons.KEYBOARD_ARROW_UP if expanded.current else ft.Icons.KEYBOARD_ARROW_DOWN
+            arrow_icon.current.icon = (
+                ft.Icons.KEYBOARD_ARROW_UP
+                if expanded.current
+                else ft.Icons.KEYBOARD_ARROW_DOWN
+            )
             page.update()
-        
+
         donation_items = []
-        
+
         if not donations:
-            #empty state
+            # empty state
             donation_items.append(
                 ft.Container(
                     padding=ft.padding.all(20),
@@ -309,13 +346,15 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 if donation["type"] == "funds":
                     icon = ft.Icon(ft.Icons.ATTACH_MONEY, size=24, color="#4CAF50")
                     type_label = "Funds Donation"
-                    detail = f"Amount: IDR {int(donation['amount'] or 0):,}".replace(',', '.')
+                    detail = f"Amount: IDR {int(donation['amount'] or 0):,}".replace(
+                        ",", "."
+                    )
                 else:
                     icon = ft.Icon(ft.Icons.CARD_GIFTCARD, size=24, color="#1188ff")
                     type_label = "Goods Donation"
                     detail = f"Item: {donation['item_name']}"
-                
-                #single donation item
+
+                # single donation item
                 item = ft.Column(
                     controls=[
                         ft.Row(
@@ -350,9 +389,9 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                     ],
                     spacing=0,
                 )
-                
+
                 donation_items.append(item)
-                
+
                 if idx < len(donations) - 1:
                     donation_items.append(
                         ft.Container(
@@ -361,12 +400,14 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                             margin=ft.margin.symmetric(vertical=15),
                         )
                     )
-        
+
         # Summary header text
         summary_text = f"{total_donors} donor(s)"
         if total_funds > 0:
-            summary_text += f" • Total Funds: IDR {int(total_funds):,}".replace(',', '.')
-        
+            summary_text += f" • Total Funds: IDR {int(total_funds):,}".replace(
+                ",", "."
+            )
+
         return ft.Container(
             bgcolor="#FFFFFF",
             border_radius=30,
@@ -416,7 +457,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                 spacing=10,
             ),
         )
-    
+
     section_donations = create_donations_section()
 
     def recipient_card(item):
@@ -437,9 +478,10 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                     clip_behavior=ft.ClipBehavior.HARD_EDGE,
                     content=ft.Image(src=thumb, fit=ft.ImageFit.COVER),
                     ink=True,
-                    on_click=lambda e, pid=rid: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
+                    on_click=lambda e, pid=rid: page.go(
+                        f"/donation_recipient_detail?idPenerima={pid}"
+                    ),
                 ),
-
                 # recipient name
                 ft.Text(
                     name,
@@ -449,7 +491,6 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                     overflow=ft.TextOverflow.ELLIPSIS,
                     color="#161616",
                 ),
-
                 # "Donate" buttons
                 ft.Row(
                     spacing=10,
@@ -462,7 +503,9 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                             alignment=ft.alignment.center,
                             ink=True,
                             content=ft.Text("Donate", size=11, color="white"),
-                            on_click=lambda e, pid=rid: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
+                            on_click=lambda e, pid=rid: page.go(
+                                f"/donation_recipient_detail?idPenerima={pid}"
+                            ),
                         ),
                         ft.Container(
                             width=90,
@@ -471,29 +514,30 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
                             border=ft.border.all(1, "#000000"),
                             alignment=ft.alignment.center,
                             ink=True,
-                            content=ft.Text("View", size=11,color = "#161616"),
-                            on_click=lambda e, pid=rid: page.go(f"/donation_recipient_detail?idPenerima={pid}"),
+                            content=ft.Text("View", size=11, color="#161616"),
+                            on_click=lambda e, pid=rid: page.go(
+                                f"/donation_recipient_detail?idPenerima={pid}"
+                            ),
                         ),
                     ],
-                )
-            ]
+                ),
+            ],
         )
 
     def get_latest_recipients():
         try:
             all_recipients = GetAllPenerima() or []
-            
+
             filtered = [
-                r for r in all_recipients 
+                r
+                for r in all_recipients
                 if getattr(r, "idPenerima", None) != idPenerima
             ]
-            
+
             sorted_recipients = sorted(
-                filtered, 
-                key=lambda x: getattr(x, "idPenerima", 0), 
-                reverse=True
+                filtered, key=lambda x: getattr(x, "idPenerima", 0), reverse=True
             )
-            
+
             return sorted_recipients[:4]
         except Exception as e:
             print(f"Error getting recipient recommendations: {e}")
@@ -505,7 +549,6 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         spacing=20,
         alignment=ft.MainAxisAlignment.START,
     )
-
 
     footer = Footer_black()
     nav = NavigationBar(on_nav=lambda r: page.go(r), page=page, active="/donation")
@@ -552,14 +595,11 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
 
-
     return ft.View(
         route="/donation_recipient_detail",
         appbar=nav,
         bgcolor="#FFFFFF",
-        controls=[
-            ft.SafeArea(scroll_area)
-        ],
+        controls=[ft.SafeArea(scroll_area)],
         padding=0,
-        scroll = ft.ScrollMode.AUTO,
+        scroll=ft.ScrollMode.AUTO,
     )

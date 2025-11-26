@@ -1,7 +1,13 @@
-from database.query.transaksi import InsertTransaksi, GetTransaksiById, UpdateTransaksi, GetTransaksiByPembeli
+from database.query.transaksi import (
+    InsertTransaksi,
+    GetTransaksiById,
+    UpdateTransaksi,
+    GetTransaksiByPembeli,
+)
 from database.query.barang import GetBarangById
 from database.query.pembeli import GetPembeliById
 from datetime import datetime
+
 
 # C-19
 class PenjualanManager:
@@ -11,10 +17,10 @@ class PenjualanManager:
             raise ValueError("Barang tidak ditemukan.")
         if GetPembeliById(data["idPembeli"]) is None:
             raise ValueError("Pembeli tidak ditemukan.")
-        
-        data['jenisTransaksi'] = 'jual_beli'
-        data['status'] = 'created'
-        data['tanggal'] = datetime.now()
+
+        data["jenisTransaksi"] = "jual_beli"
+        data["status"] = "created"
+        data["tanggal"] = datetime.now()
         data["idDonatur"] = None
         data["idPenerima"] = None
         data["jumlah"] = None
@@ -31,7 +37,7 @@ class PenjualanManager:
         transaksi = GetTransaksiById(idTransaksi)
         if transaksi is None:
             return None
-        return transaksi.jumlah*transaksi.kuantitas
+        return transaksi.jumlah * transaksi.kuantitas
 
     def konfirmasiPenjualan(idTransaksi: int):
         return UpdateTransaksi(idTransaksi, {"status": "confirmed"})

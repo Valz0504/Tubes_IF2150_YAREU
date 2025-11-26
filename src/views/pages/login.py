@@ -13,31 +13,39 @@ HERO_CURVE = os.path.join(ASSETS_UI, "hero_curve.png")
 
 
 def LoginPage(page: ft.Page) -> ft.View:
-    
+
     page.fonts = {"SFPro": FONT_SFPRO_PATH}
 
     email_field = ft.Ref[ft.TextField]()
     password_field = ft.Ref[ft.TextField]()
-    
+
     def handle_sign_in(e):
         email = (email_field.current.value or "").strip() if email_field.current else ""
-        password = (password_field.current.value or "").strip() if password_field.current else ""
+        password = (
+            (password_field.current.value or "").strip()
+            if password_field.current
+            else ""
+        )
 
         if not email or not password:
-            page.open(ft.SnackBar(
-                content=ft.Text("Email and password are required."),
-                bgcolor="#FF5252",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("Email and password are required."),
+                    bgcolor="#FF5252",
+                )
+            )
             page.update()
             return
 
         try:
             auth_result = UserManager.authenticate(email, password)
             if auth_result is None:
-                page.open(ft.SnackBar(
-                    content=ft.Text("Invalid email or password."),
-                    bgcolor="#FF5252",
-                ))
+                page.open(
+                    ft.SnackBar(
+                        content=ft.Text("Invalid email or password."),
+                        bgcolor="#FF5252",
+                    )
+                )
                 page.update()
                 return
 
@@ -48,7 +56,9 @@ def LoginPage(page: ft.Page) -> ft.View:
             penerima = auth_result.get("penerima")
 
             def store(key, value):
-                page.client_storage.set(key, str(value) if value not in (None, "", "None") else "")
+                page.client_storage.set(
+                    key, str(value) if value not in (None, "", "None") else ""
+                )
 
             store("idPengguna", getattr(pengguna, "idPengguna", None))
             store("idPembeli", getattr(pembeli, "idPembeli", None))
@@ -56,31 +66,35 @@ def LoginPage(page: ft.Page) -> ft.View:
             store("idDonatur", getattr(donatur, "idDonatur", None))
             store("idPenerima", getattr(penerima, "idPenerima", None))
 
-            page.open(ft.SnackBar(
-                content=ft.Text("Login successful."),
-                bgcolor="#00AA00",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text("Login successful."),
+                    bgcolor="#00AA00",
+                )
+            )
             page.update()
             page.go("/profile/general-info")
         except Exception as ex:
-            page.open(ft.SnackBar(
-                content=ft.Text(f"Login failed: {ex}"),
-                bgcolor="#FF5252",
-            ))
+            page.open(
+                ft.SnackBar(
+                    content=ft.Text(f"Login failed: {ex}"),
+                    bgcolor="#FF5252",
+                )
+            )
             page.update()
-    
+
     def handle_google_sign_in(e):
         # TODO: connect to Google OAuth
         pass
-    
+
     # I ain't doing google sign in mmf jordhy :>
     def handle_forgot_password(e):
         # TODO: cavigate to password reset page
         pass
-    
+
     def handle_sign_up(e):
         page.go("/register")
-    
+
     # LEFT SECTION
     left_section = ft.Container(
         content=ft.Column(
@@ -150,7 +164,7 @@ def LoginPage(page: ft.Page) -> ft.View:
         padding=ft.padding.only(left=40, right=40, top=0, bottom=0),
         expand=True,
     )
-    
+
     # RIGHT SECTION
     right_section = ft.Container(
         content=ft.Column(
@@ -199,7 +213,9 @@ def LoginPage(page: ft.Page) -> ft.View:
                             focused_border_color="#0088ff",
                             border_radius=28,
                             height=56,
-                            content_padding=ft.padding.symmetric(horizontal=24, vertical=16),
+                            content_padding=ft.padding.symmetric(
+                                horizontal=24, vertical=16
+                            ),
                             cursor_color="#FFFFFF",
                             bgcolor="transparent",
                         ),
@@ -237,7 +253,9 @@ def LoginPage(page: ft.Page) -> ft.View:
                             focused_border_color="#0088ff",
                             border_radius=28,
                             height=56,
-                            content_padding=ft.padding.symmetric(horizontal=24, vertical=16),
+                            content_padding=ft.padding.symmetric(
+                                horizontal=24, vertical=16
+                            ),
                             cursor_color="#FFFFFF",
                             bgcolor="transparent",
                         ),
@@ -275,7 +293,7 @@ def LoginPage(page: ft.Page) -> ft.View:
                         color="#000000",
                     ),
                     on_click=handle_sign_in,
-                    width=float('inf'),
+                    width=float("inf"),
                     height=50,
                     bgcolor="#FFFFFF",
                     color="#000000",
@@ -321,7 +339,7 @@ def LoginPage(page: ft.Page) -> ft.View:
         padding=ft.padding.all(60),
         expand=True,
     )
-    
+
     login_container = ft.Container(
         content=ft.Row(
             controls=[
@@ -337,7 +355,7 @@ def LoginPage(page: ft.Page) -> ft.View:
         margin=ft.margin.only(top=30, bottom=0, left=30, right=0),
         expand=True,
     )
-    
+
     back_button = ft.Container(
         content=ft.IconButton(
             icon=ft.Icons.ARROW_BACK,
@@ -347,7 +365,7 @@ def LoginPage(page: ft.Page) -> ft.View:
         ),
         padding=ft.padding.only(left=20, top=30),
     )
-    
+
     page_content = ft.Column(
         controls=[
             back_button,
@@ -360,8 +378,10 @@ def LoginPage(page: ft.Page) -> ft.View:
         spacing=0,
         expand=True,
     )
-    
-    nav_bar = NavigationBar(on_nav=lambda route: page.go(route), active="/login", page=page)
+
+    nav_bar = NavigationBar(
+        on_nav=lambda route: page.go(route), active="/login", page=page
+    )
 
     return ft.View(
         route="/login",
