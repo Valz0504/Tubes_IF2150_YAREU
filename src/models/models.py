@@ -25,6 +25,7 @@ class PenerimaDonasiEntity(SQLModel, table=True):
     idPenerima: Optional[int] = Field(default=None, primary_key=True)
     idPengguna: Optional[int] = Field(default=None, foreign_key="penggunaentity.idPengguna")
     nama: str
+    deskripsi: Optional[str] = None
     email: Optional[str] = None
     nomorTelepon: Optional[str] = None
     alamat: Optional[str] = None
