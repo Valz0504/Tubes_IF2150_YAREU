@@ -59,8 +59,8 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
             print(f"Recipient fallback load error: {e}")
 
     recipient_name = getattr(recipient, "nama", "Recipient")
-    desc = getattr(recipient, "alamat", "") or "No address provided."
-    deliverable = getattr(recipient, "nomorTelepon", "") or "Contact not provided."
+    deliverable = getattr(recipient, "alamat", "") or "No address provided."
+    desc = getattr(recipient, "nomorTelepon", "") or "Contact not provided."
     main_img_src = resolve(getattr(recipient, "foto", None))
 
     def handle_donate(e, route: str):
@@ -508,7 +508,7 @@ def DonationRecipientDetailPage(page: ft.Page, idPenerima: int | None = None) ->
 
 
     footer = Footer_black()
-    nav = NavigationBar(on_nav=lambda r: page.go(r), page=page)
+    nav = NavigationBar(on_nav=lambda r: page.go(r), page=page, active="/donation")
 
     # WHITE CONTAINER CONTENT
     white_container = ft.Container(
