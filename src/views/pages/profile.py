@@ -450,7 +450,7 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
     elif active_tab == "orders-activity":
         
             #item car 
-            def create_item_card(title, subtitle, price, status, route=None):
+            def create_item_card(title, subtitle, price, status="Done", route=None):
                 return ft.Container(
                     ink=True,
                     on_click=(lambda e, r=route: page.go(r)) if route else None,
@@ -492,6 +492,25 @@ def ProfilePage(page: ft.Page, active_tab="general-info") -> ft.View:
                                         weight=ft.FontWeight.W_600,
                                         color="#000000",
                                         font_family="SFPro",
+                                    ),
+                                    ft.Row(
+                                        spacing=5,
+                                        controls=[
+                                            ft.Text(
+                                                "Status:",
+                                                size=14,
+                                                color="#000000",
+                                                weight=ft.FontWeight.W_600,
+                                                font_family="SFPro",
+                                            ),
+                                            ft.Text(
+                                                status if status else "-",
+                                                size=14,
+                                                color="#0367FD",
+                                                weight=ft.FontWeight.W_600,
+                                                font_family="SFPro",
+                                            ),
+                                        ],
                                     ),
                                 ],
                             ),
